@@ -34,6 +34,12 @@ jobs:
       - name: Audit dependencies
         run: npm audit --audit-level=high
 
+      - name: Generate Prisma client
+        run: npm run db:generate
+        env:
+          # Only needed because prisma.config.ts reads DATABASE_URL; no connection is made.
+          DATABASE_URL: postgresql://user:pass@localhost:5432/placeholder
+
       - name: Lint
         run: npm run lint
 
