@@ -15,7 +15,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate deploy"
+    "db:migrate": "prisma migrate deploy",
+    "db:seed:departments": "vitest run tests/integration/departments-seed.test.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

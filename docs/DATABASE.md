@@ -83,7 +83,7 @@ Public listing/search should read from `v_public_questions` (published, not dele
 
 ## 6. Importer formats (CSV, UTF-8)
 
-**departments:** `faculty_slug, slug, name_bn, name_en, sort_order`
+**departments:** `faculty_slug, code, slug, name_bn, name_en, sort_order` — `code` is a short course-style identifier (e.g. `ECO`); see `db/0002_department_code.sql`, the migration seed in `db/0003_seed_departments.sql`, and the idempotent re-seed CSV in `db/seed/36_departments.csv`.
 
 **course_offerings:** `course_code, course_name_bn, course_name_en, credit, department_slug, program_slug, academic_year, semester, syllabus_session`
 

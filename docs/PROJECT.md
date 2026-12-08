@@ -5,7 +5,7 @@
 
 ## 1. What we are building
 
-A question-paper archive for **Bangladesh National University (NU)**: past exam questions of **32 departments**, covering Honours (years 1–4), Degree (Pass), and Masters (preliminary and final).
+A question-paper archive for **Bangladesh National University (NU)**: past exam questions of **36 departments**, covering Honours (years 1–4), Degree (Pass), and Masters (preliminary and final).
 
 - Students browse and search **without logging in**; **downloading requires login**.
 - Content managers upload questions; the super admin reviews and publishes.
@@ -87,7 +87,7 @@ Each task = one branch, one session, one reviewed diff. Every task lists its **d
 ### Phase 1 — Database and auth (7–10 days)
 
 - **P1-1** Run `db/0001_init.sql` on a clean PostgreSQL; fix errors; mirror it in Prisma schema (`prisma/schema.prisma`) and set up the Prisma client; set up migrations. _Done:_ migration applies from scratch, Prisma client types match the SQL, a test inserts and reads each table.
-- **P1-2** Seed 32 departments (owner supplies list) via the importer format. _Done:_ idempotent seed.
+- **P1-2** Seed 36 departments (owner supplies list) via the importer format. _Done:_ idempotent seed.
 - **P1-3** Signup, email verification, login, logout, sessions (hashed session id). _Done:_ tests for each flow, including expired and reused tokens.
 - **P1-4** Password reset, login rate limiting. _Done:_ tests; reset revokes all sessions.
 - **P1-5** Google OAuth behind `google_login_enabled`. _Done:_ hidden when disabled.

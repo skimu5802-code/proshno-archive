@@ -87,7 +87,7 @@ Status badges: draft (gray) · in review (warning) · published (success) · rej
 | Button     | 48 px high mobile / 40 px desktop admin. Primary, Secondary, Ghost, Danger. One Primary per screen. Disabled state says why.                           |
 | Input      | Visible label above (placeholder is not a label), 48 px, 16 px font, error text below with icon, proper `inputmode` and `autocomplete`.                |
 | Search     | Large on home, in header elsewhere. Suggestions while typing (5–8), matches course code and Bengali/English names. Empty result suggests alternatives. |
-| Combobox   | Searchable for long lists (32 departments, courses). Full-screen bottom sheet on mobile.                                                               |
+| Combobox   | Searchable for long lists (36 departments, courses). Full-screen bottom sheet on mobile.                                                               |
 | Filters    | "Filter" button → bottom sheet; active filters as removable chips; "Clear all".                                                                        |
 | Modal      | Bottom sheet on mobile, centered dialog on desktop. Focus trap, Esc closes. Destructive actions state the consequence.                                 |
 | Toast      | 3 s for success; errors stay until dismissed; `aria-live`.                                                                                             |

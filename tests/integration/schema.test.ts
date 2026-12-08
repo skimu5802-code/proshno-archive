@@ -21,6 +21,7 @@ describe.skipIf(!isTestDatabase)("database schema", () => {
     const department = await prisma.department.create({
       data: {
         facultyId: faculty.id,
+        code: "TST",
         slug: "test-department",
         nameBn: "টেস্ট বিভাগ",
         nameEn: "Test Department",
