@@ -7,7 +7,7 @@ Design rules for every UI task. Full rationale is in the plan document (Appendix
 1. Search first; decoration second. Search/filter is one tap away on every page.
 2. Download in three taps: home → course → question download.
 3. Calm and trustworthy: neutral, tidy, no ad-like visuals.
-4. Light pages: usable on slow 3G; budget images, fonts, animation.
+4. Light pages: usable on 4G; budget images, fonts, animation.
 5. Never leave the user stuck: every error, empty state and limit explains what happened and what to do.
 6. One design language for public site and admin; admin is denser, not different.
 
