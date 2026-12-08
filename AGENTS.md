@@ -3,6 +3,7 @@
 ## Session Startup & Authoritative Docs
 
 At the start of every task, read:
+
 - `docs/PROJECT.md` — product scope, fixed stack, business rules, phase plan, AI rules
 - `docs/CONVENTIONS.md` — folder structure, naming, TypeScript, errors, auth, files, testing, git workflow
 - `docs/DATABASE.md` and `db/0001_init.sql` — PostgreSQL 16+ schema (SQL is source of truth; Prisma mirrors it)

@@ -50,7 +50,11 @@ Dependency direction: `app → services → repositories → db`. Services may c
 ## 4. Errors and API shape
 
 ```ts
-class AppError extends Error { code: string; status: number; details?: unknown }
+class AppError extends Error {
+  code: string;
+  status: number;
+  details?: unknown;
+}
 // NotFoundError(404) ValidationError(422) UnauthorizedError(401) ForbiddenError(403)
 // ConflictError(409) RateLimitError(429)
 ```

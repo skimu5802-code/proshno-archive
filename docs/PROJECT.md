@@ -16,11 +16,11 @@ Owner is the developer/reviewer. **AI writes the code**; owner reviews diffs, es
 
 ## 2. Roles
 
-| Role | Can |
-|---|---|
-| Guest | Browse, search, view listings and question pages. Cannot download. |
-| `student` | Everything a guest can + download (email must be verified), manage own profile, see own download history. |
-| `content_manager` | Create/edit **draft** questions for courses in **assigned departments only**; submit for review. Cannot publish. |
+| Role                        | Can                                                                                                                 |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Guest                       | Browse, search, view listings and question pages. Cannot download.                                                  |
+| `student`                   | Everything a guest can + download (email must be verified), manage own profile, see own download history.           |
+| `content_manager`           | Create/edit **draft** questions for courses in **assigned departments only**; submit for review. Cannot publish.    |
 | `super_admin` (exactly one) | Everything: departments/courses/offerings, managers, users, review and publish, settings, audit log. 2FA mandatory. |
 
 Managers are created only by the super admin. Public sign-up always creates `student`.
@@ -78,21 +78,24 @@ API: `/api/v1/*` (auth, questions search, download, admin CRUD). All input valid
 Each task = one branch, one session, one reviewed diff. Every task lists its **done** condition.
 
 ### Phase 0 — Foundation (2–3 days)
-- **P0-1** Create Next.js + TS project, ESLint, Prettier, Vitest, Playwright, Tailwind, shadcn/ui, folder structure from CONVENTIONS.md. *Done:* `npm run dev`, `lint`, `typecheck`, `test` all pass on an empty app.
-- **P0-2** Env handling (`src/server/env.ts`, Zod-validated), `.env.example`, no secrets in git. *Done:* app refuses to start with missing required env.
-- **P0-3** GitHub Actions CI: lint, typecheck, unit tests. *Done:* green on a pull request.
-- **P0-4** Design tokens + base layout from DESIGN.md (fonts, colors, light/dark, mobile shell). *Done:* a demo page renders correctly at 360 px in both themes.
+
+- **P0-1** Create Next.js + TS project, ESLint, Prettier, Vitest, Playwright, Tailwind, shadcn/ui, folder structure from CONVENTIONS.md. _Done:_ `npm run dev`, `lint`, `typecheck`, `test` all pass on an empty app.
+- **P0-2** Env handling (`src/server/env.ts`, Zod-validated), `.env.example`, no secrets in git. _Done:_ app refuses to start with missing required env.
+- **P0-3** GitHub Actions CI: lint, typecheck, unit tests. _Done:_ green on a pull request.
+- **P0-4** Design tokens + base layout from DESIGN.md (fonts, colors, light/dark, mobile shell). _Done:_ a demo page renders correctly at 360 px in both themes.
 
 ### Phase 1 — Database and auth (7–10 days)
-- **P1-1** Run `db/0001_init.sql` on a clean PostgreSQL; fix errors; mirror it in Prisma schema (`prisma/schema.prisma`) and set up the Prisma client; set up migrations. *Done:* migration applies from scratch, Prisma client types match the SQL, a test inserts and reads each table.
-- **P1-2** Seed 32 departments (owner supplies list) via the importer format. *Done:* idempotent seed.
-- **P1-3** Signup, email verification, login, logout, sessions (hashed session id). *Done:* tests for each flow, including expired and reused tokens.
-- **P1-4** Password reset, login rate limiting. *Done:* tests; reset revokes all sessions.
-- **P1-5** Google OAuth behind `google_login_enabled`. *Done:* hidden when disabled.
-- **P1-6** Role middleware and a **permission test matrix** (every route × every role). *Done:* matrix test passes.
-- **P1-7** Super admin creation script + TOTP 2FA. *Done:* admin cannot reach `/admin` without 2FA.
+
+- **P1-1** Run `db/0001_init.sql` on a clean PostgreSQL; fix errors; mirror it in Prisma schema (`prisma/schema.prisma`) and set up the Prisma client; set up migrations. _Done:_ migration applies from scratch, Prisma client types match the SQL, a test inserts and reads each table.
+- **P1-2** Seed 32 departments (owner supplies list) via the importer format. _Done:_ idempotent seed.
+- **P1-3** Signup, email verification, login, logout, sessions (hashed session id). _Done:_ tests for each flow, including expired and reused tokens.
+- **P1-4** Password reset, login rate limiting. _Done:_ tests; reset revokes all sessions.
+- **P1-5** Google OAuth behind `google_login_enabled`. _Done:_ hidden when disabled.
+- **P1-6** Role middleware and a **permission test matrix** (every route × every role). _Done:_ matrix test passes.
+- **P1-7** Super admin creation script + TOTP 2FA. _Done:_ admin cannot reach `/admin` without 2FA.
 
 ### Later phases
+
 Detailed tasks are written when the previous phase is accepted, using the same format.
 
 ## 8. Rules for the AI (read carefully)
