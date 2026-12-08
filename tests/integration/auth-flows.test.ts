@@ -4,9 +4,10 @@ import { Prisma } from "@/generated/prisma/client";
 import { generateToken, hashToken } from "@/lib/crypto";
 import { messages } from "@/lib/messages";
 import { getPrisma } from "@/server/db/client";
-import { AppError, ConflictError } from "@/server/errors/app-error";
+import { AppError, ConflictError, RateLimitError } from "@/server/errors/app-error";
 import * as authTokens from "@/server/repositories/auth-token-repository";
 import * as sessions from "@/server/repositories/session-repository";
+import { clearRateLimits } from "@/server/services/rate-limit-service";
 import * as auth from "@/server/services/auth-service";
 
 const databaseUrl = process.env.DATABASE_URL;
@@ -31,6 +32,7 @@ describe.skipIf(!isTestDatabase)("auth flows", () => {
 
   beforeEach(async () => {
     await db().$executeRaw(Prisma.sql`TRUNCATE TABLE users, sessions, auth_tokens CASCADE`);
+    clearRateLimits();
   });
 
   it("signup stores only hashed password and token, and blocks duplicate email", async () => {
@@ -112,5 +114,83 @@ describe.skipIf(!isTestDatabase)("auth flows", () => {
     await sessions.revokeSession(hashToken(login.token), new Date());
     expect(await auth.getSessionUser(login.token)).toBeNull();
     expect(await auth.getSessionUser(undefined)).toBeNull();
+  });
+
+  it("resets password and revokes all sessions", async () => {
+    const result = await auth.signup(signupInput);
+    await auth.verifyEmail(result.token);
+    const login1 = await auth.login(signupInput);
+    const login2 = await auth.login(signupInput);
+    expect(await auth.getSessionUser(login1.token)).not.toBeNull();
+    expect(await auth.getSessionUser(login2.token)).not.toBeNull();
+
+    const resetResult = await auth.requestPasswordReset(signupInput.email);
+    expect(resetResult).not.toBeNull();
+
+    await auth.resetPassword(resetResult!.token, "new-password-456");
+
+    expect(await auth.getSessionUser(login1.token)).toBeNull();
+    expect(await auth.getSessionUser(login2.token)).toBeNull();
+
+    const login3 = await auth.login({ email: signupInput.email, password: "new-password-456" });
+    expect(login3.user.email).toBe(signupInput.email);
+  });
+
+  it("rejects reused and expired reset tokens", async () => {
+    const result = await auth.signup(signupInput);
+    await auth.verifyEmail(result.token);
+
+    const resetResult = await auth.requestPasswordReset(signupInput.email);
+    await auth.resetPassword(resetResult!.token, "new-password-456");
+
+    const reused = await expectAppCode(
+      auth.resetPassword(resetResult!.token, "another-password"),
+      "VALIDATION",
+    );
+    expect(reused.message).toBe(messages.errors.usedToken);
+
+    const expiredToken = generateToken();
+    await authTokens.createAuthToken({
+      userId: result.userId,
+      type: "password_reset",
+      tokenHash: hashToken(expiredToken),
+      expiresAt: new Date(Date.now() - 1000),
+    });
+    const expired = await expectAppCode(
+      auth.resetPassword(expiredToken, "some-password"),
+      "VALIDATION",
+    );
+    expect(expired.message).toBe(messages.errors.expiredToken);
+  });
+
+  it("enforces rate limits on login, resendVerification, passwordReset", async () => {
+    // login rate limit - same email 10 wrong attempts then 11th rate limited
+    const loginEmail = "ratelimit-login@test.local";
+    const vResult = await auth.signup({ ...signupInput, email: loginEmail });
+    await auth.verifyEmail(vResult.token);
+    for (let i = 0; i < 10; i++) {
+      await expectAppCode(
+        auth.login({ email: loginEmail, password: "wrong" }),
+        "UNAUTHORIZED",
+      );
+    }
+    await expectAppCode(auth.login({ email: loginEmail, password: "wrong" }), "RATE_LIMIT");
+
+    // resendVerification rate limit
+    const resendEmail = "ratelimit-resend@test.local";
+    await auth.signup({ ...signupInput, email: resendEmail });
+    for (let i = 0; i < 5; i++) {
+      await auth.resendVerification(resendEmail);
+    }
+    await expectAppCode(auth.resendVerification(resendEmail), "RATE_LIMIT");
+
+    // passwordReset rate limit
+    const resetEmail = "ratelimit-reset@test.local";
+    const rResult = await auth.signup({ ...signupInput, email: resetEmail });
+    await auth.verifyEmail(rResult.token);
+    for (let i = 0; i < 5; i++) {
+      await auth.requestPasswordReset(resetEmail);
+    }
+    await expectAppCode(auth.requestPasswordReset(resetEmail), "RATE_LIMIT");
   });
 });
