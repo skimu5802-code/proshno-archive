@@ -21,7 +21,7 @@ export async function isGoogleLoginEnabled(): Promise<boolean> {
   return settings.google_login_enabled === true;
 }
 
-export async function invalidateSettingsCache(): void {
+export function invalidateSettingsCache(): void {
   cachedSettings = null;
   cacheExpiry = 0;
 }

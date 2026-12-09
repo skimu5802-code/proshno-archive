@@ -9,6 +9,7 @@ import { getEnv } from "@/server/env";
 import { hasVerifiedEmail, isAccountActive } from "@/server/policies/auth-policy";
 import { enforceRateLimit } from "@/server/services/rate-limit-service";
 import * as authTokens from "@/server/repositories/auth-token-repository";
+import * as oauthAccounts from "@/server/repositories/oauth-account-repository";
 import * as sessions from "@/server/repositories/session-repository";
 import * as users from "@/server/repositories/user-repository";
 import {
@@ -26,12 +27,14 @@ const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 let cachedMailAdapter: MailAdapter | null = null;
 
 function getMailAdapter(): MailAdapter {
-  if (!cachedMailAdapter) {
-    const env = getEnv();
-    cachedMailAdapter =
-      env.NODE_ENV !== "test" && env.RESEND_API_KEY ? new ResendMailAdapter() : new DevMailAdapter();
+  if (cachedMailAdapter) {
+    return cachedMailAdapter;
   }
-  return cachedMailAdapter;
+  const env = getEnv();
+  const adapter: MailAdapter =
+    env.NODE_ENV === "test" || !env.RESEND_API_KEY ? new DevMailAdapter() : new ResendMailAdapter();
+  cachedMailAdapter = adapter;
+  return adapter;
 }
 
 export interface SessionUser {
@@ -207,4 +210,52 @@ export async function logout(rawToken: string | undefined): Promise<void> {
     return;
   }
   await sessions.revokeSession(hashToken(rawToken), new Date());
+}
+
+export interface GoogleLoginInput {
+  email: string;
+  name: string;
+  googleSub: string;
+  picture?: string;
+}
+
+/** Signs in (or creates) a user from a Google id token whose email is already verified. */
+export async function loginWithGoogle(input: GoogleLoginInput): Promise<LoginResult> {
+  enforceRateLimit("login", input.email.toLowerCase());
+  const verifiedAt = new Date();
+
+  const linked = await oauthAccounts.findOAuthAccount("google", input.googleSub);
+  let user: User;
+  if (linked) {
+    user = linked.users;
+  } else {
+    const existing = await users.findUserByEmail(input.email);
+    if (existing) {
+      await oauthAccounts.linkOAuthAccount({
+        userId: existing.id,
+        provider: "google",
+        providerAccountId: input.googleSub,
+        verifiedAt,
+      });
+      user = existing;
+    } else {
+      user = await users.createGoogleUser({
+        publicId: await uniquePublicId(),
+        name: input.name,
+        email: input.email,
+        verifiedAt,
+        googleSub: input.googleSub,
+      });
+    }
+  }
+
+  if (!isAccountActive(user)) {
+    throw new ForbiddenError(messages.errors.inactive);
+  }
+
+  const token = generateToken();
+  const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+  await sessions.createSession({ id: hashToken(token), userId: user.id, expiresAt });
+  await users.updateLastLogin(user.id, new Date());
+  return { token, expiresAt, user: toSessionUser(user) };
 }

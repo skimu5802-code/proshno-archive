@@ -6,4 +6,9 @@ export class DevMailAdapter implements MailAdapter {
   async sendVerificationEmail(_input: { to: string; url: string }): Promise<void> {
     return;
   }
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  async sendPasswordResetEmail(_input: { to: string; url: string }): Promise<void> {
+    return;
+  }
 }

@@ -4,7 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { generateToken, hashToken } from "@/lib/crypto";
 import { messages } from "@/lib/messages";
 import { getPrisma } from "@/server/db/client";
-import { AppError, ConflictError, RateLimitError } from "@/server/errors/app-error";
+import { AppError, ConflictError } from "@/server/errors/app-error";
 import * as authTokens from "@/server/repositories/auth-token-repository";
 import * as sessions from "@/server/repositories/session-repository";
 import { clearRateLimits } from "@/server/services/rate-limit-service";

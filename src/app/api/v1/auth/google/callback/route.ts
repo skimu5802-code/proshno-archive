@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { cookies } from "next/headers";
-import { apiError, apiSuccess } from "@/server/api-response";
+import { apiError } from "@/server/api-response";
 import { ValidationError } from "@/server/errors/app-error";
 import { hashToken } from "@/lib/crypto";
 import { getEnv } from "@/server/env";
@@ -14,7 +14,7 @@ const googleOAuth = new GoogleOAuthAdapter();
 export async function GET(request: NextRequest) {
   try {
     if (!(await isGoogleLoginEnabled())) {
-      throw new ValidationError("Google sign-in is currently disabled");
+      throw new ValidationError(messages.auth.googleDisabled);
     }
     const code = request.nextUrl.searchParams.get("code");
     const state = request.nextUrl.searchParams.get("state");
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
     const googleUser = await googleOAuth.verifyIdToken(id_token);
 
     if (!googleUser.email_verified) {
-      throw new ValidationError("Google email not verified");
+      throw new ValidationError(messages.auth.googleEmailNotVerified);
     }
 
     const result = await loginWithGoogle({

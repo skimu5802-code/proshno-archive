@@ -1,4 +1,4 @@
-import { apiError, apiSuccess } from "@/server/api-response";
+import { apiError } from "@/server/api-response";
 import { ValidationError } from "@/server/errors/app-error";
 import { generateToken, hashToken } from "@/lib/crypto";
 import { getEnv } from "@/server/env";
@@ -12,7 +12,7 @@ const googleOAuth = new GoogleOAuthAdapter();
 export async function GET() {
   try {
     if (!(await isGoogleLoginEnabled())) {
-      throw new ValidationError("Google sign-in is currently disabled");
+      throw new ValidationError(messages.auth.googleDisabled);
     }
     const env = getEnv();
     if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {

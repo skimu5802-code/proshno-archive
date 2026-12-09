@@ -27,6 +27,33 @@ export function createUser(data: {
   });
 }
 
+/** Creates a verified student and its Google identity in one transaction. */
+export function createGoogleUser(data: {
+  publicId: string;
+  name: string;
+  email: string;
+  verifiedAt: Date;
+  googleSub: string;
+}) {
+  const prisma = getPrisma();
+  return prisma.$transaction(async (tx) => {
+    const user = await tx.user.create({
+      data: {
+        publicId: data.publicId,
+        name: data.name,
+        email: data.email,
+        emailVerifiedAt: data.verifiedAt,
+        passwordHash: null,
+        role: "student",
+      },
+    });
+    await tx.oAuthAccount.create({
+      data: { userId: user.id, provider: "google", providerAccountId: data.googleSub },
+    });
+    return user;
+  });
+}
+
 export function markEmailVerified(userId: bigint, at: Date) {
   return getPrisma().user.update({
     where: { id: userId },
