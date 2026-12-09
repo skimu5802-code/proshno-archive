@@ -75,7 +75,7 @@ API: `/api/v1/*` (auth, questions search, download, admin CRUD). All input valid
 
 ## 7. Phases and first tasks
 
-Each task = one branch, one session, one reviewed diff. Every task lists its **done** condition.
+Each task = one session, one reviewed diff. All work goes directly to `main`; the owner makes **all** commits personally at their own convenience, and the AI never commits. Every task lists its **done** condition.
 
 ### Phase 0 — Foundation (2–3 days)
 
