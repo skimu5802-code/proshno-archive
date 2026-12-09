@@ -31,21 +31,21 @@ erDiagram
 
 ## 2. Design decisions
 
-| Decision | Why |
-|---|---|
-| `bigint GENERATED ALWAYS AS IDENTITY` primary keys | Standard, compact, fast joins. Public URLs use slugs; the watermark uses `users.public_id`, so sequential ids never leak. |
-| Questions attach to **course + exam**, never to a department | A course shared by many departments needs no duplicate questions. Departments reach questions via `course_offerings`. |
-| `course_offerings` = course × department × program × year (× syllabus session) | Same course can exist in one, several or all departments; "all" is stored as one row per department. |
-| `courses.code_normalized` (generated) with unique partial index | `ECO 101`, `eco-101`, `ECO101` cannot become three courses. |
-| `exams` independent of courses | One exam event (year, session, kind) is shared by all its papers. |
-| `variant` on questions (default `''`) | Allows sets or parts without breaking uniqueness; empty string avoids nullable-unique problems. |
-| PostgreSQL enums for stable sets | `user_role`, `program_level`, `question_status`, `file_format`, etc. Adding a value is a simple migration. |
-| Soft delete (`deleted_at`) + **partial** unique indexes | A deleted row never blocks re-creating the same identity. |
-| `ON DELETE` is never CASCADE on data tables | Deletion is soft; accidental hard deletes fail loudly. |
-| `downloads.price_at_download` | Revenue history stays correct when the price changes later. |
-| `orders`/`payments`/`takedown_requests` created now, unused in v1 | Payment and takedown can be added without reshaping the model. |
-| Session and token **hashes** only | A database leak does not leak live sessions or reset links. |
-| `search_vector` uses the `simple` config + trigram indexes | Bengali has no good stemmer in PostgreSQL; names and codes are what users search. |
+| Decision                                                                       | Why                                                                                                                       |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `bigint GENERATED ALWAYS AS IDENTITY` primary keys                             | Standard, compact, fast joins. Public URLs use slugs; the watermark uses `users.public_id`, so sequential ids never leak. |
+| Questions attach to **course + exam**, never to a department                   | A course shared by many departments needs no duplicate questions. Departments reach questions via `course_offerings`.     |
+| `course_offerings` = course × department × program × year (× syllabus session) | Same course can exist in one, several or all departments; "all" is stored as one row per department.                      |
+| `courses.code_normalized` (generated) with unique partial index                | `ECO 101`, `eco-101`, `ECO101` cannot become three courses.                                                               |
+| `exams` independent of courses                                                 | One exam event (year, session, kind) is shared by all its papers.                                                         |
+| `variant` on questions (default `''`)                                          | Allows sets or parts without breaking uniqueness; empty string avoids nullable-unique problems.                           |
+| PostgreSQL enums for stable sets                                               | `user_role`, `program_level`, `question_status`, `file_format`, etc. Adding a value is a simple migration.                |
+| Soft delete (`deleted_at`) + **partial** unique indexes                        | A deleted row never blocks re-creating the same identity.                                                                 |
+| `ON DELETE` is never CASCADE on data tables                                    | Deletion is soft; accidental hard deletes fail loudly.                                                                    |
+| `downloads.price_at_download`                                                  | Revenue history stays correct when the price changes later.                                                               |
+| `orders`/`payments`/`takedown_requests` created now, unused in v1              | Payment and takedown can be added without reshaping the model.                                                            |
+| Session and token **hashes** only                                              | A database leak does not leak live sessions or reset links.                                                               |
+| `search_vector` uses the `simple` config + trigram indexes                     | Bengali has no good stemmer in PostgreSQL; names and codes are what users search.                                         |
 
 ## 3. Rules enforced inside the database
 
@@ -67,25 +67,26 @@ erDiagram
 
 ## 5. Common queries and the index that serves them
 
-| Query | Index |
-|---|---|
-| Course lookup by code (search box, exact) | `uq_courses_code`, `ix_courses_code_trgm` |
+| Query                                              | Index                                                                       |
+| -------------------------------------------------- | --------------------------------------------------------------------------- |
+| Course lookup by code (search box, exact)          | `uq_courses_code`, `ix_courses_code_trgm`                                   |
 | Course/department name search (Bengali or English) | `ix_courses_name_*_trgm`, `ix_courses_search`, `ix_departments_name_*_trgm` |
-| Courses of a department + program + year | `ix_offerings_dept_program_year` |
-| Published questions of a course | `ix_questions_course_status` |
-| Latest published questions (home page) | `ix_questions_published_at` |
-| Review queue (`in_review`, oldest first) | `ix_questions_status_created` |
-| Downloads today for a user (daily limit) | `ix_downloads_user_created` |
-| Duplicate file check | `ix_qfiles_sha256` |
-| Audit trail of one entity | `ix_audit_entity` |
+| Courses of a department + program + year           | `ix_offerings_dept_program_year`                                            |
+| Published questions of a course                    | `ix_questions_course_status`                                                |
+| Latest published questions (home page)             | `ix_questions_published_at`                                                 |
+| Review queue (`in_review`, oldest first)           | `ix_questions_status_created`                                               |
+| Downloads today for a user (daily limit)           | `ix_downloads_user_created`                                                 |
+| Duplicate file check                               | `ix_qfiles_sha256`                                                          |
+| Audit trail of one entity                          | `ix_audit_entity`                                                           |
 
 Public listing/search should read from `v_public_questions` (published, not deleted, with `has_docx` / `has_md`).
 
 ## 6. Importer formats (CSV, UTF-8)
 
-**departments:** `faculty_slug, slug, name_bn, name_en, sort_order`
+**departments:** `faculty_slug, code, slug, name_bn, name_en, sort_order` — `code` is a short course-style identifier (e.g. `ECO`); see `db/0002_department_code.sql`, the migration seed in `db/0003_seed_departments.sql`, and the idempotent re-seed CSV in `db/seed/36_departments.csv`.
 
 **course_offerings:** `course_code, course_name_bn, course_name_en, credit, department_slug, program_slug, academic_year, semester, syllabus_session`
+
 - `department_slug = ALL` expands to every active department.
 - A course is created once (by normalized code); later rows only add offerings.
 - Import is idempotent: re-running the same file creates no duplicates. Row errors are collected in `import_jobs.error_report`; valid rows still import.

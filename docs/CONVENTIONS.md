@@ -50,7 +50,11 @@ Dependency direction: `app → services → repositories → db`. Services may c
 ## 4. Errors and API shape
 
 ```ts
-class AppError extends Error { code: string; status: number; details?: unknown }
+class AppError extends Error {
+  code: string;
+  status: number;
+  details?: unknown;
+}
 // NotFoundError(404) ValidationError(422) UnauthorizedError(401) ForbiddenError(403)
 // ConflictError(409) RateLimitError(429)
 ```
@@ -101,7 +105,7 @@ Every API error response: `{ "error": { "code": "FORBIDDEN", "message": "…", "
 
 ## 10. Git and review
 
-- Branch per task: `p1-3-signup-flow`. Small commits, imperative messages: `Add email verification token service`.
+- Work on `main` only: no task branches. The owner makes **all** commits personally, at their own convenience, with small imperative messages (`Add email verification token service`). The AI must never run `git commit` or push; leave all changes uncommitted for the owner.
 - Never commit `.env`, uploaded files, dumps, or keys. `.env.example` lists every variable with a dummy value.
 - AI summary at the end of each task: files changed · manual review points · how to verify · anything skipped.
 - **Owner reviews personally:** auth, session handling, `canDownload`, upload validation, file paths, role checks, migrations.

@@ -3,6 +3,7 @@
 ## Session Startup & Authoritative Docs
 
 At the start of every task, read:
+
 - `docs/PROJECT.md` — product scope, fixed stack, business rules, phase plan, AI rules
 - `docs/CONVENTIONS.md` — folder structure, naming, TypeScript, errors, auth, files, testing, git workflow
 - `docs/DATABASE.md` and `db/0001_init.sql` — PostgreSQL 16+ schema (SQL is source of truth; Prisma mirrors it)
@@ -36,7 +37,7 @@ If any request conflicts with these docs or a requirement is unclear, **stop and
 
 ## Workflow, Testing & Handover
 
-- **Scope per task:** One task (`P0-1`, `P1-1`, etc.) = one branch (`p0-1-...`), one session, one reviewed diff. Keep code small, boring, and readable.
+- **Scope per task:** One task (`P0-1`, `P1-1`, etc.) = one session, one reviewed diff. All work goes directly to the `main` branch; do not create task branches. The owner makes **all** commits personally, at their own convenience. The AI must never run `git commit` (or push) — leave changes uncommitted for the owner to review and commit. Keep code small, boring, and readable.
 - **TDD & Verification:** Write tests **first** for auth, permissions, downloads, and uploads. A task is not done until `lint`, `typecheck`, and tests pass (Vitest unit/integration + Playwright mobile E2E where applicable).
 - **Task summary format:** Finish every task by listing:
   1. Files changed

@@ -1,0 +1,501 @@
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model AuditLog {
+  id         BigInt   @id @default(autoincrement())
+  actorId    BigInt?  @map("actor_id")
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String   @map("entity_id")
+  beforeData Json?    @map("before_data")
+  afterData  Json?    @map("after_data")
+  ipHash     String?  @map("ip_hash")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  users      User?    @relation(fields: [actorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([actorId, createdAt(sort: Desc)], map: "ix_audit_actor_created")
+  @@index([createdAt(sort: Desc)], map: "ix_audit_created")
+  @@index([entityType, entityId], map: "ix_audit_entity")
+  @@map("audit_logs")
+}
+
+model AuthToken {
+  id        BigInt        @id @default(autoincrement())
+  userId    BigInt        @map("user_id")
+  type      AuthTokenType
+  tokenHash String        @unique(map: "uq_auth_tokens_hash") @map("token_hash")
+  expiresAt DateTime      @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime?     @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  users     User          @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([userId, type], map: "ix_auth_tokens_user_type")
+  @@map("auth_tokens")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model CourseOffering {
+  id              BigInt     @id @default(autoincrement())
+  courseId        BigInt     @map("course_id")
+  departmentId    BigInt     @map("department_id")
+  programId       BigInt     @map("program_id")
+  academicYear    Int        @map("academic_year") @db.SmallInt
+  semester        Int?       @db.SmallInt
+  syllabusSession String?    @map("syllabus_session")
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  deletedAt       DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  courses         Course     @relation(fields: [courseId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  departments     Department @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  programs        Program    @relation(fields: [programId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([courseId], map: "ix_offerings_course")
+  @@index([departmentId, programId, academicYear], map: "ix_offerings_dept_program_year")
+  @@map("course_offerings")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model Course {
+  id              BigInt                   @id @default(autoincrement())
+  code            String
+  codeNormalized  String?                  @unique(map: "uq_courses_code", where: raw("(deleted_at IS NULL)")) @default(dbgenerated("upper(regexp_replace(code, '[\\s\\-_.]+'::text, ''::text, 'g'::text))")) @map("code_normalized")
+  nameBn          String?                  @map("name_bn")
+  nameEn          String?                  @map("name_en")
+  credit          Decimal?                 @db.Decimal(3, 1)
+  searchVector    Unsupported("tsvector")? @default(dbgenerated("to_tsvector('simple'::regconfig, ((((COALESCE(code, ''::text) || ' '::text) || COALESCE(name_bn, ''::text)) || ' '::text) || COALESCE(name_en, ''::text)))")) @map("search_vector")
+  createdAt       DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime                 @default(now()) @map("updated_at") @db.Timestamptz(6)
+  deletedAt       DateTime?                @map("deleted_at") @db.Timestamptz(6)
+  courseOfferings CourseOffering[]
+  questions       Question[]
+
+  @@index([codeNormalized(ops: raw("gin_trgm_ops"))], map: "ix_courses_code_trgm", type: Gin)
+  @@index([nameBn(ops: raw("gin_trgm_ops"))], map: "ix_courses_name_bn_trgm", type: Gin)
+  @@index([nameEn(ops: raw("gin_trgm_ops"))], map: "ix_courses_name_en_trgm", type: Gin)
+  @@index([searchVector], map: "ix_courses_search", type: Gin)
+  @@map("courses")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model Department {
+  id                 BigInt              @id @default(autoincrement())
+  facultyId          BigInt?             @map("faculty_id")
+  code               String              @unique(map: "uq_departments_code", where: raw("(deleted_at IS NULL)"))
+  slug               String              @unique(map: "uq_departments_slug", where: raw("(deleted_at IS NULL)"))
+  nameBn             String              @map("name_bn")
+  nameEn             String              @map("name_en")
+  sortOrder          Int                 @default(0) @map("sort_order")
+  isActive           Boolean             @default(true) @map("is_active")
+  createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime            @default(now()) @map("updated_at") @db.Timestamptz(6)
+  deletedAt          DateTime?           @map("deleted_at") @db.Timestamptz(6)
+  courseOfferings    CourseOffering[]
+  faculties          Faculty?            @relation(fields: [facultyId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  managerDepartments ManagerDepartment[]
+  users              User[]
+
+  @@index([facultyId], map: "ix_departments_faculty")
+  @@index([nameBn(ops: raw("gin_trgm_ops"))], map: "ix_departments_name_bn_trgm", type: Gin)
+  @@index([nameEn(ops: raw("gin_trgm_ops"))], map: "ix_departments_name_en_trgm", type: Gin)
+  @@map("departments")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model Download {
+  id              BigInt       @id @default(autoincrement())
+  userId          BigInt       @map("user_id")
+  questionFileId  BigInt       @map("question_file_id")
+  priceAtDownload Decimal      @default(0) @map("price_at_download") @db.Decimal(10, 2)
+  currency        String       @default("BDT") @db.Char(3)
+  ipHash          String?      @map("ip_hash")
+  userAgent       String?      @map("user_agent")
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  questionFiles   QuestionFile @relation(fields: [questionFileId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users           User         @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([createdAt], map: "ix_downloads_created")
+  @@index([questionFileId], map: "ix_downloads_file")
+  @@index([userId, createdAt(sort: Desc)], map: "ix_downloads_user_created")
+  @@map("downloads")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model Exam {
+  id           BigInt     @id @default(autoincrement())
+  examYear     Int        @map("exam_year") @db.SmallInt
+  sessionLabel String?    @map("session_label")
+  kind         ExamKind   @default(regular)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  deletedAt    DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  questions    Question[]
+
+  @@map("exams")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model Faculty {
+  id          BigInt       @id @default(autoincrement())
+  slug        String       @unique(map: "uq_faculties_slug", where: raw("(deleted_at IS NULL)"))
+  nameBn      String       @map("name_bn")
+  nameEn      String       @map("name_en")
+  sortOrder   Int          @default(0) @map("sort_order")
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime     @default(now()) @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime?    @map("deleted_at") @db.Timestamptz(6)
+  departments Department[]
+
+  @@map("faculties")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model ImportJob {
+  id          BigInt    @id @default(autoincrement())
+  type        String
+  fileName    String    @map("file_name")
+  status      JobStatus @default(pending)
+  totalRows   Int       @default(0) @map("total_rows")
+  okRows      Int       @default(0) @map("ok_rows")
+  failedRows  Int       @default(0) @map("failed_rows")
+  errorReport Json?     @map("error_report")
+  createdBy   BigInt    @map("created_by")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  finishedAt  DateTime? @map("finished_at") @db.Timestamptz(6)
+  users       User      @relation(fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([createdAt(sort: Desc)], map: "ix_import_jobs_created")
+  @@map("import_jobs")
+}
+
+model ManagerDepartment {
+  userId         BigInt     @map("user_id")
+  departmentId   BigInt     @map("department_id")
+  assignedBy     BigInt?    @map("assigned_by")
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  assignedByUser User?      @relation("manager_departments_assigned_byTousers", fields: [assignedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  departments    Department @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user           User       @relation("manager_departments_user_idTousers", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([userId, departmentId])
+  @@index([departmentId], map: "ix_manager_departments_dept")
+  @@map("manager_departments")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model OAuthAccount {
+  id                BigInt   @id @default(autoincrement())
+  userId            BigInt   @map("user_id")
+  provider          String
+  providerAccountId String   @map("provider_account_id")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  users             User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([provider, providerAccountId], map: "uq_oauth_provider_account")
+  @@index([userId], map: "ix_oauth_user")
+  @@map("oauth_accounts")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model Order {
+  id         BigInt      @id @default(autoincrement())
+  userId     BigInt      @map("user_id")
+  questionId BigInt      @map("question_id")
+  amount     Decimal     @db.Decimal(10, 2)
+  currency   String      @default("BDT") @db.Char(3)
+  status     OrderStatus @default(pending)
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime    @default(now()) @map("updated_at") @db.Timestamptz(6)
+  questions  Question    @relation(fields: [questionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users      User        @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  payments   Payment[]
+
+  @@unique([userId, questionId], map: "uq_orders_paid", where: raw("(status = 'paid'::order_status)"))
+  @@index([userId, questionId], map: "ix_orders_user_question")
+  @@map("orders")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model Payment {
+  id           BigInt        @id @default(autoincrement())
+  orderId      BigInt        @map("order_id")
+  gateway      String
+  gatewayTrxId String?       @map("gateway_trx_id")
+  amount       Decimal       @db.Decimal(10, 2)
+  status       PaymentStatus @default(initiated)
+  rawPayload   Json?         @map("raw_payload")
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime      @default(now()) @map("updated_at") @db.Timestamptz(6)
+  orders       Order         @relation(fields: [orderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([gateway, gatewayTrxId], map: "uq_payments_gateway_trx", where: raw("(gateway_trx_id IS NOT NULL)"))
+  @@index([orderId], map: "ix_payments_order")
+  @@map("payments")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model Program {
+  id              BigInt           @id @default(autoincrement())
+  level           ProgramLevel
+  slug            String           @unique(map: "uq_programs_slug", where: raw("(deleted_at IS NULL)"))
+  nameBn          String           @map("name_bn")
+  nameEn          String           @map("name_en")
+  durationYears   Int              @map("duration_years") @db.SmallInt
+  sortOrder       Int              @default(0) @map("sort_order")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime         @default(now()) @map("updated_at") @db.Timestamptz(6)
+  deletedAt       DateTime?        @map("deleted_at") @db.Timestamptz(6)
+  courseOfferings CourseOffering[]
+
+  @@map("programs")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model QuestionFile {
+  id           BigInt     @id @default(autoincrement())
+  questionId   BigInt     @map("question_id")
+  format       FileFormat
+  storageKey   String     @unique(map: "uq_qfiles_storage_key") @map("storage_key")
+  originalName String     @map("original_name")
+  mimeType     String     @map("mime_type")
+  sizeBytes    BigInt     @map("size_bytes")
+  sha256       String
+  uploadedBy   BigInt     @map("uploaded_by")
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  deletedAt    DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  downloads    Download[]
+  questions    Question   @relation(fields: [questionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users        User       @relation(fields: [uploadedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([questionId, format], map: "uq_qfiles_question_format", where: raw("(deleted_at IS NULL)"))
+  @@index([sha256], map: "ix_qfiles_sha256")
+  @@map("question_files")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model Question {
+  id               BigInt            @id @default(autoincrement())
+  courseId         BigInt            @map("course_id")
+  examId           BigInt            @map("exam_id")
+  variant          String            @default("")
+  slug             String            @unique(map: "uq_questions_slug", where: raw("(deleted_at IS NULL)"))
+  status           QuestionStatus    @default(draft)
+  uploadedBy       BigInt            @map("uploaded_by")
+  reviewedBy       BigInt?           @map("reviewed_by")
+  reviewedAt       DateTime?         @map("reviewed_at") @db.Timestamptz(6)
+  reviewNote       String?           @map("review_note")
+  publishedAt      DateTime?         @map("published_at") @db.Timestamptz(6)
+  downloadCount    Int               @default(0) @map("download_count")
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime          @default(now()) @map("updated_at") @db.Timestamptz(6)
+  deletedAt        DateTime?         @map("deleted_at") @db.Timestamptz(6)
+  orders           Order[]
+  questionFiles    QuestionFile[]
+  courses          Course            @relation(fields: [courseId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  exams            Exam              @relation(fields: [examId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  reviewedByUser   User?             @relation("questions_reviewed_byTousers", fields: [reviewedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  uploadedByUser   User              @relation("questions_uploaded_byTousers", fields: [uploadedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  takedownRequests TakedownRequest[]
+
+  @@unique([courseId, examId, variant], map: "uq_questions_identity", where: raw("(deleted_at IS NULL)"))
+  @@index([courseId, status], map: "ix_questions_course_status")
+  @@index([examId], map: "ix_questions_exam")
+  @@index([publishedAt(sort: Desc)], map: "ix_questions_published_at", where: raw("((status = 'published'::question_status) AND (deleted_at IS NULL))"))
+  @@index([status, createdAt(sort: Desc)], map: "ix_questions_status_created")
+  @@index([uploadedBy], map: "ix_questions_uploaded_by")
+  @@map("questions")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model Session {
+  id         String    @id
+  userId     BigInt    @map("user_id")
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(6)
+  ipHash     String?   @map("ip_hash")
+  userAgent  String?   @map("user_agent")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  lastSeenAt DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(6)
+  users      User      @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([expiresAt], map: "ix_sessions_expires")
+  @@index([userId], map: "ix_sessions_user")
+  @@map("sessions")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model SiteSetting {
+  key         String   @id
+  value       Json
+  description String?
+  updatedBy   BigInt?  @map("updated_by")
+  updatedAt   DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  users       User?    @relation(fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("site_settings")
+}
+
+model TakedownRequest {
+  id            BigInt         @id @default(autoincrement())
+  questionId    BigInt?        @map("question_id")
+  reporterName  String?        @map("reporter_name")
+  reporterEmail String         @map("reporter_email") @db.Citext
+  reason        String
+  status        TakedownStatus @default(open)
+  resolvedBy    BigInt?        @map("resolved_by")
+  resolvedAt    DateTime?      @map("resolved_at") @db.Timestamptz(6)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime       @default(now()) @map("updated_at") @db.Timestamptz(6)
+  questions     Question?      @relation(fields: [questionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users         User?          @relation(fields: [resolvedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([status, createdAt(sort: Desc)], map: "ix_takedown_status")
+  @@map("takedown_requests")
+}
+
+model TwoFactor {
+  userId             BigInt    @id @map("user_id")
+  secretEncrypted    String    @map("secret_encrypted")
+  enabledAt          DateTime? @map("enabled_at") @db.Timestamptz(6)
+  recoveryCodeHashes String[]  @default([]) @map("recovery_code_hashes")
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  users              User      @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("two_factor")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model User {
+  id                           BigInt              @id @default(autoincrement())
+  publicId                     String              @unique(map: "uq_users_public_id") @map("public_id")
+  name                         String
+  email                        String              @unique(map: "uq_users_email", where: raw("(deleted_at IS NULL)")) @db.Citext
+  emailVerifiedAt              DateTime?           @map("email_verified_at") @db.Timestamptz(6)
+  phone                        String?
+  phoneVerified                Boolean             @default(false) @map("phone_verified")
+  passwordHash                 String?             @map("password_hash")
+  role                         UserRole            @default(student)
+  departmentId                 BigInt?             @map("department_id")
+  academicYear                 Int?                @map("academic_year") @db.SmallInt
+  collegeName                  String?             @map("college_name")
+  isActive                     Boolean             @default(true) @map("is_active")
+  lastLoginAt                  DateTime?           @map("last_login_at") @db.Timestamptz(6)
+  createdAt                    DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                    DateTime            @default(now()) @map("updated_at") @db.Timestamptz(6)
+  deletedAt                    DateTime?           @map("deleted_at") @db.Timestamptz(6)
+  auditLogs                    AuditLog[]
+  authTokens                   AuthToken[]
+  downloads                    Download[]
+  importJobs                   ImportJob[]
+  assignedByManagerDepartments ManagerDepartment[] @relation("manager_departments_assigned_byTousers")
+  userManagerDepartments       ManagerDepartment[] @relation("manager_departments_user_idTousers")
+  oauthAccounts                OAuthAccount[]
+  orders                       Order[]
+  questionFiles                QuestionFile[]
+  reviewedQuestions            Question[]          @relation("questions_reviewed_byTousers")
+  uploadedQuestions            Question[]          @relation("questions_uploaded_byTousers")
+  sessions                     Session[]
+  siteSettings                 SiteSetting[]
+  takedownRequests             TakedownRequest[]
+  twoFactor                    TwoFactor?
+  departments                  Department?         @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([departmentId], map: "ix_users_department")
+  @@index([role], map: "ix_users_role", where: raw("(deleted_at IS NULL)"))
+  @@map("users")
+}
+
+enum AuthTokenType {
+  email_verify
+  password_reset
+
+  @@map("auth_token_type")
+}
+
+enum ExamKind {
+  regular
+  improvement
+  special
+
+  @@map("exam_kind")
+}
+
+enum FileFormat {
+  pdf
+  docx
+  md
+
+  @@map("file_format")
+}
+
+enum JobStatus {
+  pending
+  running
+  completed
+  failed
+
+  @@map("job_status")
+}
+
+enum OrderStatus {
+  pending
+  paid
+  failed
+  refunded
+
+  @@map("order_status")
+}
+
+enum PaymentStatus {
+  initiated
+  succeeded
+  failed
+  refunded
+
+  @@map("payment_status")
+}
+
+enum ProgramLevel {
+  honours
+  degree_pass
+  masters_prelim
+  masters_final
+
+  @@map("program_level")
+}
+
+enum QuestionStatus {
+  draft
+  in_review
+  published
+  rejected
+  unpublished
+
+  @@map("question_status")
+}
+
+enum TakedownStatus {
+  open
+  resolved
+  rejected
+
+  @@map("takedown_status")
+}
+
+enum UserRole {
+  student
+  content_manager
+  super_admin
+
+  @@map("user_role")
+}
