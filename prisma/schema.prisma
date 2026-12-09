@@ -325,6 +325,7 @@ model Session {
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   lastSeenAt DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(6)
   revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(6)
+  twoFactorAt DateTime? @map("two_factor_at") @db.Timestamptz(6)
   users      User      @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([expiresAt], map: "ix_sessions_expires")
@@ -412,6 +413,8 @@ model User {
 
   @@index([departmentId], map: "ix_users_department")
   @@index([role], map: "ix_users_role", where: raw("(deleted_at IS NULL)"))
+  // Partial unique index uq_users_one_active_super_admin is defined in db/0004_admin_2fa.sql
+  // (Prisma does not support WHERE on @@unique).
   @@map("users")
 }
 

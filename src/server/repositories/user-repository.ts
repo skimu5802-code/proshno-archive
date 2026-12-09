@@ -1,3 +1,4 @@
+import { Prisma } from "@/generated/prisma/client";
 import { getPrisma } from "@/server/db/client";
 
 export function findUserByEmail(email: string) {
@@ -52,6 +53,37 @@ export function createGoogleUser(data: {
     });
     return user;
   });
+}
+
+export function findActiveSuperAdmin() {
+  return getPrisma().user.findFirst({ where: { role: "super_admin", deletedAt: null } });
+}
+
+/** Returns null when the single-super-admin index rejects the insert. */
+export function createSuperAdminUser(data: {
+  publicId: string;
+  name: string;
+  email: string;
+  passwordHash: string;
+  verifiedAt: Date;
+}) {
+  return getPrisma()
+    .user.create({
+      data: {
+        publicId: data.publicId,
+        name: data.name,
+        email: data.email,
+        passwordHash: data.passwordHash,
+        role: "super_admin",
+        emailVerifiedAt: data.verifiedAt,
+      },
+    })
+    .catch((error: unknown) => {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+        return null;
+      }
+      throw error;
+    });
 }
 
 export function markEmailVerified(userId: bigint, at: Date) {

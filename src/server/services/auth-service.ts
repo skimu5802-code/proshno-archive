@@ -6,7 +6,9 @@ import type { MailAdapter } from "@/server/adapters/mail/mail-adapter";
 import { ResendMailAdapter } from "@/server/adapters/mail/resend-mail-adapter";
 import { PASSWORD_RESET_TTL_MS } from "@/server/config";
 import { getEnv } from "@/server/env";
+import { canAccessAdmin } from "@/server/policies/admin-policy";
 import { hasVerifiedEmail, isAccountActive } from "@/server/policies/auth-policy";
+import { canAccessRoute, type HttpMethod } from "@/server/policies/route-access-policy";
 import { enforceRateLimit } from "@/server/services/rate-limit-service";
 import * as authTokens from "@/server/repositories/auth-token-repository";
 import * as oauthAccounts from "@/server/repositories/oauth-account-repository";
@@ -19,10 +21,13 @@ import {
   ValidationError,
 } from "@/server/errors/app-error";
 import type { SignupInput, LoginInput } from "@/server/validators/auth";
-import type { User } from "@/generated/prisma/client";
+import type { User, UserRole } from "@/generated/prisma/client";
 
 const EMAIL_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+/** Precomputed Argon2id hash so unknown/passwordless accounts cost the same to check. */
+const DUMMY_PASSWORD_HASH =
+  "$argon2id$v=19$m=19456,t=2,p=1$7WxHGbRBM2/1HGsO8miplA$pbIbWT0qhpP0GY/TEXOoHkih+M4UD0Ic+wQ2K9Ae8fc";
 
 let cachedMailAdapter: MailAdapter | null = null;
 
@@ -41,6 +46,7 @@ export interface SessionUser {
   publicId: string;
   name: string;
   email: string;
+  phone: string | null;
   role: User["role"];
   emailVerifiedAt: Date | null;
 }
@@ -56,6 +62,7 @@ export interface LoginResult {
   token: string;
   expiresAt: Date;
   user: SessionUser;
+  requiresTwoFactor: boolean;
 }
 
 export interface PasswordResetRequestResult {
@@ -68,12 +75,13 @@ function toSessionUser(user: User): SessionUser {
     publicId: user.publicId,
     name: user.name,
     email: user.email,
+    phone: user.phone,
     role: user.role,
     emailVerifiedAt: user.emailVerifiedAt,
   };
 }
 
-async function uniquePublicId(): Promise<string> {
+export async function uniquePublicId(): Promise<string> {
   let publicId = generatePublicId();
   for (let attempt = 0; attempt < 3 && (await users.findUserByPublicId(publicId)); attempt++) {
     publicId = generatePublicId();
@@ -105,7 +113,7 @@ export async function signup(input: SignupInput): Promise<SignupResult> {
     publicId: await uniquePublicId(),
     name: input.name,
     email: input.email,
-    phone: input.phone,
+    phone: typeof input.phone === "string" ? input.phone : undefined,
     passwordHash,
   });
   return issueEmailVerification(user);
@@ -139,24 +147,31 @@ export async function resendVerification(email: string): Promise<void> {
 export async function login(input: LoginInput): Promise<LoginResult> {
   enforceRateLimit("login", input.email.toLowerCase());
   const user = await users.findUserByEmail(input.email);
-  if (!user) {
+  // Always run one verification so unknown emails and passwordless accounts
+  // take the same time as a real password check.
+  const passwordHash = user?.passwordHash ?? DUMMY_PASSWORD_HASH;
+  const passwordMatches = await verify(passwordHash, input.password);
+  if (!user || !user.passwordHash || !passwordMatches) {
     throw new UnauthorizedError(messages.errors.invalidCredentials);
   }
+  // Account state is only disclosed after the password has matched.
   if (!isAccountActive(user)) {
     throw new ForbiddenError(messages.errors.inactive);
   }
   if (!hasVerifiedEmail(user)) {
     throw new ForbiddenError(messages.errors.unverified);
   }
-  if (!user.passwordHash || !(await verify(user.passwordHash, input.password))) {
-    throw new UnauthorizedError(messages.errors.invalidCredentials);
-  }
 
   const token = generateToken();
   const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
   await sessions.createSession({ id: hashToken(token), userId: user.id, expiresAt });
   await users.updateLastLogin(user.id, new Date());
-  return { token, expiresAt, user: toSessionUser(user) };
+  return {
+    token,
+    expiresAt,
+    user: toSessionUser(user),
+    requiresTwoFactor: user.role === "super_admin",
+  };
 }
 
 export async function getSessionUser(rawToken: string | undefined): Promise<SessionUser | null> {
@@ -231,13 +246,17 @@ export async function loginWithGoogle(input: GoogleLoginInput): Promise<LoginRes
   } else {
     const existing = await users.findUserByEmail(input.email);
     if (existing) {
+      const wasEmailVerified = hasVerifiedEmail(existing);
       await oauthAccounts.linkOAuthAccount({
         userId: existing.id,
         provider: "google",
         providerAccountId: input.googleSub,
         verifiedAt,
+        wasEmailVerified,
       });
-      user = existing;
+      user = wasEmailVerified
+        ? existing
+        : { ...existing, emailVerifiedAt: verifiedAt, passwordHash: null };
     } else {
       user = await users.createGoogleUser({
         publicId: await uniquePublicId(),
@@ -257,5 +276,68 @@ export async function loginWithGoogle(input: GoogleLoginInput): Promise<LoginRes
   const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
   await sessions.createSession({ id: hashToken(token), userId: user.id, expiresAt });
   await users.updateLastLogin(user.id, new Date());
-  return { token, expiresAt, user: toSessionUser(user) };
+  return {
+    token,
+    expiresAt,
+    user: toSessionUser(user),
+    requiresTwoFactor: user.role === "super_admin",
+  };
+}
+
+/** Route-level guard: rejects a missing/invalid session with 401. */
+export async function requireUser(rawToken: string | undefined): Promise<SessionUser> {
+  const user = await getSessionUser(rawToken);
+  if (!user) {
+    throw new UnauthorizedError(messages.errors.unauthorized);
+  }
+  return user;
+}
+
+/** Route-level guard: rejects an authenticated user without one of the required roles with 403. */
+export async function requireRole(
+  rawToken: string | undefined,
+  roles: readonly UserRole[],
+): Promise<SessionUser> {
+  const user = await requireUser(rawToken);
+  if (!roles.includes(user.role)) {
+    throw new ForbiddenError(messages.errors.forbidden);
+  }
+  return user;
+}
+
+/**
+ * Route-level guard backed by the pure route-access policy. Returns null for a
+ * permitted guest, otherwise the authenticated user. Never trusts a client role.
+ */
+export async function requireRouteAccess(
+  rawToken: string | undefined,
+  method: HttpMethod,
+  path: string,
+): Promise<SessionUser | null> {
+  const user = await getSessionUser(rawToken);
+  if (!canAccessRoute(user?.role ?? "guest", method, path)) {
+    if (user) {
+      throw new ForbiddenError(messages.errors.forbidden);
+    }
+    throw new UnauthorizedError(messages.errors.unauthorized);
+  }
+  return user;
+}
+
+export interface AdminSession {
+  user: SessionUser;
+  sessionId: string;
+}
+
+/** Used by every /admin page and /api/v1/admin route; never trusts a client-supplied role. */
+export async function requireAdminSession(rawToken: string | undefined): Promise<AdminSession> {
+  const session = await sessions.findActiveSessionForAdmin(rawToken ? hashToken(rawToken) : "");
+  if (!session || !isAccountActive(session.users)) {
+    throw new UnauthorizedError(messages.errors.unauthorized);
+  }
+  const enrolledAt = session.users.twoFactor?.enabledAt ?? null;
+  if (!canAccessAdmin(session.users.role, session.twoFactorAt, enrolledAt)) {
+    throw new ForbiddenError(messages.errors.twoFactorRequired);
+  }
+  return { user: toSessionUser(session.users), sessionId: session.id };
 }

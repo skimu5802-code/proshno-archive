@@ -8,25 +8,44 @@ export function findOAuthAccount(provider: string, providerAccountId: string) {
   });
 }
 
-/** Links a verified social identity to an existing user; verifies the email only if pending. */
+/** Links a verified social identity to an existing user. */
 export function linkOAuthAccount(data: {
   userId: bigint;
   provider: string;
   providerAccountId: string;
   verifiedAt: Date;
+  wasEmailVerified: boolean;
 }) {
   const prisma = getPrisma();
+  const link = prisma.oAuthAccount.create({
+    data: {
+      userId: data.userId,
+      provider: data.provider,
+      providerAccountId: data.providerAccountId,
+    },
+  });
+
+  if (data.wasEmailVerified) {
+    return prisma.$transaction([
+      link,
+      prisma.user.updateMany({
+        where: { id: data.userId, emailVerifiedAt: null },
+        data: { emailVerifiedAt: data.verifiedAt },
+      }),
+    ]);
+  }
+
+  // An unverified password account is taken over by the verified Google identity:
+  // drop the old password and revoke every session in the same transaction.
   return prisma.$transaction([
-    prisma.oAuthAccount.create({
-      data: {
-        userId: data.userId,
-        provider: data.provider,
-        providerAccountId: data.providerAccountId,
-      },
+    link,
+    prisma.user.update({
+      where: { id: data.userId },
+      data: { emailVerifiedAt: data.verifiedAt, passwordHash: null },
     }),
-    prisma.user.updateMany({
-      where: { id: data.userId, emailVerifiedAt: null },
-      data: { emailVerifiedAt: data.verifiedAt },
+    prisma.session.updateMany({
+      where: { userId: data.userId, revokedAt: null },
+      data: { revokedAt: data.verifiedAt },
     }),
   ]);
 }

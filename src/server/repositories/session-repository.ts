@@ -19,6 +19,21 @@ export function findActiveSession(id: string) {
   });
 }
 
+/** Session plus user and 2FA record, for admin authorization. */
+export function findActiveSessionForAdmin(id: string) {
+  return getPrisma().session.findFirst({
+    where: { id, revokedAt: null, expiresAt: { gt: new Date() }, users: { deletedAt: null } },
+    include: { users: { include: { twoFactor: true } } },
+  });
+}
+
+export function markSessionTwoFactorComplete(id: string, at: Date) {
+  return getPrisma().session.updateMany({
+    where: { id, revokedAt: null, twoFactorAt: null },
+    data: { twoFactorAt: at, lastSeenAt: at },
+  });
+}
+
 export function revokeSession(id: string, at: Date) {
   return getPrisma().session.updateMany({ where: { id, revokedAt: null }, data: { revokedAt: at } });
 }
