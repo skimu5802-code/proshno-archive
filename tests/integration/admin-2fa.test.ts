@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Prisma } from "@/generated/prisma/client";
 import { generatePublicId, generateToken, hashToken } from "@/lib/crypto";
 import { generateTotpCode } from "@/lib/totp";
@@ -11,6 +11,7 @@ import {
   ValidationError,
 } from "@/server/errors/app-error";
 import * as sessions from "@/server/repositories/session-repository";
+import { resetEnvCache } from "@/server/env";
 import { createSuperAdmin } from "@/server/services/admin-service";
 import { login, requireAdminSession } from "@/server/services/auth-service";
 import { clearRateLimits } from "@/server/services/rate-limit-service";
@@ -42,8 +43,16 @@ async function freshPendingSession(userId: bigint): Promise<string> {
 
 describe.skipIf(!isTestDatabase)("P1-7 super admin and 2FA", () => {
   beforeEach(async () => {
+    // These tests exercise the enforced-2FA path.
+    process.env.ADMIN_2FA_REQUIRED = "true";
+    resetEnvCache();
     await getPrisma().$executeRaw`TRUNCATE TABLE users, sessions, auth_tokens, oauth_accounts, two_factor CASCADE`;
     clearRateLimits();
+  });
+
+  afterEach(() => {
+    delete process.env.ADMIN_2FA_REQUIRED;
+    resetEnvCache();
   });
 
   it("refuses a second super admin and the database index backstops it", async () => {

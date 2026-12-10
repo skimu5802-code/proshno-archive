@@ -50,6 +50,44 @@ async function requirePendingAdmin(rawToken: string | undefined): Promise<Pendin
   return { userId: session.users.id, email: session.users.email, sessionId: session.id };
 }
 
+/**
+ * Panel guard: any authenticated super-admin session may manage 2FA from
+ * /admin/settings, including re-setup after enrollment. Used while
+ * ADMIN_2FA_REQUIRED is off; the pending-only guard above stays for the
+ * login-time verify/confirm flow.
+ */
+async function requirePanelAdmin(rawToken: string | undefined): Promise<PendingAdmin> {
+  const sessionId = rawToken ? hashToken(rawToken) : "";
+  const session = await sessions.findActiveSessionForAdmin(sessionId);
+  if (
+    !session ||
+    !isAccountActive(session.users) ||
+    session.users.role !== "super_admin"
+  ) {
+    throw new ForbiddenError(messages.errors.forbidden);
+  }
+  return { userId: session.users.id, email: session.users.email, sessionId: session.id };
+}
+
+export interface TwoFactorStatus {
+  enrolled: boolean;
+  enabledAt: Date | null;
+  required: boolean;
+}
+
+/** Current 2FA enrollment state for the settings panel. */
+export async function getTwoFactorStatus(
+  rawToken: string | undefined,
+): Promise<TwoFactorStatus> {
+  const admin = await requirePanelAdmin(rawToken);
+  const record = await twoFactors.findTwoFactor(admin.userId);
+  return {
+    enrolled: record?.enabledAt != null,
+    enabledAt: record?.enabledAt ?? null,
+    required: getEnv().ADMIN_2FA_REQUIRED,
+  };
+}
+
 function encryptionKey(): string {
   const key = getEnv().TOTP_ENCRYPTION_KEY;
   if (!key) {
@@ -68,7 +106,7 @@ export async function setupTwoFactor(rawToken: string | undefined): Promise<{
   qrDataUrl: string;
   recoveryCodes: string[];
 }> {
-  const admin = await requirePendingAdmin(rawToken);
+  const admin = await requirePanelAdmin(rawToken);
   const secret = generateTotpSecret();
   const recoveryCodes = generateRecoveryCodes();
   await twoFactors.saveTwoFactorSetup({
@@ -82,7 +120,7 @@ export async function setupTwoFactor(rawToken: string | undefined): Promise<{
 }
 
 export async function confirmTwoFactor(rawToken: string | undefined, code: string): Promise<void> {
-  const admin = await requirePendingAdmin(rawToken);
+  const admin = await requirePanelAdmin(rawToken);
   enforceRateLimit("twoFactor", admin.sessionId);
   const parsed = totpCodeSchema.safeParse({ code });
   if (!parsed.success) {

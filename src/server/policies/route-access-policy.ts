@@ -31,6 +31,7 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { method: "POST", path: "/api/v1/auth/2fa/setup", roles: AUTHENTICATED_ROLES },
   { method: "POST", path: "/api/v1/auth/2fa/confirm", roles: AUTHENTICATED_ROLES },
   { method: "POST", path: "/api/v1/auth/2fa/verify", roles: AUTHENTICATED_ROLES },
+  { method: "GET", path: "/api/v1/auth/2fa/status", roles: AUTHENTICATED_ROLES },
   { method: "GET", path: "/api/v1/admin/status", roles: SUPER_ADMIN_ROLES },
   { method: "POST", path: "/api/v1/auth/resend-verification", roles: PUBLIC_ROLES },
   { method: "GET", path: "/api/v1/dev/mail", roles: PUBLIC_ROLES },
@@ -48,5 +49,45 @@ export function hasRole(role: AccessRole, roles: readonly AccessRole[]): boolean
 /** Pure policy: an unregistered route or method is always denied. */
 export function canAccessRoute(role: AccessRole, method: HttpMethod, path: string): boolean {
   const rule = findRouteRule(method, path);
+  return rule ? hasRole(role, rule.roles) : false;
+}
+
+/**
+ * Page routes under /admin. Kept separate from ROUTE_RULES because the API
+ * matrix test derives ROUTE_RULES from route files on disk; page routes have
+ * no route.ts handlers. Fail-closed like the API policy.
+ */
+export interface AdminPageRule {
+  path: string;
+  roles: readonly AccessRole[];
+}
+
+export const ADMIN_ROLES = ["content_manager", "super_admin"] as const;
+export const SUPER_ADMIN_PAGE_ROLES = ["super_admin"] as const;
+
+export const ADMIN_PAGE_RULES: readonly AdminPageRule[] = [
+  { path: "/admin", roles: ADMIN_ROLES },
+  { path: "/admin/questions", roles: ADMIN_ROLES },
+  { path: "/admin/questions/new", roles: ADMIN_ROLES },
+  { path: "/admin/review", roles: SUPER_ADMIN_PAGE_ROLES },
+  { path: "/admin/review/[id]", roles: SUPER_ADMIN_PAGE_ROLES },
+  { path: "/admin/courses", roles: ADMIN_ROLES },
+  { path: "/admin/departments", roles: SUPER_ADMIN_PAGE_ROLES },
+  { path: "/admin/offerings", roles: SUPER_ADMIN_PAGE_ROLES },
+  { path: "/admin/imports", roles: SUPER_ADMIN_PAGE_ROLES },
+  { path: "/admin/users", roles: SUPER_ADMIN_PAGE_ROLES },
+  { path: "/admin/managers", roles: SUPER_ADMIN_PAGE_ROLES },
+  { path: "/admin/settings", roles: SUPER_ADMIN_PAGE_ROLES },
+  { path: "/admin/audit", roles: SUPER_ADMIN_PAGE_ROLES },
+];
+
+export function findAdminPageRule(path: string): AdminPageRule | undefined {
+  const normalized = path.replace(/\/+$/, "") || "/";
+  return ADMIN_PAGE_RULES.find((rule) => rule.path === normalized);
+}
+
+/** Pure policy: an unregistered admin page is always denied. */
+export function canAccessAdminPage(role: AccessRole, path: string): boolean {
+  const rule = findAdminPageRule(path);
   return rule ? hasRole(role, rule.roles) : false;
 }

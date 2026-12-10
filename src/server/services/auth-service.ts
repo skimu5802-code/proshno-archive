@@ -6,7 +6,7 @@ import type { MailAdapter } from "@/server/adapters/mail/mail-adapter";
 import { ResendMailAdapter } from "@/server/adapters/mail/resend-mail-adapter";
 import { PASSWORD_RESET_TTL_MS } from "@/server/config";
 import { getEnv } from "@/server/env";
-import { canAccessAdmin } from "@/server/policies/admin-policy";
+import { canAccessAdminWithPolicy } from "@/server/policies/admin-policy";
 import { hasVerifiedEmail, isAccountActive } from "@/server/policies/auth-policy";
 import { canAccessRoute, type HttpMethod } from "@/server/policies/route-access-policy";
 import { enforceRateLimit } from "@/server/services/rate-limit-service";
@@ -170,7 +170,8 @@ export async function login(input: LoginInput): Promise<LoginResult> {
     token,
     expiresAt,
     user: toSessionUser(user),
-    requiresTwoFactor: user.role === "super_admin",
+    requiresTwoFactor:
+      user.role === "super_admin" && getEnv().ADMIN_2FA_REQUIRED,
   };
 }
 
@@ -280,7 +281,8 @@ export async function loginWithGoogle(input: GoogleLoginInput): Promise<LoginRes
     token,
     expiresAt,
     user: toSessionUser(user),
-    requiresTwoFactor: user.role === "super_admin",
+    requiresTwoFactor:
+      user.role === "super_admin" && getEnv().ADMIN_2FA_REQUIRED,
   };
 }
 
@@ -336,8 +338,48 @@ export async function requireAdminSession(rawToken: string | undefined): Promise
     throw new UnauthorizedError(messages.errors.unauthorized);
   }
   const enrolledAt = session.users.twoFactor?.enabledAt ?? null;
-  if (!canAccessAdmin(session.users.role, session.twoFactorAt, enrolledAt)) {
+  if (
+    !canAccessAdminWithPolicy(
+      session.users.role,
+      session.twoFactorAt,
+      enrolledAt,
+      getEnv().ADMIN_2FA_REQUIRED,
+    )
+  ) {
     throw new ForbiddenError(messages.errors.twoFactorRequired);
   }
   return { user: toSessionUser(session.users), sessionId: session.id };
+}
+
+export interface AdminAreaSession {
+  user: SessionUser;
+  userId: bigint;
+  sessionId: string;
+}
+
+/**
+ * Guard for the whole /admin area (pages). Content managers and the super
+ * admin may enter; the super admin additionally needs a 2FA-completed
+ * session (same check as requireAdminSession). Students get 403.
+ */
+export async function requireAdminAreaSession(
+  rawToken: string | undefined,
+): Promise<AdminAreaSession> {
+  const session = await sessions.findActiveSessionForAdmin(rawToken ? hashToken(rawToken) : "");
+  if (!session || !isAccountActive(session.users)) {
+    throw new UnauthorizedError(messages.errors.unauthorized);
+  }
+  const role = session.users.role;
+  if (role !== "content_manager" && role !== "super_admin") {
+    throw new ForbiddenError(messages.errors.forbidden);
+  }
+  if (role === "super_admin") {
+    const enrolledAt = session.users.twoFactor?.enabledAt ?? null;
+    if (
+      !canAccessAdminWithPolicy(role, session.twoFactorAt, enrolledAt, getEnv().ADMIN_2FA_REQUIRED)
+    ) {
+      throw new ForbiddenError(messages.errors.twoFactorRequired);
+    }
+  }
+  return { user: toSessionUser(session.users), userId: session.users.id, sessionId: session.id };
 }

@@ -4,9 +4,18 @@ import { Prisma } from "@/generated/prisma/client";
 import { generatePublicId, generateToken, hashToken } from "@/lib/crypto";
 import { getPrisma } from "@/server/db/client";
 import { ForbiddenError, UnauthorizedError } from "@/server/errors/app-error";
-import { ROUTE_RULES } from "@/server/policies/route-access-policy";
+import {
+  ADMIN_PAGE_RULES,
+  ROUTE_RULES,
+  canAccessAdminPage,
+} from "@/server/policies/route-access-policy";
 import * as sessions from "@/server/repositories/session-repository";
-import { requireRole, requireRouteAccess, requireUser } from "@/server/services/auth-service";
+import {
+  requireAdminAreaSession,
+  requireRole,
+  requireRouteAccess,
+  requireUser,
+} from "@/server/services/auth-service";
 
 const databaseUrl = process.env.DATABASE_URL;
 const isTestDatabase = databaseUrl ? new URL(databaseUrl).pathname.endsWith("_test") : false;
@@ -79,5 +88,27 @@ describe.skipIf(!isTestDatabase)("role × route permission matrix", () => {
     await expect(requireRole(adminToken, ["super_admin"])).resolves.toMatchObject({
       role: "super_admin",
     });
+  });
+
+  it("admin page policy allows exactly the declared roles for every page and role", () => {
+    const allRoles = ["guest", "student", "content_manager", "super_admin"] as const;
+    for (const rule of ADMIN_PAGE_RULES) {
+      for (const role of allRoles) {
+        expect(canAccessAdminPage(role, rule.path)).toBe(rule.roles.includes(role));
+      }
+    }
+    expect(canAccessAdminPage("super_admin", "/admin/unknown")).toBe(false);
+    expect(canAccessAdminPage("guest", "/admin")).toBe(false);
+  });
+
+  it("requireAdminAreaSession admits managers and 2FA-complete super admins, rejects students", async () => {
+    const studentToken = await createSessionForRole("student");
+    const managerToken = await createSessionForRole("content_manager");
+
+    await expect(requireAdminAreaSession(studentToken)).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(requireAdminAreaSession(managerToken)).resolves.toMatchObject({
+      user: { role: "content_manager" },
+    });
+    await expect(requireAdminAreaSession(undefined)).rejects.toBeInstanceOf(UnauthorizedError);
   });
 });
