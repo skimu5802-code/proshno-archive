@@ -13,6 +13,7 @@ export interface RouteRule {
 export const PUBLIC_ROLES = ["guest", "student", "content_manager", "super_admin"] as const;
 export const AUTHENTICATED_ROLES = ["student", "content_manager", "super_admin"] as const;
 export const SUPER_ADMIN_ROLES = ["super_admin"] as const;
+export const ADMIN_ROLES = ["content_manager", "super_admin"] as const;
 
 /**
  * Single source of truth for API authorization. Every /api/v1 route must be
@@ -33,6 +34,35 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { method: "POST", path: "/api/v1/auth/2fa/verify", roles: AUTHENTICATED_ROLES },
   { method: "GET", path: "/api/v1/auth/2fa/status", roles: AUTHENTICATED_ROLES },
   { method: "GET", path: "/api/v1/admin/status", roles: SUPER_ADMIN_ROLES },
+  { method: "GET", path: "/api/v1/admin/departments", roles: SUPER_ADMIN_ROLES },
+  { method: "POST", path: "/api/v1/admin/departments", roles: SUPER_ADMIN_ROLES },
+  { method: "PATCH", path: "/api/v1/admin/departments/[id]", roles: SUPER_ADMIN_ROLES },
+  { method: "DELETE", path: "/api/v1/admin/departments/[id]", roles: SUPER_ADMIN_ROLES },
+  { method: "GET", path: "/api/v1/admin/departments/[id]/impact", roles: SUPER_ADMIN_ROLES },
+  { method: "GET", path: "/api/v1/admin/faculties", roles: SUPER_ADMIN_ROLES },
+  { method: "POST", path: "/api/v1/admin/faculties", roles: SUPER_ADMIN_ROLES },
+  { method: "GET", path: "/api/v1/admin/courses", roles: ADMIN_ROLES },
+  { method: "POST", path: "/api/v1/admin/courses", roles: SUPER_ADMIN_ROLES },
+  { method: "GET", path: "/api/v1/admin/courses/[id]", roles: SUPER_ADMIN_ROLES },
+  { method: "PATCH", path: "/api/v1/admin/courses/[id]", roles: SUPER_ADMIN_ROLES },
+  { method: "DELETE", path: "/api/v1/admin/courses/[id]", roles: SUPER_ADMIN_ROLES },
+  { method: "GET", path: "/api/v1/admin/courses/by-code", roles: SUPER_ADMIN_ROLES },
+  { method: "GET", path: "/api/v1/admin/courses/[id]/offerings", roles: SUPER_ADMIN_ROLES },
+  { method: "POST", path: "/api/v1/admin/courses/[id]/offerings", roles: SUPER_ADMIN_ROLES },
+  { method: "POST", path: "/api/v1/admin/courses/[id]/offerings/all-departments", roles: SUPER_ADMIN_ROLES },
+  { method: "PATCH", path: "/api/v1/admin/offerings/[id]", roles: SUPER_ADMIN_ROLES },
+  { method: "DELETE", path: "/api/v1/admin/offerings/[id]", roles: SUPER_ADMIN_ROLES },
+  { method: "GET", path: "/api/v1/admin/programs", roles: ADMIN_ROLES },
+  { method: "GET", path: "/api/v1/admin/active-departments", roles: ADMIN_ROLES },
+  { method: "GET", path: "/api/v1/admin/questions/upload-courses", roles: ADMIN_ROLES },
+  { method: "GET", path: "/api/v1/admin/questions/upload-exams", roles: ADMIN_ROLES },
+  { method: "POST", path: "/api/v1/admin/questions/upload-check", roles: ADMIN_ROLES },
+  { method: "POST", path: "/api/v1/admin/questions/drafts", roles: ADMIN_ROLES },
+  { method: "GET", path: "/api/v1/admin/questions/drafts/[id]", roles: ADMIN_ROLES },
+  { method: "PATCH", path: "/api/v1/admin/questions/drafts/[id]", roles: ADMIN_ROLES },
+  { method: "POST", path: "/api/v1/admin/questions/drafts/[id]/files", roles: ADMIN_ROLES },
+  { method: "DELETE", path: "/api/v1/admin/questions/drafts/[id]/files/[format]", roles: ADMIN_ROLES },
+  { method: "POST", path: "/api/v1/admin/questions/drafts/[id]/submit", roles: ADMIN_ROLES },
   { method: "POST", path: "/api/v1/auth/resend-verification", roles: PUBLIC_ROLES },
   { method: "GET", path: "/api/v1/dev/mail", roles: PUBLIC_ROLES },
 ];
@@ -62,7 +92,6 @@ export interface AdminPageRule {
   roles: readonly AccessRole[];
 }
 
-export const ADMIN_ROLES = ["content_manager", "super_admin"] as const;
 export const SUPER_ADMIN_PAGE_ROLES = ["super_admin"] as const;
 
 export const ADMIN_PAGE_RULES: readonly AdminPageRule[] = [
