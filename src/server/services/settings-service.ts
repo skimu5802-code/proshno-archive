@@ -1,4 +1,5 @@
 import { getPrisma } from "@/server/db/client";
+import { io } from "next/cache";
 
 const SETTINGS_CACHE_TTL_MS = 60_000;
 
@@ -6,6 +7,7 @@ let cachedSettings: Record<string, unknown> | null = null;
 let cacheExpiry = 0;
 
 export async function getSettings(): Promise<Record<string, unknown>> {
+  await io();
   const now = Date.now();
   if (cachedSettings && now < cacheExpiry) {
     return cachedSettings;

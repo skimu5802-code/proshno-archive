@@ -2,11 +2,16 @@ import { cookies } from "next/headers";
 import { messages } from "@/lib/messages";
 import { apiError, apiSuccess } from "@/server/api-response";
 import { ValidationError } from "@/server/errors/app-error";
-import { login } from "@/server/services/auth-service";
+import { login, requireRouteAccess } from "@/server/services/auth-service";
 import { loginSchema } from "@/server/validators/auth";
 
 export async function POST(request: Request) {
   try {
+    await requireRouteAccess(
+      (await cookies()).get("session")?.value,
+      "POST",
+      "/api/v1/auth/login",
+    );
     const body: unknown = await request.json();
     const parsed = loginSchema.safeParse(body);
     if (!parsed.success) {
@@ -21,7 +26,10 @@ export async function POST(request: Request) {
       path: "/",
       expires: result.expiresAt,
     });
-    return apiSuccess({ message: messages.auth.loginDone, user: result.user });
+    return apiSuccess({
+      message: result.requiresTwoFactor ? messages.auth.twoFactorRequired : messages.auth.loginDone,
+      user: result.user,
+    });
   } catch (error) {
     return apiError(error);
   }

@@ -1,6 +1,6 @@
 -- =============================================================================
 -- proshnoarchive.com  |  0001_init.sql  |  PostgreSQL 16+
--- Source of truth for the database. Drizzle/Prisma schema must mirror this file.
+-- Source of truth for the database. Prisma schema must mirror this file.
 -- Conventions: see DATABASE.md. Not yet executed against a live PostgreSQL:
 -- Phase 1 task P1-1 must run it on a clean database and fix any error first.
 -- =============================================================================

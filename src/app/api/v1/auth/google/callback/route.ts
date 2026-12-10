@@ -5,7 +5,7 @@ import { ValidationError } from "@/server/errors/app-error";
 import { hashToken } from "@/lib/crypto";
 import { getEnv } from "@/server/env";
 import { GoogleOAuthAdapter } from "@/server/adapters/oauth/google-oauth-adapter";
-import { loginWithGoogle } from "@/server/services/auth-service";
+import { loginWithGoogle, requireRouteAccess } from "@/server/services/auth-service";
 import { messages } from "@/lib/messages";
 import { isGoogleLoginEnabled } from "@/server/services/settings-service";
 
@@ -13,6 +13,11 @@ const googleOAuth = new GoogleOAuthAdapter();
 
 export async function GET(request: NextRequest) {
   try {
+    await requireRouteAccess(
+      (await cookies()).get("session")?.value,
+      "GET",
+      "/api/v1/auth/google/callback",
+    );
     if (!(await isGoogleLoginEnabled())) {
       throw new ValidationError(messages.auth.googleDisabled);
     }

@@ -17,6 +17,7 @@ describe("parseEnv", () => {
     expect(parsed.APP_URL).toBe("https://proshnoarchive.com");
     expect(parsed.WATERMARK_CONCURRENCY).toBe(4);
     expect(parsed.NEXT_PUBLIC_SITE_NAME).toBe("proshnoarchive.com");
+    expect(parsed.ADMIN_2FA_REQUIRED).toBe(false);
   });
 
   it("throws when required variables are missing without leaking values", () => {
@@ -128,6 +129,12 @@ describe("parseEnv", () => {
     expect(parsed.GOOGLE_CLIENT_ID).toBeUndefined();
     expect(parsed.TOTP_ENCRYPTION_KEY).toBeUndefined();
     expect(parsed.NEXT_PUBLIC_SITE_NAME).toBe("proshnoarchive.com");
+    expect(parsed.ADMIN_2FA_REQUIRED).toBe(false);
+  });
+
+  it("parses ADMIN_2FA_REQUIRED=true as enforced", () => {
+    const parsed = parseEnv({ ...VALID_BASE_ENV, ADMIN_2FA_REQUIRED: "true" });
+    expect(parsed.ADMIN_2FA_REQUIRED).toBe(true);
   });
 
   it("rejects partial SMTP configuration", () => {

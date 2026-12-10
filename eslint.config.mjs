@@ -22,6 +22,18 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  {
+    // Server Components (with "use server" directive) may import from src/server/
+    files: [
+      "src/components/account/account-content.tsx",
+      "src/components/admin/admin-content.tsx",
+      "src/components/auth/login-form-wrapper.tsx",
+      "src/components/auth/signup-form-wrapper.tsx",
+    ],
+    rules: {
+      "no-restricted-imports": "off",
+    },
+  },
   prettier,
   globalIgnores([
     ".next/**",
