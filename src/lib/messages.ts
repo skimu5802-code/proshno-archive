@@ -7,6 +7,33 @@ export const messages = {
     toDark: "ডার্ক থিম চালু করুন",
     toLight: "লাইট থিম চালু করুন",
   },
+  status: {
+    draft: "খসড়া",
+    in_review: "পর্যালোচনায়",
+    published: "প্রকাশিত",
+    rejected: "প্রত্যাখ্যাত",
+    unpublished: "অপ্রকাশিত",
+  },
+  format: {
+    pdf: "PDF",
+    docx: "Word",
+    md: "Markdown",
+  },
+  pagination: {
+    label: "পৃষ্ঠা নেভিগেশন",
+    previous: "আগের পৃষ্ঠা",
+    next: "পরের পৃষ্ঠা",
+    first: "প্রথম পৃষ্ঠা",
+    last: "শেষ পৃষ্ঠা",
+    page: "পৃষ্ঠা",
+    of: "/",
+    loadMore: "আরও দেখুন",
+  },
+  breadcrumb: {
+    label: "ব্রেডক্রাম্ব",
+    home: "হোম",
+    more: "আরও",
+  },
   demo: {
     h1: "proshnoarchive.com",
     intro: "জাতীয় বিশ্ববিদ্যালয়ের বিগত পরীক্ষার প্রশ্নপত্রের আর্কাইভ",
