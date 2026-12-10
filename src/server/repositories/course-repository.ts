@@ -58,7 +58,10 @@ function buildCourseWhere(filters: CourseListFilters): Prisma.CourseWhereInput {
     offeringWhere.academicYear = filters.academicYear;
   }
   if (filters.departmentIds) {
-    offeringWhere.departmentId = { in: filters.departmentIds };
+    // Intersect with an explicit department filter instead of overwriting it.
+    offeringWhere.departmentId = filters.departmentId
+      ? { in: filters.departmentIds.filter((id) => id === filters.departmentId) }
+      : { in: filters.departmentIds };
   }
 
   const hasOfferingFilter =

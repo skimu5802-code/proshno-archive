@@ -44,7 +44,7 @@ export function ConfirmDialog({
             onClick={() => onOpenChange(false)}
             disabled={loading}
           >
-            {messages.adminDepartments.cancel}
+            {messages.adminCourses.cancel}
           </Button>
           <Button
             type="button"

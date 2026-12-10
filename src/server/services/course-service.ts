@@ -52,6 +52,10 @@ export interface CourseListQuery {
  * in their assigned departments (read-only; mutations still require super admin).
  */
 export async function listCoursesForAdmin(session: AdminAreaSession, query: CourseListQuery) {
+  if (session.user.role !== "super_admin" && session.user.role !== "content_manager") {
+    throw new ForbiddenError(messages.errors.forbidden);
+  }
+
   let departmentIds: bigint[] | undefined;
   if (session.user.role === "content_manager") {
     const assigned = await getPrisma().managerDepartment.findMany({
@@ -59,8 +63,14 @@ export async function listCoursesForAdmin(session: AdminAreaSession, query: Cour
       select: { departmentId: true },
     });
     departmentIds = assigned.map((row) => row.departmentId);
-  } else if (session.user.role !== "super_admin") {
-    throw new ForbiddenError(messages.errors.forbidden);
+    // A manager must never see orphan courses or courses outside their scope,
+    // even when they pass noOfferings=1 or a foreign departmentId.
+    if (query.noOfferings) {
+      return { rows: [], total: 0, page: query.page, pageSize: query.pageSize };
+    }
+    if (query.departmentId && !departmentIds.includes(query.departmentId)) {
+      return { rows: [], total: 0, page: query.page, pageSize: query.pageSize };
+    }
   }
 
   const [rows, total] = await courses.listCourses({ ...query, departmentIds });

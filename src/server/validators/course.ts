@@ -48,3 +48,20 @@ export const offeringForAllDepartmentsSchema = z.object({
 });
 
 export type OfferingForAllDepartmentsInput = z.infer<typeof offeringForAllDepartmentsSchema>;
+
+/** Bulk add: selected course rows × department columns in one transaction (A4). */
+export const offeringBulkSchema = z.object({
+  courseIds: z.array(z.string().regex(/^\d+$/)).min(1).max(200),
+  departmentIds: z.array(z.string().regex(/^\d+$/)).min(1).max(100),
+  programId: z.string().regex(/^\d+$/),
+  academicYear: z.coerce.number().int().min(1).max(4),
+  semester: z.coerce.number().int().min(1).max(2).nullable().optional(),
+  syllabusSession: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}$/)
+    .nullable()
+    .optional(),
+});
+
+export type OfferingBulkInput = z.infer<typeof offeringBulkSchema>;

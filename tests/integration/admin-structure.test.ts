@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { generatePublicId, generateToken, hashToken } from "@/lib/crypto";
 import { getPrisma } from "@/server/db/client";
-import { ConflictError, ForbiddenError, UnauthorizedError } from "@/server/errors/app-error";
+import { ConflictError, ForbiddenError } from "@/server/errors/app-error";
 import * as sessions from "@/server/repositories/session-repository";
 import type { AdminAreaSession } from "@/server/services/auth-service";
 import {
@@ -59,8 +59,8 @@ async function sessionFor(userId: bigint, role: "student" | "content_manager" | 
 
 const departmentPayload = (suffix: string) => ({
   facultyId: null,
-  code: `D${suffix}`,
-  slug: `dept-${suffix}`,
+  code: `D${suffix.replace(/[^A-Z0-9]/gi, "")}`,
+  slug: `dept-${suffix.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
   nameBn: `বিভাগ ${suffix}`,
   nameEn: `Department ${suffix}`,
   sortOrder: 1,
@@ -269,6 +269,6 @@ describe.skipIf(!isTestDatabase)("A3 departments/courses/offerings permissions",
         { ...managerSession, user: { ...managerSession.user, role: "student" }, userId: 0n },
         { search: "", noOfferings: false, page: 1, pageSize: 20 },
       ),
-    ).rejects.toBeInstanceOf(UnauthorizedError);
+    ).rejects.toBeInstanceOf(ForbiddenError);
   });
 });

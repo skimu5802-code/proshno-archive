@@ -37,6 +37,7 @@ import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/shared/pagination";
 import { deleteJson, getJson, patchJson, postJson } from "@/lib/api-client";
+import { normalizeCourseCode } from "@/lib/course-code";
 import { messages } from "@/lib/messages";
 
 const bn = new Intl.NumberFormat("bn-BD");
@@ -83,10 +84,6 @@ interface OfferingRow {
   syllabusSession: string | null;
   departments: { id: string; nameBn: string; slug: string };
   programs: { id: string; slug: string; level: string; nameBn: string };
-}
-
-function normalizeCourseCode(code: string): string {
-  return code.replace(/[\s\-_.]+/g, "").toUpperCase();
 }
 
 function uniqueDepartments(row: CourseRow): DepartmentOption[] {
@@ -203,6 +200,19 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
     setSearchInput(search);
   }, [search]);
 
+  useEffect(() => {
+    if (!sheetOpen) {
+      return;
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSheetOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [sheetOpen]);
+
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const normalizedPreview = useMemo(() => normalizeCourseCode(form.code), [form.code]);
@@ -283,6 +293,10 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
   };
 
   const onSaveCourse = async (): Promise<void> => {
+    if (duplicate) {
+      setFormError(messages.adminCourses.duplicateCode);
+      return;
+    }
     setSaving(true);
     setFormError(null);
     const payload = {
@@ -296,14 +310,22 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
       : await postJson<{ id: string } & CourseRow>("/api/v1/admin/courses", payload);
     setSaving(false);
     if (!result.ok) {
+      const details = result.error?.details as
+        | { existingCourseId?: string; existingCode?: string }
+        | undefined;
+      if (details?.existingCourseId && details.existingCode) {
+        setDuplicate({ id: details.existingCourseId, code: details.existingCode });
+      }
       setFormError(result.error?.message ?? messages.errors.internal);
       return;
     }
-    toast.success(editing ? messages.adminCourses.updated : messages.adminCourses.created);
-    if (!editing && result.data) {
-      setEditing(result.data);
-    }
+    const wasCreating = editing === null;
+    toast.success(wasCreating ? messages.adminCourses.created : messages.adminCourses.updated);
     await load();
+    if (wasCreating && result.data) {
+      setEditing(result.data);
+      await refreshOfferings(result.data.id);
+    }
   };
 
   const refreshOfferings = async (courseId: string): Promise<void> => {
@@ -315,8 +337,13 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
 
   const onSaveOffering = async (): Promise<void> => {
     if (!editing) return;
-    setOfferingBusy(true);
     setOfferingError(null);
+
+    if (!offeringForm.programId || (!offeringForm.allDepartments && !offeringForm.departmentId)) {
+      setOfferingError(messages.errors.invalidInput);
+      return;
+    }
+    setOfferingBusy(true);
 
     const base = {
       programId: offeringForm.programId,
@@ -383,11 +410,23 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
     const result = await deleteJson(`/api/v1/admin/offerings/${confirmDeleteOffering.id}`);
     setConfirmBusy(false);
     if (!result.ok) {
+      setConfirmDeleteOffering(null);
       toast.error(result.error?.message ?? messages.errors.internal, { duration: Infinity });
       return;
     }
     toast.success(messages.adminOfferings.removed);
     setConfirmDeleteOffering(null);
+    if (editingOfferingId === confirmDeleteOffering.id) {
+      setEditingOfferingId(null);
+      setOfferingForm({
+        departmentId: "",
+        programId: "",
+        academicYear: "1",
+        semester: "",
+        syllabusSession: "",
+        allDepartments: false,
+      });
+    }
     await refreshOfferings(editing.id);
     await load();
   };
@@ -398,11 +437,15 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
     const result = await deleteJson(`/api/v1/admin/courses/${confirmDeleteCourse.id}`);
     setConfirmBusy(false);
     if (!result.ok) {
+      setConfirmDeleteCourse(null);
       toast.error(result.error?.message ?? messages.errors.internal, { duration: Infinity });
       return;
     }
     toast.success(messages.adminCourses.deleted);
     setConfirmDeleteCourse(null);
+    if (sheetOpen && editing?.id === confirmDeleteCourse.id) {
+      setSheetOpen(false);
+    }
     await load();
   };
 
@@ -1000,7 +1043,11 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
         open={confirmDeleteCourse !== null}
         onOpenChange={(open) => !open && setConfirmDeleteCourse(null)}
         title={messages.adminCourses.deleteTitle}
-        description={messages.adminCourses.deleteBody}
+        description={
+          confirmDeleteCourse && confirmDeleteCourse._count.questions > 0
+            ? messages.adminCourses.hasQuestions
+            : messages.adminCourses.deleteBody
+        }
         confirmLabel={messages.adminCourses.delete}
         loading={confirmBusy}
         onConfirm={() => void onConfirmDeleteCourse()}

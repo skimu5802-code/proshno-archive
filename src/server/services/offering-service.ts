@@ -7,8 +7,10 @@ import * as departments from "@/server/repositories/department-repository";
 import * as offerings from "@/server/repositories/offering-repository";
 import type { AdminAreaSession } from "@/server/services/auth-service";
 import {
+  offeringBulkSchema,
   offeringForAllDepartmentsSchema,
   offeringInputSchema,
+  type OfferingBulkInput,
   type OfferingForAllDepartmentsInput,
   type OfferingInput,
 } from "@/server/validators/course";
@@ -90,8 +92,6 @@ export async function createOfferingForAdmin(
     courseId,
     departmentId,
     programId,
-    academicYear: data.academicYear,
-    semester,
     syllabusSession,
   });
   if (duplicate) {
@@ -149,8 +149,6 @@ export async function createOfferingsForAllDepartmentsForAdmin(
         courseId,
         departmentId: department.id,
         programId,
-        academicYear: data.academicYear,
-        semester,
         syllabusSession,
       });
       if (duplicate) {
@@ -202,8 +200,6 @@ export async function updateOfferingForAdmin(
     courseId: existing.courseId,
     departmentId,
     programId,
-    academicYear: data.academicYear,
-    semester,
     syllabusSession,
   });
   if (duplicate && duplicate.id !== offeringId) {
@@ -227,6 +223,102 @@ export async function updateOfferingForAdmin(
       afterData: toAuditData(offering),
     });
     return offering;
+  });
+}
+
+export interface OfferingMatrixQuery {
+  facultyId?: bigint;
+  programId?: bigint;
+  academicYear?: number;
+  page: number;
+  pageSize: number;
+}
+
+/** Matrix read (A4): super admin only; managers/students/guests get 403. */
+export async function getOfferingMatrixForAdmin(
+  session: AdminAreaSession,
+  query: OfferingMatrixQuery,
+) {
+  requireSuperAdmin(session);
+  const [rows, total, departmentColumns] = await offerings.listOfferingMatrix(query);
+  return {
+    rows,
+    total,
+    page: query.page,
+    pageSize: query.pageSize,
+    departments: departmentColumns,
+  };
+}
+
+/**
+ * Bulk add (A4): selected course rows × department columns in one
+ * transaction, skipping rows that already exist (idempotent).
+ */
+export async function createOfferingsBulkForAdmin(
+  session: AdminAreaSession,
+  input: unknown,
+) {
+  requireSuperAdmin(session);
+  const parsed = offeringBulkSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new ValidationError(messages.errors.invalidInput, parsed.error.issues);
+  }
+  const data: OfferingBulkInput = parsed.data;
+
+  const programId = BigInt(data.programId);
+  await assertProgramExists(programId);
+
+  const courseIds = [...new Set(data.courseIds.map((id) => BigInt(id)))];
+  const departmentIds = [...new Set(data.departmentIds.map((id) => BigInt(id)))];
+
+  const [foundCourses, foundDepartments] = await Promise.all([
+    offerings.findCoursesByIds(courseIds),
+    offerings.findDepartmentsByIds(departmentIds),
+  ]);
+  if (foundCourses.length !== courseIds.length) {
+    throw new ValidationError(messages.adminCourses.notFound);
+  }
+  if (foundDepartments.length !== departmentIds.length) {
+    throw new ValidationError(messages.adminOfferings.departmentNotFound);
+  }
+
+  const semester = data.semester ?? null;
+  const syllabusSession = data.syllabusSession ?? null;
+
+  return getPrisma().$transaction(async (tx) => {
+    let createdCount = 0;
+    let skippedCount = 0;
+    for (const courseId of courseIds) {
+      for (const departmentId of departmentIds) {
+        const duplicate = await offerings.findOfferingDuplicate({
+          courseId,
+          departmentId,
+          programId,
+          syllabusSession,
+        });
+        if (duplicate) {
+          skippedCount++;
+          continue;
+        }
+        const offering = await offerings.createOffering(tx, {
+          courseId,
+          departmentId,
+          programId,
+          academicYear: data.academicYear,
+          semester,
+          syllabusSession,
+        });
+        await writeAudit(tx, {
+          actorId: session.userId,
+          action: "offering.create",
+          entityType: "course_offering",
+          entityId: offering.id.toString(),
+          afterData: toAuditData(offering),
+        });
+        createdCount++;
+      }
+    }
+    return { createdCount, skippedCount };
   });
 }
 

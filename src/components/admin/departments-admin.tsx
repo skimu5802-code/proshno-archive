@@ -33,6 +33,7 @@ import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { DepartmentMonogram } from "@/components/admin/department-monogram";
 import { EmptyState } from "@/components/shared/empty-state";
 import { deleteJson, getJson, patchJson, postJson } from "@/lib/api-client";
+import { slugify } from "@/lib/course-code";
 import { messages } from "@/lib/messages";
 
 const bn = new Intl.NumberFormat("bn-BD");
@@ -62,14 +63,6 @@ interface Impact {
   offerings: number;
   managers: number;
   students: number;
-}
-
-function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
 }
 
 export function DepartmentsAdmin() {
@@ -122,6 +115,19 @@ export function DepartmentsAdmin() {
   useEffect(() => {
     void load(search);
   }, [search, load]);
+
+  useEffect(() => {
+    if (!sheetOpen) {
+      return;
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSheetOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [sheetOpen]);
 
   const openCreate = (): void => {
     setEditing(null);
@@ -236,6 +242,7 @@ export function DepartmentsAdmin() {
     });
     setConfirmBusy(false);
     if (!result.ok) {
+      setConfirmDeactivate(null);
       toast.error(result.error?.message ?? messages.errors.internal, { duration: Infinity });
       return;
     }
@@ -252,6 +259,7 @@ export function DepartmentsAdmin() {
     const result = await deleteJson(`/api/v1/admin/departments/${confirmDelete.id}`);
     setConfirmBusy(false);
     if (!result.ok) {
+      setConfirmDelete(null);
       toast.error(result.error?.message ?? messages.errors.internal, { duration: Infinity });
       return;
     }

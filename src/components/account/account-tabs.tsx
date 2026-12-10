@@ -6,7 +6,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Meter } from "@/components/shared/meter";
@@ -341,7 +340,7 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
         </div>
       ) : null}
 
-      <Tabs value={activeTab} onValueChange={onTabChange} orientation="horizontal" className="flex flex-col gap-4 lg:flex-row lg:gap-6">
+      <Tabs value={activeTab} onValueChange={onTabChange} orientation="vertical" className="flex flex-col gap-4 lg:flex-row lg:gap-6">
         <TabsList
           aria-label={messages.account.title}
           className="flex w-full gap-1 overflow-x-auto rounded-card bg-surface-2 p-1 lg:w-56 lg:shrink-0 lg:flex-col lg:items-stretch lg:overflow-visible"
@@ -359,8 +358,8 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
 
         <div className="min-w-0 flex-1">
           <TabsContent value="profile">
-            <Card className="py-0">
-              <CardContent className="px-5 py-5">
+            <div className="rounded-card border border-border bg-bg">
+              <div className="px-5 py-5">
                 <form onSubmit={handleSubmit(onSaveProfile)} className="flex flex-col gap-4" noValidate>
                   <Field
                     id="profile-name"
@@ -468,13 +467,13 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
                     {isSubmitting ? messages.accountTabs.saving : messages.accountTabs.save}
                   </Button>
                 </form>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </TabsContent>
 
           <TabsContent value="history">
-            <Card className="py-0">
-              <CardContent className="flex flex-col gap-4 px-5 py-5">
+            <div className="rounded-card border border-border bg-bg">
+              <div className="flex flex-col gap-4 px-5 py-5">
                 {history ? <Meter todayCount={history.todayCount} dailyLimit={history.dailyLimit} /> : null}
                 {!history || history.items.length === 0 ? (
                   <EmptyState
@@ -518,14 +517,14 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
                     />
                   </>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </TabsContent>
 
           <TabsContent value="security">
             <div className="flex flex-col gap-6">
-              <Card className="py-0">
-                <CardContent className="px-5 py-5">
+              <div className="rounded-card border border-border bg-bg">
+                <div className="px-5 py-5">
                   <h2 className="text-h3 font-semibold text-text">
                     {messages.accountTabs.changePasswordTitle}
                   </h2>
@@ -580,11 +579,11 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
                       {passwordSubmitting ? messages.form.loading : messages.accountTabs.changePasswordTitle}
                     </Button>
                   </form>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
 
-              <Card className="py-0">
-                <CardContent className="flex flex-col gap-4 px-5 py-5">
+              <div className="rounded-card border border-border bg-bg">
+                <div className="flex flex-col gap-4 px-5 py-5">
                   <h2 className="text-h3 font-semibold text-text">{messages.accountTabs.sessionsTitle}</h2>
                   {sessions.length === 0 ? (
                     <p className="text-small text-text-muted">{messages.errors.internal}</p>
@@ -648,26 +647,26 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
                       </Button>
                     )}
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
 
               {profile.role === "super_admin" ? (
-                <Card className="py-0">
-                  <CardContent className="flex flex-col gap-2 px-5 py-5">
+                <div className="rounded-card border border-border bg-bg">
+                  <div className="flex flex-col gap-2 px-5 py-5">
                     <h2 className="text-h3 font-semibold text-text">{messages.accountTabs.twoFactorTitle}</h2>
                     <p className="text-small text-text-muted">
                       {messages.adminSettings.twoFactorTitle}:{" "}
                       {messages.accountTabs.twoFactorOff}
                     </p>
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
               ) : null}
             </div>
           </TabsContent>
 
           <TabsContent value="preferences">
-            <Card className="py-0">
-              <CardContent className="flex flex-col gap-4 px-5 py-5">
+            <div className="rounded-card border border-border bg-bg">
+              <div className="flex flex-col gap-4 px-5 py-5">
                 <h2 className="text-h3 font-semibold text-text">{messages.accountTabs.themeTitle}</h2>
                 <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={messages.accountTabs.themeTitle}>
                   {(
@@ -699,8 +698,8 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
                     );
                   })}
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </TabsContent>
         </div>
       </Tabs>

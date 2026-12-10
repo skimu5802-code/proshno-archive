@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { deleteJson, getJson, patchJson, postJson } from "@/lib/api-client";
+import { normalizeCourseCode } from "@/lib/course-code";
 import { messages } from "@/lib/messages";
 
 type Step = 1 | 2 | 3 | 4;
@@ -85,10 +86,6 @@ interface Draft {
 }
 
 const bn = new Intl.NumberFormat("bn-BD");
-
-function normalizeCourseCode(code: string): string {
-  return code.replace(/[\s\-_.]+/g, "").toUpperCase();
-}
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bn.format(bytes)} B`;

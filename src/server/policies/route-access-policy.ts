@@ -52,6 +52,8 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { method: "POST", path: "/api/v1/admin/courses/[id]/offerings/all-departments", roles: SUPER_ADMIN_ROLES },
   { method: "PATCH", path: "/api/v1/admin/offerings/[id]", roles: SUPER_ADMIN_ROLES },
   { method: "DELETE", path: "/api/v1/admin/offerings/[id]", roles: SUPER_ADMIN_ROLES },
+  { method: "GET", path: "/api/v1/admin/offerings/matrix", roles: SUPER_ADMIN_ROLES },
+  { method: "POST", path: "/api/v1/admin/offerings/bulk", roles: SUPER_ADMIN_ROLES },
   { method: "GET", path: "/api/v1/admin/programs", roles: ADMIN_ROLES },
   { method: "GET", path: "/api/v1/admin/active-departments", roles: ADMIN_ROLES },
   { method: "GET", path: "/api/v1/admin/questions/upload-courses", roles: ADMIN_ROLES },
