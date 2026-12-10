@@ -1,0 +1,27 @@
+import { getPrisma } from "@/server/db/client";
+
+const SETTINGS_CACHE_TTL_MS = 60_000;
+
+let cachedSettings: Record<string, unknown> | null = null;
+let cacheExpiry = 0;
+
+export async function getSettings(): Promise<Record<string, unknown>> {
+  const now = Date.now();
+  if (cachedSettings && now < cacheExpiry) {
+    return cachedSettings;
+  }
+  const rows = await getPrisma().siteSetting.findMany();
+  cachedSettings = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  cacheExpiry = now + SETTINGS_CACHE_TTL_MS;
+  return cachedSettings;
+}
+
+export async function isGoogleLoginEnabled(): Promise<boolean> {
+  const settings = await getSettings();
+  return settings.google_login_enabled === true;
+}
+
+export function invalidateSettingsCache(): void {
+  cachedSettings = null;
+  cacheExpiry = 0;
+}
