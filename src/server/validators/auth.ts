@@ -31,7 +31,14 @@ export const resetPasswordSchema = z.object({
   password: z.string().min(8).max(128),
 });
 
-export type SignupInput = z.infer<typeof signupSchema>;
-export type LoginInput = z.infer<typeof loginSchema>;
-export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
-export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+// Input types (what the API receives)
+export type SignupInput = z.input<typeof signupSchema>;
+export type LoginInput = z.input<typeof loginSchema>;
+export type ForgotPasswordInput = z.input<typeof forgotPasswordSchema>;
+export type ResetPasswordInput = z.input<typeof resetPasswordSchema>;
+
+// Output types (what comes out after validation)
+export type SignupOutput = z.infer<typeof signupSchema>;
+export type LoginOutput = z.infer<typeof loginSchema>;
+export type ForgotPasswordOutput = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordOutput = z.infer<typeof resetPasswordSchema>;

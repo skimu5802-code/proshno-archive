@@ -2,12 +2,12 @@ import { cookies } from "next/headers";
 import { apiError, apiSuccess } from "@/server/api-response";
 import { UnauthorizedError } from "@/server/errors/app-error";
 import { messages } from "@/lib/messages";
-import { getSessionUser } from "@/server/services/auth-service";
+import { requireRouteAccess } from "@/server/services/auth-service";
 
 export async function GET() {
   try {
-    const store = await cookies();
-    const user = await getSessionUser(store.get("session")?.value);
+    const token = (await cookies()).get("session")?.value;
+    const user = await requireRouteAccess(token, "GET", "/api/v1/auth/me");
     if (!user) {
       throw new UnauthorizedError(messages.errors.unauthorized);
     }

@@ -1,4 +1,5 @@
 import { getPrisma } from "@/server/db/client";
+import { io } from "next/cache";
 
 interface SessionInput {
   id: string;
@@ -12,10 +13,27 @@ export function createSession(data: SessionInput) {
   return getPrisma().session.create({ data });
 }
 
-export function findActiveSession(id: string) {
+export async function findActiveSession(id: string) {
+  await io();
   return getPrisma().session.findFirst({
     where: { id, revokedAt: null, expiresAt: { gt: new Date() }, users: { deletedAt: null } },
     include: { users: true },
+  });
+}
+
+/** Session plus user and 2FA record, for admin authorization. */
+export async function findActiveSessionForAdmin(id: string) {
+  await io();
+  return getPrisma().session.findFirst({
+    where: { id, revokedAt: null, expiresAt: { gt: new Date() }, users: { deletedAt: null } },
+    include: { users: { include: { twoFactor: true } } },
+  });
+}
+
+export function markSessionTwoFactorComplete(id: string, at: Date) {
+  return getPrisma().session.updateMany({
+    where: { id, revokedAt: null, twoFactorAt: null },
+    data: { twoFactorAt: at, lastSeenAt: at },
   });
 }
 

@@ -57,6 +57,10 @@ const envSchema = z
       z.coerce.number().int().min(1).max(32).default(4),
     ),
     TOTP_ENCRYPTION_KEY: optionalString(z.string().min(32, "Must be at least 32 characters")),
+    ADMIN_2FA_REQUIRED: z.preprocess(
+      (value) => (typeof value === "string" ? value.trim().toLowerCase() === "true" : value),
+      z.boolean().default(false),
+    ),
     IP_HASH_SALT: optionalString(z.string().min(16, "Must be at least 16 characters")),
     SMTP_HOST: optionalString(z.string().min(1)),
     SMTP_PORT: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(65535).optional()),
@@ -120,6 +124,11 @@ export function parseEnv(rawEnv: NodeJS.ProcessEnv): Env {
 }
 
 let cachedEnv: Env | null = null;
+
+/** Test-only: drop the cached env so a changed process.env is re-parsed. */
+export function resetEnvCache(): void {
+  cachedEnv = null;
+}
 
 /** Returns validated server environment variables, caching after initial parse. */
 export function getEnv(): Env {
