@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { revalidateTag } from "next/cache";
 import { messages } from "@/lib/messages";
 import { getPrisma } from "@/server/db/client";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "@/server/errors/app-error";
@@ -437,8 +438,8 @@ export async function submitQuestionForAdmin(
   const nextStatus =
     action === "publish" ? "published" : action === "submit_for_review" ? "in_review" : "draft";
 
-  return getPrisma().$transaction(async (tx) => {
-    const question = await questions.updateQuestion(tx, questionId, {
+  const question = await getPrisma().$transaction(async (tx) => {
+    const updated = await questions.updateQuestion(tx, questionId, {
       status: nextStatus,
       publishedAt: nextStatus === "published" ? new Date() : undefined,
     });
@@ -453,8 +454,14 @@ export async function submitQuestionForAdmin(
       entityType: "question",
       entityId: questionId.toString(),
       beforeData: toAuditData(existing),
-      afterData: toAuditData(question),
+      afterData: toAuditData(updated),
     });
-    return question;
+    return updated;
   });
+
+  if (nextStatus === "published") {
+    revalidateTag("questions", "max");
+  }
+
+  return question;
 }

@@ -41,6 +41,28 @@ export function revokeSession(id: string, at: Date) {
   return getPrisma().session.updateMany({ where: { id, revokedAt: null }, data: { revokedAt: at } });
 }
 
+export function listActiveSessions(userId: bigint, now: Date) {
+  return getPrisma().session.findMany({
+    where: { userId, revokedAt: null, expiresAt: { gt: now } },
+    orderBy: { lastSeenAt: "desc" },
+    select: { id: true, createdAt: true, lastSeenAt: true, expiresAt: true, userAgent: true },
+  });
+}
+
+export function revokeUserSession(userId: bigint, sessionId: string, at: Date) {
+  return getPrisma().session.updateMany({
+    where: { id: sessionId, userId, revokedAt: null },
+    data: { revokedAt: at },
+  });
+}
+
+export function revokeAllUserSessions(userId: bigint, at: Date) {
+  return getPrisma().session.updateMany({
+    where: { userId, revokedAt: null },
+    data: { revokedAt: at },
+  });
+}
+
 export function deleteExpiredSessions(now: Date) {
   return getPrisma().session.deleteMany({ where: { expiresAt: { lt: now } } });
 }

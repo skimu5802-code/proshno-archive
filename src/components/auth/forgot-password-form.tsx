@@ -4,7 +4,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { AlertCircle } from "lucide-react";
 import { Field } from "@/components/auth/field";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { postJson } from "@/lib/api-client";
@@ -19,6 +21,8 @@ export function ForgotPasswordForm() {
     formState: { errors, isSubmitting },
   } = useForm<ForgotValues>({
     resolver: zodResolver(forgotPasswordSchema),
+    mode: "onBlur",
+    reValidateMode: "onChange",
     defaultValues: { email: "" },
   });
 
@@ -28,9 +32,17 @@ export function ForgotPasswordForm() {
     setResultMessage(result.data?.message ?? result.error?.message ?? messages.errors.internal);
   };
 
+  const isSuccess = resultMessage === messages.auth.passwordResetSent;
+
   return (
     <div className="flex flex-col gap-4">
-      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
+        {resultMessage && !isSuccess ? (
+          <Alert variant="destructive">
+            <AlertCircle aria-hidden="true" />
+            <AlertDescription>{resultMessage}</AlertDescription>
+          </Alert>
+        ) : null}
         <Field
           id="email"
           label={messages.form.email}
@@ -50,11 +62,12 @@ export function ForgotPasswordForm() {
           {isSubmitting ? messages.form.loading : messages.form.forgotSubmit}
         </Button>
       </form>
-      {resultMessage ? (
-        <p role="status" className="text-small text-text-muted">
-          {resultMessage}
-          {resultMessage === messages.auth.passwordResetSent ? ` ${messages.form.checkInbox}` : ""}
-        </p>
+      {isSuccess ? (
+        <Alert>
+          <AlertDescription>
+            {resultMessage} {messages.form.checkInbox}
+          </AlertDescription>
+        </Alert>
       ) : null}
       <Link href="/login" className="text-small text-primary">
         {messages.form.backToLogin}

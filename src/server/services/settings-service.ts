@@ -27,3 +27,14 @@ export function invalidateSettingsCache(): void {
   cachedSettings = null;
   cacheExpiry = 0;
 }
+
+/** Maintenance banner text from the `maintenance_message` setting; null when unset/empty. */
+export async function getMaintenanceMessage(): Promise<string | null> {
+  const settings = await getSettings();
+  const value = settings.maintenance_message;
+  if (typeof value !== "string") {
+    return null;
+  }
+  const trimmed = value.trim();
+  return trimmed ? trimmed : null;
+}

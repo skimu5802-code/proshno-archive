@@ -29,6 +29,7 @@ export const forgotPasswordSchema = z.object({
 export const resetPasswordSchema = z.object({
   token: z.string().trim().min(20).max(200),
   password: z.string().min(8).max(128),
+  confirmPassword: z.string().min(8).max(128),
 });
 
 // Input types (what the form sends to the schema)

@@ -1,9 +1,13 @@
-import type { MailAdapter } from "@/server/adapters/mail/mail-adapter";
+import type { ContactMessageInput, MailAdapter } from "@/server/adapters/mail/mail-adapter";
 
 export interface DevMailMessage {
   to: string;
-  kind: "email_verify" | "password_reset";
-  url: string;
+  kind: "email_verify" | "password_reset" | "contact";
+  url?: string;
+  fromName?: string;
+  fromEmail?: string;
+  message?: string;
+  questionLink?: string;
   sentAt: string;
 }
 
@@ -30,5 +34,17 @@ export class DevMailAdapter implements MailAdapter {
 
   async sendPasswordResetEmail({ to, url }: { to: string; url: string }): Promise<void> {
     record({ to, kind: "password_reset", url, sentAt: new Date().toISOString() });
+  }
+
+  async sendContactMessage(input: ContactMessageInput): Promise<void> {
+    record({
+      to: input.to,
+      kind: "contact",
+      fromName: input.fromName,
+      fromEmail: input.fromEmail,
+      message: input.message,
+      questionLink: input.questionLink,
+      sentAt: new Date().toISOString(),
+    });
   }
 }

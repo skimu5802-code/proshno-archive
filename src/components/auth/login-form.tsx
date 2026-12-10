@@ -5,7 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { AlertCircle } from "lucide-react";
 import { Field } from "@/components/auth/field";
+import { PasswordInput } from "@/components/auth/password-input";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { postJson } from "@/lib/api-client";
@@ -20,13 +23,18 @@ export function LoginForm({ next, googleEnabled }: { next: string | null; google
   const {
     register,
     handleSubmit,
+    setFocus,
     formState: { errors, isSubmitting },
   } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
+    mode: "onBlur",
+    reValidateMode: "onChange",
     defaultValues: { email: "", password: "" },
   });
   const codeForm = useForm<CodeValues>({
     resolver: zodResolver(twoFactorCodeSchema),
+    mode: "onBlur",
+    reValidateMode: "onChange",
     defaultValues: { code: "" },
   });
 
@@ -37,6 +45,7 @@ export function LoginForm({ next, googleEnabled }: { next: string | null; google
     const result = await postJson<{ requiresTwoFactor?: boolean }>("/api/v1/auth/login", values);
     if (!result.ok) {
       setFormError(result.error?.message ?? messages.errors.internal);
+      setFocus("password");
       return;
     }
     if (result.data?.requiresTwoFactor) {
@@ -58,7 +67,13 @@ export function LoginForm({ next, googleEnabled }: { next: string | null; google
 
   if (needsCode) {
     return (
-      <form onSubmit={codeForm.handleSubmit(onSubmitCode)} className="flex flex-col gap-4">
+      <form onSubmit={codeForm.handleSubmit(onSubmitCode)} className="flex flex-col gap-4" noValidate>
+        {formError ? (
+          <Alert variant="destructive">
+            <AlertCircle aria-hidden="true" />
+            <AlertDescription>{formError}</AlertDescription>
+          </Alert>
+        ) : null}
         <Field
           id="code"
           label={messages.auth.twoFactorCode}
@@ -73,11 +88,6 @@ export function LoginForm({ next, googleEnabled }: { next: string | null; google
             {...codeForm.register("code")}
           />
         </Field>
-        {formError ? (
-          <p role="alert" className="text-small text-danger">
-            {formError}
-          </p>
-        ) : null}
         <Button type="submit" disabled={codeForm.formState.isSubmitting} className="min-h-12 w-full">
           {codeForm.formState.isSubmitting ? messages.form.loading : messages.auth.twoFactorSubmit}
         </Button>
@@ -87,7 +97,13 @@ export function LoginForm({ next, googleEnabled }: { next: string | null; google
 
   return (
     <>
-      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
+        {formError ? (
+          <Alert variant="destructive">
+            <AlertCircle aria-hidden="true" />
+            <AlertDescription>{formError}</AlertDescription>
+          </Alert>
+        ) : null}
         <Field
           id="email"
           label={messages.form.email}
@@ -108,20 +124,15 @@ export function LoginForm({ next, googleEnabled }: { next: string | null; google
           label={messages.form.password}
           error={errors.password ? messages.validation.password : undefined}
         >
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="current-password"
+            capsLockHintId="password-caps-lock"
             aria-invalid={Boolean(errors.password)}
-            aria-describedby="password-error"
+            aria-describedby={errors.password ? "password-error password-caps-lock" : "password-caps-lock"}
             {...register("password")}
           />
         </Field>
-        {formError ? (
-          <p role="alert" className="text-small text-danger">
-            {formError}
-          </p>
-        ) : null}
         <Button type="submit" disabled={isSubmitting} className="min-h-12 w-full">
           {isSubmitting ? messages.form.loading : messages.form.loginSubmit}
         </Button>
@@ -130,12 +141,25 @@ export function LoginForm({ next, googleEnabled }: { next: string | null; google
         </Link>
       </form>
       {googleEnabled ? (
-        <Button asChild variant="secondary" className="min-h-12 w-full">
-          <a href="/api/v1/auth/google" lang="en">
-            {messages.form.google}
-          </a>
-        </Button>
+        <>
+          <div className="flex items-center gap-3" aria-hidden="true">
+            <span className="h-px flex-1 bg-border" />
+            <span className="text-small text-text-muted">{messages.authLayout.orDivider}</span>
+            <span className="h-px flex-1 bg-border" />
+          </div>
+          <Button asChild variant="secondary" className="min-h-12 w-full">
+            <a href="/api/v1/auth/google" lang="en">
+              {messages.form.google}
+            </a>
+          </Button>
+        </>
       ) : null}
+      <p className="text-small text-text-muted">
+        {messages.form.needAccount}{" "}
+        <Link href="/signup" className="font-medium text-primary">
+          {messages.nav.signup}
+        </Link>
+      </p>
     </>
   );
 }

@@ -161,6 +161,77 @@ export function listRecentExams(limit: number) {
   });
 }
 
+const publicQuestionSelect = {
+  id: true,
+  slug: true,
+  variant: true,
+  publishedAt: true,
+  courses: {
+    select: {
+      id: true,
+      code: true,
+      nameBn: true,
+      nameEn: true,
+      courseOfferings: {
+        where: { deletedAt: null },
+        select: {
+          programs: { select: { id: true, slug: true, nameBn: true } },
+        },
+        take: 1,
+      },
+    },
+  },
+  exams: { select: { examYear: true, sessionLabel: true, kind: true } },
+  questionFiles: {
+    where: { deletedAt: null },
+    select: { format: true, sizeBytes: true },
+  },
+} as const;
+
+function publicQuestionWhere(programId?: bigint): Prisma.QuestionWhereInput {
+  return {
+    status: "published",
+    deletedAt: null,
+    publishedAt: { not: null },
+    courses: { deletedAt: null },
+    exams: { deletedAt: null },
+    ...(programId
+      ? {
+          courses: {
+            deletedAt: null,
+            courseOfferings: { some: { programId, deletedAt: null } },
+          },
+        }
+      : {}),
+  };
+}
+
+/** Published questions newest first (A7 /recent), served by ix_questions_published_at. */
+export function listRecentPublishedQuestions(input: {
+  programId?: bigint;
+  page: number;
+  pageSize: number;
+}) {
+  return getPrisma().question.findMany({
+    where: publicQuestionWhere(input.programId),
+    orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+    skip: (input.page - 1) * input.pageSize,
+    take: input.pageSize,
+    select: publicQuestionSelect,
+  });
+}
+
+export function countRecentPublishedQuestions(programId?: bigint) {
+  return getPrisma().question.count({ where: publicQuestionWhere(programId) });
+}
+
+export function findProgramIdBySlug(slug: string) {
+  return getPrisma().program.findFirst({
+    where: { slug, deletedAt: null },
+    select: { id: true, slug: true, nameBn: true },
+  });
+}
+
 /** Manager scoping: courses offered in the manager's assigned departments. */
 export function listManagerDepartmentIds(userId: bigint) {
   return getPrisma().managerDepartment.findMany({

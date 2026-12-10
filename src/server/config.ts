@@ -5,6 +5,7 @@ export const RATE_LIMITS = {
   passwordReset: { limit: 5, windowMs: 60 * 60 * 1000 },
   resendVerification: { limit: 5, windowMs: 60 * 60 * 1000 },
   twoFactor: { limit: 5, windowMs: 15 * 60 * 1000 },
+  contact: { limit: 5, windowMs: 60 * 60 * 1000 },
 } as const;
 
 export type RateLimitAction = keyof typeof RATE_LIMITS;

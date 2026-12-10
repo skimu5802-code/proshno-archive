@@ -111,6 +111,23 @@ export function completePasswordReset(tokenId: bigint, userId: bigint, passwordH
   ]);
 }
 
+export function updateUserProfile(
+  userId: bigint,
+  data: {
+    name: string;
+    phone?: string | null;
+    departmentId?: bigint | null;
+    academicYear?: number | null;
+    collegeName?: string | null;
+  },
+) {
+  return getPrisma().user.update({ where: { id: userId }, data });
+}
+
+export function updateUserPassword(userId: bigint, passwordHash: string) {
+  return getPrisma().user.update({ where: { id: userId }, data: { passwordHash } });
+}
+
 /** Consumes a one-time token and verifies the email in a single transaction. */
 export function completeEmailVerification(tokenId: bigint, userId: bigint, at: Date) {
   const prisma = getPrisma();

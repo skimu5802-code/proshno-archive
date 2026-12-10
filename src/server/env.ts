@@ -67,6 +67,7 @@ const envSchema = z
     SMTP_USER: optionalString(z.string().min(1)),
     SMTP_PASS: optionalString(z.string().min(1)),
     MAIL_FROM: optionalString(z.string().email("Must be a valid email address")),
+    CONTACT_EMAIL: optionalString(z.string().email("Must be a valid email address")),
     RESEND_API_KEY: optionalString(z.string().min(1)),
     GOOGLE_CLIENT_ID: optionalString(z.string().min(1)),
     GOOGLE_CLIENT_SECRET: optionalString(z.string().min(1)),
