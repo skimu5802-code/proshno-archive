@@ -19,6 +19,9 @@ export const courseInputSchema = z.object({
 
 export type CourseInput = z.infer<typeof courseInputSchema>;
 
+export const courseTypeSchema = z.enum(["core", "optional"]);
+export type CourseTypeInput = z.infer<typeof courseTypeSchema>;
+
 export const offeringInputSchema = z.object({
   departmentId: z.string().regex(/^\d+$/),
   programId: z.string().regex(/^\d+$/),
@@ -30,6 +33,7 @@ export const offeringInputSchema = z.object({
     .regex(/^\d{4}-\d{2}$/)
     .nullable()
     .optional(),
+  courseType: courseTypeSchema.default("core"),
 });
 
 export type OfferingInput = z.infer<typeof offeringInputSchema>;
@@ -45,6 +49,7 @@ export const offeringForAllDepartmentsSchema = z.object({
     .regex(/^\d{4}-\d{2}$/)
     .nullable()
     .optional(),
+  courseType: courseTypeSchema.default("core"),
 });
 
 export type OfferingForAllDepartmentsInput = z.infer<typeof offeringForAllDepartmentsSchema>;
@@ -62,6 +67,7 @@ export const offeringBulkSchema = z.object({
     .regex(/^\d{4}-\d{2}$/)
     .nullable()
     .optional(),
+  courseType: courseTypeSchema.default("core"),
 });
 
 export type OfferingBulkInput = z.infer<typeof offeringBulkSchema>;

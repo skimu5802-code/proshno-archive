@@ -223,6 +223,87 @@ describe.skipIf(!isTestDatabase)("A6 question upload stepper", () => {
     void adminSession;
   });
 
+  it("rejects manager touching another department course or another manager draft", async () => {
+    const manager = await createUser("content_manager");
+    const otherManager = await createUser("content_manager");
+    const managerSession = sessionFor(manager.id, "content_manager");
+    const otherSession = sessionFor(otherManager.id, "content_manager");
+    const { department, course } = await seedCourseWithOffering("eco-dept");
+    await getPrisma().managerDepartment.create({
+      data: { userId: manager.id, departmentId: department.id },
+    });
+    await getPrisma().managerDepartment.create({
+      data: { userId: otherManager.id, departmentId: department.id },
+    });
+
+    const other = await seedCourseWithOffering("acc-dept");
+    await expect(
+      createDraftForAdmin(managerSession, {
+        courseId: other.course.id.toString(),
+        exam: { examYear: 2024, sessionLabel: "2023-24", kind: "regular" },
+        variant: "",
+      }),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+
+    const draft = await createDraftForAdmin(managerSession, {
+      courseId: course.id.toString(),
+      exam: { examYear: 2024, sessionLabel: "2023-24", kind: "regular" },
+      variant: "",
+    });
+
+    await expect(
+      updateDraftForAdmin(otherSession, draft.id, {
+        exam: { examYear: 2025, sessionLabel: "2024-25", kind: "regular" },
+      }),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+
+    await expect(
+      attachFileForAdmin(otherSession, draft.id, {
+        format: "pdf",
+        originalName: "paper.pdf",
+        bytes: await makePdfBytes(),
+      }),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+  });
+
+  it("warns on duplicate hash without blocking and rejects oversized files", async () => {
+    const admin = await createUser("super_admin");
+    const session = sessionFor(admin.id, "super_admin");
+    const { course } = await seedCourseWithOffering("eco-dept");
+
+    const draft = await createDraftForAdmin(session, {
+      courseId: course.id.toString(),
+      exam: { examYear: 2024, sessionLabel: "2023-24", kind: "regular" },
+      variant: "",
+    });
+
+    const pdfBytes = await makePdfBytes();
+    const first = await attachFileForAdmin(session, draft.id, {
+      format: "pdf",
+      originalName: "paper.pdf",
+      bytes: pdfBytes,
+    });
+    expect(first.duplicateOf).toBeNull();
+
+    const second = await attachFileForAdmin(session, draft.id, {
+      format: "pdf",
+      originalName: "paper-copy.pdf",
+      bytes: pdfBytes,
+    });
+    expect(second.file.format).toBe("pdf");
+    expect(second.duplicateOf?.slug).toBe(draft.slug);
+
+    const oversized = new Uint8Array(26 * 1024 * 1024);
+    oversized.set(pdfBytes.subarray(0, 8), 0);
+    await expect(
+      attachFileForAdmin(session, draft.id, {
+        format: "pdf",
+        originalName: "huge.pdf",
+        bytes: oversized,
+      }),
+    ).rejects.toBeInstanceOf(ValidationError);
+  });
+
   it("scopes manager course search to assigned departments", async () => {
     const manager = await createUser("content_manager");
     const managerSession = sessionFor(manager.id, "content_manager");

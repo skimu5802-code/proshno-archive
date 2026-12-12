@@ -240,6 +240,186 @@ export function listManagerDepartmentIds(userId: bigint) {
   });
 }
 
+const reviewQueueSelect = {
+  id: true,
+  status: true,
+  createdAt: true,
+  updatedAt: true,
+  courses: { select: { id: true, code: true, nameBn: true, nameEn: true } },
+  exams: { select: { id: true, examYear: true, sessionLabel: true, kind: true } },
+  uploadedByUser: {
+    select: {
+      id: true,
+      name: true,
+      departments: { select: { id: true, nameBn: true, slug: true } },
+    },
+  },
+} as const;
+
+/** Review queue (A7): in_review oldest first, served by ix_questions_status_created. */
+export function listReviewQueue(page: number, pageSize: number) {
+  const skip = (page - 1) * pageSize;
+  return Promise.all([
+    getPrisma().question.findMany({
+      where: { status: "in_review", deletedAt: null },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      skip,
+      take: pageSize,
+      select: reviewQueueSelect,
+    }),
+    getPrisma().question.count({ where: { status: "in_review", deletedAt: null } }),
+  ]);
+}
+
+export function findReviewNeighbors(id: bigint) {
+  return Promise.all([
+    getPrisma().question.findFirst({
+      where: { status: "in_review", deletedAt: null, id: { lt: id } },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      select: { id: true },
+    }),
+    getPrisma().question.findFirst({
+      where: { status: "in_review", deletedAt: null, id: { gt: id } },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: { id: true },
+    }),
+  ]);
+}
+
+export function updateQuestionReview(
+  tx: Prisma.TransactionClient,
+  id: bigint,
+  data: {
+    status: "published" | "rejected" | "unpublished";
+    reviewedBy: bigint;
+    reviewedAt: Date;
+    reviewNote?: string | null;
+    publishedAt?: Date | null;
+  },
+) {
+  return tx.question.update({ where: { id }, data, select: questionSelect });
+}
+
+export interface AdminQuestionListFilters {
+  search: string;
+  statuses?: ("draft" | "in_review" | "published" | "rejected" | "unpublished")[];
+  departmentId?: bigint;
+  programId?: bigint;
+  examYear?: number;
+  uploaderId?: bigint;
+  courseId?: bigint;
+  /** Manager scoping: restrict to questions uploaded by this user. */
+  uploadedBy?: bigint;
+  /** Manager scoping: restrict to courses offered in these departments. */
+  departmentIds?: bigint[];
+  page: number;
+  pageSize: number;
+}
+
+const adminQuestionListSelect = {
+  id: true,
+  status: true,
+  variant: true,
+  slug: true,
+  downloadCount: true,
+  createdAt: true,
+  courses: { select: { id: true, code: true, nameBn: true, nameEn: true } },
+  exams: { select: { id: true, examYear: true, sessionLabel: true, kind: true } },
+  uploadedByUser: {
+    select: {
+      id: true,
+      name: true,
+      departments: { select: { id: true, nameBn: true, slug: true } },
+    },
+  },
+  questionFiles: {
+    where: { deletedAt: null },
+    select: { id: true, format: true, originalName: true, sizeBytes: true },
+  },
+} as const;
+
+function buildAdminQuestionWhere(filters: AdminQuestionListFilters): Prisma.QuestionWhereInput {
+  const term = filters.search.trim();
+  const where: Prisma.QuestionWhereInput = { deletedAt: null };
+
+  if (filters.statuses && filters.statuses.length > 0) {
+    where.status = { in: filters.statuses };
+  }
+  if (filters.courseId) {
+    where.courseId = filters.courseId;
+  }
+  if (filters.uploaderId) {
+    where.uploadedBy = filters.uploaderId;
+  }
+  if (filters.uploadedBy) {
+    where.uploadedBy = filters.uploadedBy;
+  }
+  if (filters.examYear) {
+    where.exams = { examYear: filters.examYear, deletedAt: null };
+  }
+
+  const offeringWhere: Prisma.CourseOfferingWhereInput = { deletedAt: null };
+  if (filters.departmentId) {
+    offeringWhere.departmentId = filters.departmentId;
+  }
+  if (filters.programId) {
+    offeringWhere.programId = filters.programId;
+  }
+  if (filters.departmentIds) {
+    offeringWhere.departmentId = filters.departmentId
+      ? { in: filters.departmentIds.filter((id) => id === filters.departmentId) }
+      : { in: filters.departmentIds };
+  }
+  const hasOfferingFilter =
+    filters.departmentId !== undefined ||
+    filters.programId !== undefined ||
+    filters.departmentIds !== undefined;
+
+  where.courses = {
+    deletedAt: null,
+    ...(term
+      ? {
+          OR: [
+            { code: { contains: term, mode: "insensitive" as const } },
+            { nameBn: { contains: term, mode: "insensitive" as const } },
+            { nameEn: { contains: term, mode: "insensitive" as const } },
+          ],
+        }
+      : {}),
+    ...(hasOfferingFilter ? { courseOfferings: { some: offeringWhere } } : {}),
+  };
+
+  return where;
+}
+
+export function listAdminQuestions(filters: AdminQuestionListFilters) {
+  const where = buildAdminQuestionWhere(filters);
+  const skip = (filters.page - 1) * filters.pageSize;
+  return Promise.all([
+    getPrisma().question.findMany({
+      where,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip,
+      take: filters.pageSize,
+      select: adminQuestionListSelect,
+    }),
+    getPrisma().question.count({ where }),
+  ]);
+}
+
+export function findQuestionHistory(questionId: bigint) {
+  return getPrisma().auditLog.findMany({
+    where: { entityType: "question", entityId: questionId.toString() },
+    orderBy: { createdAt: "asc" },
+    select: {
+      id: true,
+      action: true,
+      createdAt: true,
+      users: { select: { name: true } },
+    },
+  });
+}
+
 export function listCoursesForUpload(input: {
   search: string;
   departmentIds?: bigint[];

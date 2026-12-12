@@ -75,6 +75,7 @@ interface MatrixOffering {
   academicYear: number;
   semester: number | null;
   syllabusSession: string | null;
+  courseType: "core" | "optional";
   programs: { id: string; slug: string; level: string; nameBn: string };
 }
 
@@ -99,6 +100,7 @@ interface OfferingFormState {
   academicYear: string;
   semester: string;
   syllabusSession: string;
+  courseType: "core" | "optional";
 }
 
 const emptyOfferingForm: OfferingFormState = {
@@ -106,6 +108,7 @@ const emptyOfferingForm: OfferingFormState = {
   academicYear: "1",
   semester: "",
   syllabusSession: "",
+  courseType: "core",
 };
 
 function yearLabel(year: number): string {
@@ -296,6 +299,7 @@ export function OfferingsAdmin() {
       academicYear: String(offering.academicYear),
       semester: offering.semester ? String(offering.semester) : "",
       syllabusSession: offering.syllabusSession ?? "",
+      courseType: offering.courseType ?? "core",
     });
     setCellError(null);
   };
@@ -305,6 +309,7 @@ export function OfferingsAdmin() {
     academicYear: Number(form.academicYear),
     semester: form.semester ? Number(form.semester) : null,
     syllabusSession: form.syllabusSession.trim() || null,
+    courseType: form.courseType,
   });
 
   const onSaveCell = async (courseId: string, departmentId: string): Promise<void> => {
@@ -422,7 +427,7 @@ export function OfferingsAdmin() {
   const renderOfferingFields = (
     form: OfferingFormState,
     setForm: (updater: (prev: OfferingFormState) => OfferingFormState) => void,
-    ids: { program: string; year: string; semester: string; session: string },
+    ids: { program: string; year: string; semester: string; session: string; courseType: string },
   ) => (
     <>
       <div className="flex flex-col gap-1">
@@ -495,6 +500,23 @@ export function OfferingsAdmin() {
           className="font-latin tabular-nums"
         />
         <p className="text-caption text-text-muted">{messages.adminOfferings.syllabusHint}</p>
+      </div>
+      <div className="flex flex-col gap-1">
+        <Label htmlFor={ids.courseType}>{messages.adminOfferings.courseType}</Label>
+        <Select
+          value={form.courseType}
+          onValueChange={(value) =>
+            setForm((prev) => ({ ...prev, courseType: value as "core" | "optional" }))
+          }
+        >
+          <SelectTrigger id={ids.courseType} className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="core">{messages.adminOfferings.courseTypeCore}</SelectItem>
+            <SelectItem value="optional">{messages.adminOfferings.courseTypeOptional}</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
     </>
   );
@@ -599,9 +621,6 @@ export function OfferingsAdmin() {
       </div>
 
       <p className="text-small text-text-muted lg:hidden">{messages.adminOfferings.matrixBanner}</p>
-      <p className="hidden text-small text-text-muted lg:block">
-        {messages.adminOfferings.selectRowsHint}
-      </p>
 
       {error ? (
         <p role="alert" className="text-small text-danger">
@@ -769,6 +788,7 @@ export function OfferingsAdmin() {
                                   year: "cell-year",
                                   semester: "cell-semester",
                                   session: "cell-session",
+                                  courseType: "cell-course-type",
                                 })}
                                 <div className="flex gap-2">
                                   <Button
@@ -921,6 +941,7 @@ export function OfferingsAdmin() {
                               year: `acc-year-${course.id}`,
                               semester: `acc-semester-${course.id}`,
                               session: `acc-session-${course.id}`,
+                              courseType: `acc-course-type-${course.id}`,
                             },
                           )}
                           <Button
@@ -964,6 +985,7 @@ export function OfferingsAdmin() {
               year: "bulk-year",
               semester: "bulk-semester",
               session: "bulk-session",
+              courseType: "bulk-course-type",
             })}
           </div>
           <DialogFooter>

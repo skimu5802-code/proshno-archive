@@ -82,6 +82,7 @@ interface OfferingRow {
   academicYear: number;
   semester: number | null;
   syllabusSession: string | null;
+  courseType: "core" | "optional";
   departments: { id: string; nameBn: string; slug: string };
   programs: { id: string; slug: string; level: string; nameBn: string };
 }
@@ -129,6 +130,7 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
     academicYear: "1",
     semester: "",
     syllabusSession: "",
+    courseType: "core" as "core" | "optional",
     allDepartments: false,
   });
   const [editingOfferingId, setEditingOfferingId] = useState<string | null>(null);
@@ -255,6 +257,7 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
       academicYear: "1",
       semester: "",
       syllabusSession: "",
+      courseType: "core",
       allDepartments: false,
     });
     setEditingOfferingId(null);
@@ -279,6 +282,7 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
       academicYear: "1",
       semester: "",
       syllabusSession: "",
+      courseType: "core",
       allDepartments: false,
     });
     setEditingOfferingId(null);
@@ -350,6 +354,7 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
       academicYear: Number(offeringForm.academicYear),
       semester: offeringForm.semester ? Number(offeringForm.semester) : null,
       syllabusSession: offeringForm.syllabusSession.trim() || null,
+      courseType: offeringForm.courseType,
     };
 
     let result;
@@ -385,6 +390,7 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
       academicYear: "1",
       semester: "",
       syllabusSession: "",
+      courseType: "core",
       allDepartments: false,
     });
     await refreshOfferings(editing.id);
@@ -399,6 +405,7 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
       academicYear: String(offering.academicYear),
       semester: offering.semester ? String(offering.semester) : "",
       syllabusSession: offering.syllabusSession ?? "",
+      courseType: offering.courseType ?? "core",
       allDepartments: false,
     });
     setOfferingError(null);
@@ -424,6 +431,7 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
         academicYear: "1",
         semester: "",
         syllabusSession: "",
+        courseType: "core",
         allDepartments: false,
       });
     }
@@ -982,6 +990,23 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
                     />
                     <p className="text-caption text-text-muted">{messages.adminOfferings.syllabusHint}</p>
                   </div>
+                  <div className="flex flex-col gap-1">
+                    <Label htmlFor="offering-course-type">{messages.adminOfferings.courseType}</Label>
+                    <Select
+                      value={offeringForm.courseType}
+                      onValueChange={(value) =>
+                        setOfferingForm((p) => ({ ...p, courseType: value as "core" | "optional" }))
+                      }
+                    >
+                      <SelectTrigger id="offering-course-type" className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="core">{messages.adminOfferings.courseTypeCore}</SelectItem>
+                        <SelectItem value="optional">{messages.adminOfferings.courseTypeOptional}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                   <div className="flex gap-2">
                     <Button type="button" onClick={() => void onSaveOffering()} loading={offeringBusy}>
                       {messages.adminOfferings.save}
@@ -998,6 +1023,7 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
                             academicYear: "1",
                             semester: "",
                             syllabusSession: "",
+                            courseType: "core",
                             allDepartments: false,
                           });
                         }}

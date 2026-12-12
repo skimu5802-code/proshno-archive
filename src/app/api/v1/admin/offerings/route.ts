@@ -11,22 +11,25 @@ function parsePositiveInt(value: string | null, fallback: number): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 }
 
+function parseBigIntId(value: string | null): bigint | undefined {
+  if (!value || !/^\d+$/.test(value)) {
+    return undefined;
+  }
+  return BigInt(value);
+}
+
 /** GET: matrix read (A4). POST: bulk add (A4). Both super-admin only. */
 export async function GET(request: Request) {
   try {
     const token = (await cookies()).get("session")?.value;
-    await requireRouteAccess(token, "GET", "/api/v1/admin/offerings/matrix");
+    await requireRouteAccess(token, "GET", "/api/v1/admin/offerings");
     const session = await requireAdminAreaSession(token);
     const params = new URL(request.url).searchParams;
 
-    const facultyId = params.get("facultyId");
-    const programId = params.get("programId");
-    const academicYear = params.get("academicYear");
-
     const result = await getOfferingMatrixForAdmin(session, {
-      facultyId: facultyId ? BigInt(facultyId) : undefined,
-      programId: programId ? BigInt(programId) : undefined,
-      academicYear: academicYear ? parsePositiveInt(academicYear, 0) || undefined : undefined,
+      facultyId: parseBigIntId(params.get("facultyId")),
+      programId: parseBigIntId(params.get("programId")),
+      academicYear: parsePositiveInt(params.get("academicYear"), 0) || undefined,
       page: parsePositiveInt(params.get("page"), 1),
       pageSize: Math.min(parsePositiveInt(params.get("pageSize"), 25), 100),
     });
@@ -39,7 +42,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const token = (await cookies()).get("session")?.value;
-    await requireRouteAccess(token, "POST", "/api/v1/admin/offerings/bulk");
+    await requireRouteAccess(token, "POST", "/api/v1/admin/offerings");
     const session = await requireAdminAreaSession(token);
     const body: unknown = await request.json();
     return apiSuccess(await createOfferingsBulkForAdmin(session, body), 201);

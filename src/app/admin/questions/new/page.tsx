@@ -8,7 +8,7 @@ import { requireAdminAreaSession } from "@/server/services/auth-service";
 
 export const metadata = { robots: { index: false, follow: false } };
 
-async function UploadPageContent() {
+async function UploadPageContent({ draftId }: { draftId?: string }) {
   markRequestTime();
   const token = (await cookies()).get("session")?.value;
 
@@ -17,18 +17,32 @@ async function UploadPageContent() {
     session = await requireAdminAreaSession(token);
   } catch (error) {
     if (error instanceof UnauthorizedError) {
-      redirect("/login?next=/admin/questions/new?focus=1");
+      redirect(
+        draftId
+          ? `/login?next=/admin/questions/new?draftId=${draftId}&focus=1`
+          : "/login?next=/admin/questions/new?focus=1",
+      );
     }
     throw error;
   }
 
-  return <UploadStepper isSuperAdmin={session.user.role === "super_admin"} />;
+  return (
+    <UploadStepper
+      isSuperAdmin={session.user.role === "super_admin"}
+      initialDraftId={draftId}
+    />
+  );
 }
 
-export default function AdminNewQuestionPage() {
+export default async function AdminNewQuestionPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ draftId?: string }>;
+}) {
+  const { draftId } = await searchParams;
   return (
     <Suspense fallback={<UploadStepperSkeleton />}>
-      <UploadPageContent />
+      <UploadPageContent draftId={draftId} />
     </Suspense>
   );
 }

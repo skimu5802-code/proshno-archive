@@ -114,7 +114,13 @@ const CHECK_MESSAGE: Record<string, string> = {
   duplicate_hash: messages.adminUpload.duplicateHash,
 };
 
-export function UploadStepper({ isSuperAdmin }: { isSuperAdmin: boolean }) {
+export function UploadStepper({
+  isSuperAdmin,
+  initialDraftId,
+}: {
+  isSuperAdmin: boolean;
+  initialDraftId?: string;
+}) {
   const router = useRouter();
   const [step, setStep] = useState<Step>(1);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -162,6 +168,37 @@ export function UploadStepper({ isSuperAdmin }: { isSuperAdmin: boolean }) {
       if (result.ok && result.data) setRecentExams(result.data);
     });
   }, [loadCourses]);
+
+  useEffect(() => {
+    if (!initialDraftId) return;
+    let cancelled = false;
+    void getJson<Draft>(`/api/v1/admin/questions/drafts/${initialDraftId}`).then((result) => {
+      if (cancelled || !result.ok || !result.data) return;
+      const loaded = result.data;
+      setDraft(loaded);
+      setSelectedCourse({
+        id: loaded.courses.id,
+        code: loaded.courses.code,
+        nameBn: loaded.courses.nameBn,
+        nameEn: loaded.courses.nameEn,
+        courseOfferings: [],
+      });
+      setExamYear(String(loaded.exams.examYear));
+      setSessionLabel(loaded.exams.sessionLabel ?? "");
+      setKind(loaded.exams.kind);
+      setVariant(loaded.variant);
+      const nextFiles: Partial<Record<FileFormat, AttachedFile>> = {};
+      for (const row of loaded.questionFiles) {
+        nextFiles[row.format] = row;
+      }
+      setFiles(nextFiles);
+      setStep(loaded.questionFiles.some((f) => f.format === "pdf") ? 4 : 3);
+      setAutosaveState("saved");
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [initialDraftId]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => void loadCourses(courseSearch), 250);
@@ -265,14 +302,14 @@ export function UploadStepper({ isSuperAdmin }: { isSuperAdmin: boolean }) {
   const goNext = async (): Promise<void> => {
     if (step === 1) {
       if (!selectedCourse) return;
-      const created = await ensureDraft();
-      if (!created) return;
       setStep(2);
       return;
     }
     if (step === 2) {
       if (duplicateIdentity) return;
-      if (draft) await autosave(draft);
+      if (!examYear) return;
+      const created = await ensureDraft();
+      if (!created) return;
       setStep(3);
       return;
     }
@@ -468,22 +505,23 @@ export function UploadStepper({ isSuperAdmin }: { isSuperAdmin: boolean }) {
         </span>
       </div>
 
-      {/* Stepper: vertical rail on L, horizontal on M/S */}
-      <ol className="hidden gap-2 lg:flex lg:flex-col lg:rounded-card lg:border lg:border-border lg:bg-bg lg:p-4" aria-label={messages.adminUpload.title}>
+      {/* Stepper: horizontal on every breakpoint */}
+      <ol className="flex items-center gap-2" aria-label={messages.adminUpload.title}>
         {steps.map((s) => (
-          <li key={s.n}>
+          <li key={s.n} className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => s.n < step && setStep(s.n)}
               aria-current={step === s.n ? "step" : undefined}
+              aria-label={s.label}
               className={cn(
-                "flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-left text-small font-medium focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
-                step === s.n ? "bg-primary-soft text-primary" : "text-text-muted",
+                "flex min-h-11 items-center gap-2 rounded-control px-2 text-small font-medium focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
+                step === s.n ? "text-primary" : "text-text-muted",
               )}
             >
               <span
                 className={cn(
-                  "flex size-8 shrink-0 items-center justify-center rounded-full border text-caption font-bold",
+                  "flex size-9 shrink-0 items-center justify-center rounded-full border text-caption font-bold",
                   step > s.n
                     ? "border-success bg-success-soft text-success"
                     : step === s.n
@@ -493,32 +531,14 @@ export function UploadStepper({ isSuperAdmin }: { isSuperAdmin: boolean }) {
               >
                 {step > s.n ? <Check aria-hidden="true" className="size-4" /> : bn.format(s.n)}
               </span>
-              {s.label}
+              <span className="hidden sm:inline">{s.label}</span>
             </button>
-          </li>
-        ))}
-      </ol>
-
-      <ol className="flex items-center gap-2 lg:hidden" aria-label={messages.adminUpload.title}>
-        {steps.map((s) => (
-          <li key={s.n} className="flex items-center gap-2">
-            <span
-              aria-current={step === s.n ? "step" : undefined}
-              className={cn(
-                "flex size-9 items-center justify-center rounded-full border text-caption font-bold",
-                step > s.n
-                  ? "border-success bg-success-soft text-success"
-                  : step === s.n
-                    ? "border-primary bg-primary text-primary-contrast"
-                    : "border-border bg-surface text-text-muted",
-              )}
-            >
-              {step > s.n ? <Check aria-hidden="true" className="size-4" /> : bn.format(s.n)}
-            </span>
             {s.n < 4 ? <span aria-hidden="true" className="h-px w-4 bg-border sm:w-8" /> : null}
           </li>
         ))}
-        <span className="ml-1 text-small font-medium text-text">{steps.find((s) => s.n === step)?.label}</span>
+        <span className="ml-1 text-small font-medium text-text sm:hidden">
+          {steps.find((s) => s.n === step)?.label}
+        </span>
       </ol>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -576,12 +596,14 @@ export function UploadStepper({ isSuperAdmin }: { isSuperAdmin: boolean }) {
                     })}
                   </ul>
                 )}
-                <div>
-                  <Button type="button" variant="secondary" onClick={() => setCourseSheetOpen(true)}>
-                    <Plus aria-hidden="true" />
-                    {messages.adminUpload.newCourse}
-                  </Button>
-                </div>
+                {isSuperAdmin ? (
+                  <div>
+                    <Button type="button" variant="secondary" onClick={() => setCourseSheetOpen(true)}>
+                      <Plus aria-hidden="true" />
+                      {messages.adminUpload.newCourse}
+                    </Button>
+                  </div>
+                ) : null}
               </CardContent>
             </Card>
           ) : null}
@@ -687,7 +709,7 @@ export function UploadStepper({ isSuperAdmin }: { isSuperAdmin: boolean }) {
                     <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                     <span>
                       {messages.adminUpload.duplicateIdentity}{" "}
-                      <Link href={`/admin/questions`} className="font-medium underline">
+                      <Link href={`/admin/questions/${duplicateIdentity.id}`} className="font-medium underline">
                         {messages.adminUpload.duplicateIdentityLink}
                       </Link>
                     </span>
@@ -844,7 +866,7 @@ export function UploadStepper({ isSuperAdmin }: { isSuperAdmin: boolean }) {
             type="button"
             onClick={() => void goNext()}
             loading={submitting}
-            disabled={(step === 1 && !selectedCourse) || (step === 2 && duplicateIdentity !== null) || (step === 3 && !files.pdf)}
+            disabled={(step === 1 && !selectedCourse) || (step === 2 && (duplicateIdentity !== null || !examYear)) || (step === 3 && !files.pdf)}
             className="flex-1 md:flex-none"
           >
             {messages.adminUpload.next}

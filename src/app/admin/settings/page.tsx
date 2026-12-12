@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { SettingsAdmin, SettingsSkeleton } from "@/components/admin/settings-admin";
 import { TwoFactorSetup } from "@/components/admin/two-factor-setup";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { messages } from "@/lib/messages";
@@ -37,6 +39,10 @@ export default async function AdminSettingsPage() {
       <div>
         <h2 className="text-h2 font-bold text-text">{messages.adminSettings.title}</h2>
       </div>
+
+      <Suspense fallback={<SettingsSkeleton />}>
+        <SettingsAdmin />
+      </Suspense>
 
       <Card>
         <CardHeader>

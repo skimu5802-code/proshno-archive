@@ -9,6 +9,7 @@ const offeringSelect = {
   academicYear: true,
   semester: true,
   syllabusSession: true,
+  courseType: true,
   departments: { select: { id: true, nameBn: true, slug: true } },
   programs: { select: { id: true, slug: true, level: true, nameBn: true } },
 } as const;
@@ -60,6 +61,7 @@ export function createOffering(
     academicYear: number;
     semester: number | null;
     syllabusSession: string | null;
+    courseType: "core" | "optional";
   },
 ) {
   return tx.courseOffering.create({ data });
@@ -74,6 +76,7 @@ export function updateOffering(
     academicYear: number;
     semester: number | null;
     syllabusSession: string | null;
+    courseType: "core" | "optional";
   },
 ) {
   return tx.courseOffering.update({ where: { id }, data });
@@ -105,6 +108,7 @@ const matrixCourseSelect = {
       academicYear: true,
       semester: true,
       syllabusSession: true,
+      courseType: true,
       programs: { select: { id: true, slug: true, level: true, nameBn: true } },
     },
     orderBy: [{ academicYear: "asc" }, { semester: "asc" }],

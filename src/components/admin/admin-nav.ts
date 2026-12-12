@@ -1,7 +1,6 @@
 import {
   BookOpen,
   ClipboardList,
-  FileUp,
   FolderTree,
   GraduationCap,
   LayoutDashboard,
@@ -44,12 +43,6 @@ export function getAdminNavGroups(
     href: "/admin/questions",
     icon: BookOpen,
   };
-  const newUpload: AdminNavItem = {
-    key: "newUpload",
-    label: messages.adminNav.newUpload,
-    href: "/admin/questions/new",
-    icon: FileUp,
-  };
   const courses: AdminNavItem = {
     key: "courses",
     label: messages.adminNav.courses,
@@ -67,7 +60,7 @@ export function getAdminNavGroups(
       {
         key: "content",
         label: messages.adminNav.content,
-        items: [questions, newUpload, courses],
+        items: [questions, courses],
       },
     ];
   }
@@ -92,7 +85,6 @@ export function getAdminNavGroups(
       items: [
         questions,
         review,
-        newUpload,
         courses,
         {
           key: "departments",

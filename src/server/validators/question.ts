@@ -40,3 +40,22 @@ export const submitQuestionSchema = z.object({
 });
 
 export type SubmitQuestionInput = z.infer<typeof submitQuestionSchema>;
+
+export const reviewApproveSchema = z.object({
+  checklist: z
+    .object({
+      courseMatches: z.boolean().default(false),
+      readable: z.boolean().default(false),
+      complete: z.boolean().default(false),
+      notDuplicate: z.boolean().default(false),
+    })
+    .default({}),
+});
+
+export type ReviewApproveInput = z.infer<typeof reviewApproveSchema>;
+
+export const reviewRejectSchema = z.object({
+  reason: z.string().trim().min(10).max(500),
+});
+
+export type ReviewRejectInput = z.infer<typeof reviewRejectSchema>;

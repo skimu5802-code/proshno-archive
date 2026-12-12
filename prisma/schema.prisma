@@ -50,6 +50,7 @@ model CourseOffering {
   academicYear    Int        @map("academic_year") @db.SmallInt
   semester        Int?       @db.SmallInt
   syllabusSession String?    @map("syllabus_session")
+  courseType      CourseType @default(core) @map("course_type")
   createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
   deletedAt       DateTime?  @map("deleted_at") @db.Timestamptz(6)
@@ -416,6 +417,13 @@ model User {
   // Partial unique index uq_users_one_active_super_admin is defined in db/0004_admin_2fa.sql
   // (Prisma does not support WHERE on @@unique).
   @@map("users")
+}
+
+enum CourseType {
+  core
+  optional
+
+  @@map("course_type")
 }
 
 enum AuthTokenType {

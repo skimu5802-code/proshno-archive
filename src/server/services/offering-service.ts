@@ -36,6 +36,7 @@ function toAuditData(row: {
   academicYear: number;
   semester: number | null;
   syllabusSession: string | null;
+  courseType: string;
 }) {
   return {
     courseId: row.courseId.toString(),
@@ -44,6 +45,7 @@ function toAuditData(row: {
     academicYear: row.academicYear,
     semester: row.semester,
     syllabusSession: row.syllabusSession,
+    courseType: row.courseType,
   };
 }
 
@@ -106,6 +108,7 @@ export async function createOfferingForAdmin(
       academicYear: data.academicYear,
       semester,
       syllabusSession,
+      courseType: data.courseType,
     });
     await writeAudit(tx, {
       actorId: session.userId,
@@ -161,6 +164,7 @@ export async function createOfferingsForAllDepartmentsForAdmin(
         academicYear: data.academicYear,
         semester,
         syllabusSession,
+        courseType: data.courseType,
       });
       await writeAudit(tx, {
         actorId: session.userId,
@@ -213,6 +217,7 @@ export async function updateOfferingForAdmin(
       academicYear: data.academicYear,
       semester,
       syllabusSession,
+      courseType: data.courseType,
     });
     await writeAudit(tx, {
       actorId: session.userId,
@@ -307,6 +312,7 @@ export async function createOfferingsBulkForAdmin(
           academicYear: data.academicYear,
           semester,
           syllabusSession,
+          courseType: data.courseType,
         });
         await writeAudit(tx, {
           actorId: session.userId,
