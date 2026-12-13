@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+# Root helper. It edits only the Nginx config file containing the
+# proshnoarchive.com server_name and only its 3002/3003 proxy_pass target.
+
+CONFIG_ROOTS=(/etc/nginx/sites-enabled /etc/nginx/conf.d)
+DOMAIN_RE='server_name[[:space:]]+[^;]*proshnoarchive\.com'
+
+find_config() {
+  local matches=()
+  local root file real
+  for root in "${CONFIG_ROOTS[@]}"; do
+    [[ -d "$root" ]] || continue
+    while IFS= read -r -d '' file; do
+      if grep -Eq "$DOMAIN_RE" "$file"; then
+        real="$(readlink -f "$file")"
+        [[ -f "$real" ]] && matches+=("$real")
+      fi
+    done < <(find -L "$root" -maxdepth 2 -type f \( -name '*.conf' -o -name '*' \) -print0 2>/dev/null)
+  done
+  printf '%s\n' "${matches[@]}" | awk 'NF && !seen[$0]++'
+}
+
+check_config() {
+  local configs
+  mapfile -t configs < <(find_config)
+  [[ "${#configs[@]}" -eq 1 ]] || {
+    echo "Expected exactly one Nginx config for proshnoarchive.com; found ${#configs[@]}." >&2
+    return 1
+  }
+  CONFIG="${configs[0]}"
+  grep -Eq "$DOMAIN_RE" "$CONFIG" || return 1
+  grep -Eq 'proxy_pass[[:space:]]+http://127\.0\.0\.1:300[23]/?;' "$CONFIG" || {
+    echo "Expected a proxy_pass target on 3002 or 3003 in $CONFIG." >&2
+    return 1
+  }
+  local count
+  count="$(grep -Ec 'proxy_pass[[:space:]]+http://127\.0\.0\.1:300[23]/?;' "$CONFIG")"
+  [[ "$count" -eq 1 ]] || {
+    echo "Expected exactly one 3002/3003 proxy_pass in $CONFIG; found $count." >&2
+    return 1
+  }
+}
+
+if [[ "${1:-}" == "--check" ]]; then
+  [[ $EUID -eq 0 ]] || { echo "Run through sudo." >&2; exit 1; }
+  check_config
+  nginx -t
+  echo "OK: $CONFIG"
+  exit 0
+fi
+
+[[ $EUID -eq 0 ]] || { echo "This helper must run as root." >&2; exit 1; }
+[[ $# -eq 1 ]] || { echo "Usage: $0 3002|3003" >&2; exit 2; }
+PORT="$1"
+[[ "$PORT" == "3002" || "$PORT" == "3003" ]] || { echo "Invalid port." >&2; exit 2; }
+
+check_config
+BACKUP="${CONFIG}.proshnoarchive-backup-$(date +%Y%m%d%H%M%S)"
+TMP="$(mktemp)"
+cp -a "$CONFIG" "$BACKUP"
+
+# Replace only the exact loopback proxy target in this one vhost file.
+sed -E "s#(proxy_pass[[:space:]]+http://127\.0\.0\.1:)300[23]/?;#\1${PORT};#" "$CONFIG" > "$TMP"
+cat "$TMP" > "$CONFIG"
+rm -f "$TMP"
+
+if ! nginx -t; then
+  cp -a "$BACKUP" "$CONFIG"
+  echo "Nginx validation failed; original config restored." >&2
+  exit 1
+fi
+
+if ! systemctl reload nginx; then
+  cp -a "$BACKUP" "$CONFIG"
+  nginx -t && systemctl reload nginx || true
+  echo "Nginx reload failed; original config restored." >&2
+  exit 1
+fi
+
+echo "ProshnoArchive Nginx switched to 127.0.0.1:$PORT"

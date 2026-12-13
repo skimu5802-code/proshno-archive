@@ -5,6 +5,8 @@ import {
   formatNumberBn,
   formatOrdinalBn,
   formatYearBn,
+  normalizeQuery,
+  toLatinDigits,
 } from "@/lib/format";
 
 describe("format helpers", () => {
@@ -39,6 +41,32 @@ describe("format helpers", () => {
     expect(formatBytes(2_100_000)).toBe("2.0 MB");
     expect(formatBytes(1_500_000_000)).toBe("1.4 GB");
     expect(formatBytes(2048n)).toBe("2.0 KB");
+  });
+
+  it("converts Bengali digits to Latin", () => {
+    expect(toLatinDigits("ইসিও ১০১")).toBe("ইসিও 101");
+    expect(toLatinDigits("২০২৬")).toBe("2026");
+  });
+
+  it("normalizes queries: trim, collapse spaces, strip code separators", () => {
+    expect(normalizeQuery("  ECO   101  ")).toBe("ECO 101");
+    expect(normalizeQuery("eco-101")).toBe("eco101");
+    expect(normalizeQuery("ECO101")).toBe("ECO101");
+    expect(normalizeQuery("acc_201")).toBe("acc201");
+    expect(normalizeQuery("mgt.101")).toBe("mgt101");
+    expect(normalizeQuery("ECO-101")).toBe("ECO101");
+  });
+
+  it("normalizes Bengali digits before searching", () => {
+    expect(normalizeQuery("ইসিও ১০১")).toBe("ইসিও 101");
+    expect(normalizeQuery("eco ১০১")).toBe("eco 101");
+    expect(normalizeQuery("  অর্থনীতি   ১০১ ")).toBe("অর্থনীতি 101");
+  });
+
+  it("keeps non-code tokens untouched", () => {
+    expect(normalizeQuery("অর্থনীতি")).toBe("অর্থনীতি");
+    expect(normalizeQuery("economics 101")).toBe("economics 101");
+    expect(normalizeQuery("2024")).toBe("2024");
   });
 
   it("formats dates in Bengali", () => {

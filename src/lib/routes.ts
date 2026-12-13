@@ -84,3 +84,29 @@ export function questionDownloadPath(slug: string): string {
 export function downloadFilePath(token: string): string {
   return `/api/v1/downloads/${encodeURIComponent(token)}`;
 }
+
+export interface SearchPageParams {
+  q?: string;
+  dept?: string;
+  program?: string;
+  year?: number;
+  exam?: number;
+  format?: "pdf" | "docx" | "md";
+  sort?: "relevance" | "new" | "downloads";
+  page?: number;
+}
+
+/** `/search` with all filter state in the URL (shareable, crawlable). */
+export function searchPath(params?: SearchPageParams): string {
+  const query = toSearchParams({
+    q: params?.q,
+    dept: params?.dept,
+    program: params?.program,
+    year: params?.year,
+    exam: params?.exam,
+    format: params?.format === "pdf" ? undefined : params?.format,
+    sort: params?.sort === "relevance" ? undefined : params?.sort,
+    page: params && params.page && params.page > 1 ? params.page : undefined,
+  });
+  return `/search${query}`;
+}
