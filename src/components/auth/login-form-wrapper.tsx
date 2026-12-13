@@ -11,8 +11,10 @@ import { markRequestTime } from "@/lib/request-time";
 
 export async function LoginFormWrapper({
   searchParams,
+  admin = false,
 }: {
   searchParams: Promise<{ next?: string | string[] }>;
+  admin?: boolean;
 }) {
   markRequestTime();
   const session = (await cookies()).get("session")?.value;
@@ -22,25 +24,27 @@ export async function LoginFormWrapper({
   const next = safeNextPath((await searchParams).next);
   const googleEnabled = await isGoogleLoginEnabled();
 
-  return <LoginForm next={next} googleEnabled={googleEnabled} />;
+  return <LoginForm next={next} googleEnabled={googleEnabled} admin={admin} />;
 }
 
 export default async function LoginPageContent({
   searchParams,
+  admin = false,
 }: {
   searchParams: Promise<{ next?: string | string[] }>;
+  admin?: boolean;
 }) {
   return (
     <Suspense
       fallback={
         <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-muted rounded" />
-          <div className="h-8 bg-muted rounded" />
-          <div className="h-12 bg-muted rounded" />
+          <div className="h-8 rounded-control bg-surface-2" />
+          <div className="h-8 rounded-control bg-surface-2" />
+          <div className="h-12 rounded-control bg-surface-2" />
         </div>
       }
     >
-      <LoginFormWrapper searchParams={searchParams} />
+      <LoginFormWrapper searchParams={searchParams} admin={admin} />
     </Suspense>
   );
 }

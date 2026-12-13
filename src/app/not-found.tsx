@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
+import { SearchField } from "@/components/shared/search-field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { messages } from "@/lib/messages";
 import { markRequestTime } from "@/lib/request-time";
@@ -58,6 +59,13 @@ export default function NotFound() {
       <div className="flex flex-col items-center gap-2">
         <h1 className="text-h1 font-bold text-text">{messages.system.notFoundTitle}</h1>
         <p className="max-w-md text-body text-text-muted">{messages.system.notFoundBody}</p>
+      </div>
+      <div className="flex w-full max-w-xl flex-col gap-2 text-left">
+        <p id="not-found-search-label" className="text-small font-medium text-text">
+          {messages.system.notFoundSearchLabel}
+        </p>
+        <SearchField variant="header" />
+        <p className="text-small text-text-muted">{messages.system.notFoundSearchHint}</p>
       </div>
       <Button asChild>
         <Link href="/">{messages.system.notFoundHome}</Link>

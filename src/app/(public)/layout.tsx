@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/public/site-footer";
 import { SiteHeader, SiteHeaderFallback } from "@/components/public/site-header";
 import { getPopularDepartments } from "@/server/services/public-department-service";
 import * as homeRepo from "@/server/repositories/home-repository";
+import { courseSlugFromCode } from "@/lib/course-code";
 
 async function HeaderWithData() {
   const [departments, courses] = await Promise.all([
@@ -21,11 +22,7 @@ async function HeaderWithData() {
       }))}
       popularCourses={courses.map((course) => ({
         code: course.code,
-        slug: course.code
-          .toLowerCase()
-          .trim()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-+|-+$/g, ""),
+        slug: courseSlugFromCode(course.code),
       }))}
     />
   );

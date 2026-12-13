@@ -75,6 +75,26 @@ const envSchema = z
       emptyToUndefined,
       z.string().min(1).default("proshnoarchive.com"),
     ),
+    // Analytics + search-console verification (all optional; unset = disabled).
+    NEXT_PUBLIC_GA_ID: optionalString(
+      z
+        .string()
+        .regex(/^G-[A-Z0-9]+$/i)
+        .max(32),
+    ),
+    NEXT_PUBLIC_GTM_ID: optionalString(
+      z
+        .string()
+        .regex(/^GTM-[A-Z0-9]+$/i)
+        .max(32),
+    ),
+    GOOGLE_SITE_VERIFICATION: optionalString(z.string().min(1).max(200)),
+    BING_SITE_VERIFICATION: optionalString(z.string().min(1).max(200)),
+    YANDEX_SITE_VERIFICATION: optionalString(z.string().min(1).max(200)),
+    ANALYTICS_ENABLED: z.preprocess(
+      (value) => (typeof value === "string" ? value.trim().toLowerCase() === "true" : value),
+      z.boolean().default(false),
+    ),
   })
   .superRefine((data, ctx) => {
     if (data.GOOGLE_CLIENT_ID && !data.GOOGLE_CLIENT_SECRET) {

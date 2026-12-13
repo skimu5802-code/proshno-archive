@@ -29,11 +29,11 @@ export const generateMetadata = async ({
 }): Promise<Metadata> => {
   const { slug } = await params;
   const siteUrl = getEnv().APP_URL;
-  let title: string = `${slug} ${messages.departmentPage.metaTitleSuffix}`;
+  let title: string = `${slug}`;
   let description: string = messages.departmentPage.metaDescription;
   try {
     const result: DepartmentPageResult = await getDepartmentPage(slug);
-    title = `${result.department.nameBn} ${messages.departmentPage.metaTitleSuffix}`;
+    title = result.department.nameBn;
     description = `${result.department.nameBn} — ${messages.departmentPage.metaDescription}`;
   } catch {
     // Fall through to the generic title; the page itself renders the 404.

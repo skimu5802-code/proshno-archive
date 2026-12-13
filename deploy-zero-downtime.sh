@@ -15,6 +15,9 @@ RELEASES="$BASE/releases"
 SHARED="$BASE/shared"
 SHARED_ENV="$SHARED/.env"
 STORAGE="$SHARED/storage/uploads"
+NPM_CACHE="$SHARED/npm-cache"
+DEPS_CACHE="$SHARED/dependencies"
+NEXT_CACHE="$SHARED/next-cache"
 
 NODE_HOME="$BASE/.nvm/versions/node/v22.24.0"
 NODE_BIN="$NODE_HOME/bin"
@@ -32,9 +35,7 @@ DRAIN_SECONDS="${DRAIN_SECONDS:-30}"
 HEALTH_TIMEOUT="${HEALTH_TIMEOUT:-120}"
 RUN_MIGRATIONS="${RUN_MIGRATIONS:-0}"
 
-STATE_PORT="$BASE/.proshnoarchive_active_port"
-STATE_RELEASE="$BASE/.proshnoarchive_active_release"
-STATE_PM2="$BASE/.proshnoarchive_active_pm2"
+STATE_FILE="$BASE/.proshnoarchive_active"
 
 log() { printf '\n[%s] %s\n' "$(date '+%F %T')" "$*"; }
 die() { log "ERROR: $*"; exit 1; }
@@ -63,9 +64,13 @@ grep -Eq '^APP_URL=https://proshnoarchive\.com/?$' "$SHARED_ENV" \
 grep -Eq '^STORAGE_LOCAL_ROOT=/home/proshnoarchive/shared/storage/uploads/?$' "$SHARED_ENV" \
   || die "Set STORAGE_LOCAL_ROOT=/home/proshnoarchive/shared/storage/uploads in shared .env"
 
-mkdir -p "$RELEASES" "$STORAGE"
+mkdir -p "$RELEASES" "$STORAGE" "$NPM_CACHE" "$DEPS_CACHE" "$NEXT_CACHE"
 chmod 700 "$SHARED"
-chmod 700 "$STORAGE"
+chmod 700 "$STORAGE" "$NPM_CACHE" "$DEPS_CACHE" "$NEXT_CACHE"
+export npm_config_cache="$NPM_CACHE"
+export npm_config_audit=false
+export npm_config_fund=false
+export NEXT_TELEMETRY_DISABLED=1
 
 cd "$SOURCE"
 log "Fetching origin/$BRANCH"
@@ -76,12 +81,13 @@ SHORT_COMMIT="$(git rev-parse --short=8 "$COMMIT")"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 RELEASE="$RELEASES/${STAMP}-${SHORT_COMMIT}"
 
-if [[ -f "$STATE_PORT" ]]; then
-  OLD_PORT="$(cat "$STATE_PORT")"
+if [[ -f "$STATE_FILE" ]]; then
+  mapfile -t ACTIVE_STATE < "$STATE_FILE"
+  OLD_PORT="${ACTIVE_STATE[0]:-}"
+  OLD_RELEASE="${ACTIVE_STATE[1]:-}"
+  OLD_PM2="${ACTIVE_STATE[2]:-$APP_NAME}"
   [[ "$OLD_PORT" == "$PORT_A" || "$OLD_PORT" == "$PORT_B" ]] || die "Invalid active-port state: $OLD_PORT"
   NEW_PORT="$([[ "$OLD_PORT" == "$PORT_A" ]] && echo "$PORT_B" || echo "$PORT_A")"
-  OLD_RELEASE="$(cat "$STATE_RELEASE" 2>/dev/null || true)"
-  OLD_PM2="$(cat "$STATE_PM2" 2>/dev/null || echo "$APP_NAME")"
   FIRST_DEPLOY=0
   curl -fsS --max-time 5 -H "Host: $DOMAIN" "http://127.0.0.1:$OLD_PORT/" >/dev/null \
     || die "Recorded active app on port $OLD_PORT is not healthy; refusing to deploy."
@@ -101,11 +107,25 @@ fi
 log "Preparing release $RELEASE"
 git worktree add --detach "$RELEASE" "$COMMIT"
 
+SWITCHED=0
+COMMITTED=0
+NEW_STARTED=0
 cleanup_on_error() {
   status=$?
   if [[ $status -ne 0 ]]; then
-    log "Deployment failed. Existing live app was not intentionally stopped."
-    pm2 delete "$APP_NAME-$NEW_PORT" >/dev/null 2>&1 || true
+    log "Deployment failed; starting rollback/cleanup."
+    # If traffic was switched but state was not committed, restore the previous
+    # target before stopping the new process.
+    if [[ "$SWITCHED" == "1" && "$COMMITTED" != "1" ]]; then
+      rollback_port="$INITIAL_NGINX_PORT"
+      [[ "$FIRST_DEPLOY" == "1" ]] || rollback_port="$OLD_PORT"
+      log "Restoring Nginx to port $rollback_port."
+      sudo -n "$HELPER" "$rollback_port" || log "WARNING: automatic Nginx rollback failed."
+    fi
+    if [[ "$NEW_STARTED" == "1" ]]; then
+      pm2 delete "$APP_NAME-$NEW_PORT" >/dev/null 2>&1 || true
+      pm2 save >/dev/null 2>&1 || true
+    fi
     if [[ -d "$RELEASE" ]]; then
       git worktree remove --force "$RELEASE" >/dev/null 2>&1 || true
     fi
@@ -118,8 +138,32 @@ ln -s "$SHARED_ENV" "$RELEASE/.env"
 ln -s "$STORAGE" "$RELEASE/storage"
 
 cd "$RELEASE"
-log "Installing locked dependencies"
-npm ci
+
+# Dependency cache key includes both manifests, exact Node version and platform.
+# node_modules is shared only for an identical dependency manifest/runtime tuple.
+NODE_VERSION="$("$NODE" --version)"
+NODE_PLATFORM="$("$NODE" -p 'process.platform + "-" + process.arch')"
+DEPS_HASH="$(sha256sum package.json package-lock.json | sha256sum | cut -d' ' -f1)"
+DEPS_DIR="$DEPS_CACHE/${NODE_VERSION}-${NODE_PLATFORM}-${DEPS_HASH}"
+
+if [[ -d "$DEPS_DIR/node_modules" && -f "$DEPS_DIR/.complete" ]]; then
+  log "Reusing dependency cache: $DEPS_DIR"
+  ln -s "$DEPS_DIR/node_modules" "$RELEASE/node_modules"
+else
+  log "Dependency cache miss; running npm ci (download cache is persistent)"
+  rm -rf "$DEPS_DIR"
+  npm ci --cache "$NPM_CACHE" --prefer-offline --no-audit --no-fund
+  mkdir -p "$DEPS_DIR"
+  mv "$RELEASE/node_modules" "$DEPS_DIR/node_modules"
+  printf '%s\n' "$DEPS_HASH" > "$DEPS_DIR/.complete"
+  ln -s "$DEPS_DIR/node_modules" "$RELEASE/node_modules"
+fi
+
+log "Restoring persistent Next.js build cache"
+mkdir -p "$RELEASE/.next/cache"
+if [[ -d "$NEXT_CACHE" ]]; then
+  cp -a "$NEXT_CACHE/." "$RELEASE/.next/cache/"
+fi
 
 log "Generating Prisma client"
 npm run db:generate
@@ -134,6 +178,12 @@ fi
 log "Building Next.js production bundle"
 npm run build
 
+# Save the reusable Next.js cache for the next release. Cache data is disposable;
+# a failed/empty cache never blocks deployment.
+if [[ -d "$RELEASE/.next/cache" ]]; then
+  cp -a "$RELEASE/.next/cache/." "$NEXT_CACHE/" || log "WARNING: could not fully persist Next.js cache."
+fi
+
 # Keep older hashed assets available during the browser transition window.
 if [[ -n "$OLD_RELEASE" && -d "$OLD_RELEASE/.next/static" ]]; then
   mkdir -p "$RELEASE/.next/static"
@@ -143,12 +193,12 @@ fi
 APP_ID="$APP_NAME-$NEW_PORT"
 log "Starting $APP_ID on port $NEW_PORT"
 pm2 delete "$APP_ID" >/dev/null 2>&1 || true
+NEW_STARTED=1
 pm2 start "$RELEASE/node_modules/next/dist/bin/next" \
   --name "$APP_ID" \
   --interpreter "$NODE" \
   --cwd "$RELEASE" \
   -- start --hostname 127.0.0.1 --port "$NEW_PORT"
-
 pm2 save
 
 log "Waiting for new release health check"
@@ -165,6 +215,7 @@ done
 
 log "Switching only the ProshnoArchive Nginx vhost to port $NEW_PORT"
 sudo -n "$HELPER" "$NEW_PORT"
+SWITCHED=1
 
 if ! curl -kfsS --max-time 15 --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/" >/dev/null; then
   log "HTTPS verification failed after Nginx switch"
@@ -173,15 +224,14 @@ if ! curl -kfsS --max-time 15 --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN
   else
     sudo -n "$HELPER" "$INITIAL_NGINX_PORT" || true
   fi
+  SWITCHED=0
   die "Post-switch HTTPS check failed; rollback attempted."
 fi
 
-printf '%s\n' "$NEW_PORT" > "$STATE_PORT.tmp"
-printf '%s\n' "$RELEASE" > "$STATE_RELEASE.tmp"
-printf '%s\n' "$APP_ID" > "$STATE_PM2.tmp"
-mv "$STATE_PORT.tmp" "$STATE_PORT"
-mv "$STATE_RELEASE.tmp" "$STATE_RELEASE"
-mv "$STATE_PM2.tmp" "$STATE_PM2"
+printf '%s\n%s\n%s\n' "$NEW_PORT" "$RELEASE" "$APP_ID" > "$STATE_FILE.tmp"
+chmod 600 "$STATE_FILE.tmp"
+mv -f "$STATE_FILE.tmp" "$STATE_FILE"
+COMMITTED=1
 
 log "Deployment is live on port $NEW_PORT ($SHORT_COMMIT)."
 
@@ -201,3 +251,4 @@ done
 
 trap - EXIT
 log "Deployment completed successfully."
+log "Cache status: dependencies keyed by package manifests + Node runtime; npm downloads and Next.js build cache persisted under $SHARED."

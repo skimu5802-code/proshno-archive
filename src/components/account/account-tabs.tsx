@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DownloadButton } from "@/components/public/download-button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Meter } from "@/components/shared/meter";
 import { Pagination } from "@/components/shared/pagination";
@@ -118,6 +119,14 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
   const [history, setHistory] = useState<HistoryResult | null>(null);
   const [historyPage, setHistoryPage] = useState(1);
   const [confirmLogoutAll, setConfirmLogoutAll] = useState(false);
+  const [twoFactorStatus, setTwoFactorStatus] = useState<{
+    enrolled: boolean;
+    enabledAt: string | null;
+    required: boolean;
+  } | null>(null);
+  const [confirmRegen, setConfirmRegen] = useState(false);
+  const [regenBusy, setRegenBusy] = useState(false);
+  const [newRecoveryCodes, setNewRecoveryCodes] = useState<string[] | null>(null);
   const [logoutAllBusy, setLogoutAllBusy] = useState(false);
   const [revokeBusyId, setRevokeBusyId] = useState<string | null>(null);
   const { theme, setTheme } = useTheme();
@@ -204,6 +213,16 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
       if (cancelled) return;
       if (activeTab === "security") {
         await loadSessions();
+        if (profile.role === "super_admin") {
+          const statusResult = await getJson<{
+            enrolled: boolean;
+            enabledAt: string | null;
+            required: boolean;
+          }>("/api/v1/auth/2fa/status");
+          if (statusResult.ok && statusResult.data) {
+            setTwoFactorStatus(statusResult.data);
+          }
+        }
       }
       if (activeTab === "history") {
         await loadHistory(historyPage);
@@ -212,7 +231,7 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
     return () => {
       cancelled = true;
     };
-  }, [activeTab, historyPage, loadHistory, loadSessions]);
+  }, [activeTab, historyPage, loadHistory, loadSessions, profile.role]);
 
   const onTabChange = (value: string): void => {
     const params = new URLSearchParams(searchParams.toString());
@@ -293,6 +312,22 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
     }
     toast.success(messages.accountTabs.sessionRevoked);
     await loadSessions();
+  };
+
+  const onRegenerateRecovery = async (): Promise<void> => {
+    setRegenBusy(true);
+    const result = await postJson<{ recoveryCodes: string[] }>(
+      "/api/v1/auth/2fa/recovery-codes",
+      {},
+    );
+    setRegenBusy(false);
+    if (!result.ok || !result.data) {
+      toast.error(result.error?.message ?? messages.errors.internal);
+      return;
+    }
+    setNewRecoveryCodes(result.data.recoveryCodes);
+    setConfirmRegen(false);
+    toast.success(messages.accountTabs.regenerateRecoveryDone);
   };
 
   const onLogoutAll = async (): Promise<void> => {
@@ -538,12 +573,19 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
                               <span lang="en">{item.format.toUpperCase()}</span>
                             </p>
                           </div>
-                          <time
-                            dateTime={item.createdAt}
-                            className="shrink-0 text-small text-text-muted"
-                          >
-                            {formatDateBn(new Date(item.createdAt))}
-                          </time>
+                          <div className="flex shrink-0 flex-col items-end gap-1">
+                            <time dateTime={item.createdAt} className="text-small text-text-muted">
+                              {formatDateBn(new Date(item.createdAt))}
+                            </time>
+                            <DownloadButton
+                              slug={item.questionSlug}
+                              format={
+                                item.format === "docx" || item.format === "md" ? item.format : "pdf"
+                              }
+                              state={profile.emailVerifiedAt ? "ready" : "unverified"}
+                              className="min-h-11 px-3 text-small"
+                            />
+                          </div>
                         </li>
                       ))}
                     </ul>
@@ -713,13 +755,77 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
 
               {profile.role === "super_admin" ? (
                 <div className="rounded-card border border-border bg-bg">
-                  <div className="flex flex-col gap-2 px-5 py-5">
+                  <div className="flex flex-col gap-3 px-5 py-5">
                     <h2 className="text-h3 font-semibold text-text">
                       {messages.accountTabs.twoFactorTitle}
                     </h2>
-                    <p className="text-small text-text-muted">
-                      {messages.adminSettings.twoFactorTitle}: {messages.accountTabs.twoFactorOff}
+                    <p className="flex flex-wrap items-center gap-2 text-small text-text-muted">
+                      <span>
+                        {messages.adminSettings.twoFactorTitle}:{" "}
+                        {twoFactorStatus?.enrolled
+                          ? messages.accountTabs.twoFactorOn
+                          : messages.accountTabs.twoFactorOff}
+                      </span>
+                      {twoFactorStatus?.required ? (
+                        <Badge variant="warning">
+                          {messages.adminSettings.twoFactorRequiredOn}
+                        </Badge>
+                      ) : null}
                     </p>
+                    {twoFactorStatus?.enrolled ? (
+                      confirmRegen ? (
+                        <>
+                          <p className="text-small text-text-muted">
+                            {messages.accountTabs.regenerateRecoveryConfirmTitle}.{" "}
+                            {messages.accountTabs.regenerateRecoveryConfirmBody}
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            <Button
+                              type="button"
+                              variant="destructive"
+                              disabled={regenBusy}
+                              onClick={() => void onRegenerateRecovery()}
+                            >
+                              {regenBusy ? messages.form.loading : messages.accountTabs.confirm}
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              onClick={() => setConfirmRegen(false)}
+                            >
+                              {messages.accountTabs.cancel}
+                            </Button>
+                          </div>
+                        </>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          className="w-full sm:w-auto"
+                          onClick={() => setConfirmRegen(true)}
+                        >
+                          {messages.accountTabs.regenerateRecovery}
+                        </Button>
+                      )
+                    ) : null}
+                    {newRecoveryCodes ? (
+                      <div className="flex flex-col gap-2 rounded-card border border-border bg-surface px-4 py-3">
+                        <p className="text-small font-medium text-text">
+                          {messages.accountTabs.recoveryCodesTitle}
+                        </p>
+                        <ul className="grid grid-cols-2 gap-1 sm:grid-cols-3">
+                          {newRecoveryCodes.map((code) => (
+                            <li
+                              key={code}
+                              lang="en"
+                              className="font-latin text-small tabular-nums text-text"
+                            >
+                              {code}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               ) : null}

@@ -24,6 +24,8 @@ export function ContactForm({ defaultQuestionLink }: { defaultQuestionLink?: str
     formState: { errors, isSubmitting },
   } = useForm<ContactValues>({
     resolver: zodResolver(contactSchema),
+    mode: "onBlur",
+    reValidateMode: "onChange",
     defaultValues: {
       name: "",
       email: "",
@@ -135,7 +137,7 @@ export function ContactForm({ defaultQuestionLink }: { defaultQuestionLink?: str
         </p>
       </div>
       {formError ? (
-        <Alert variant="destructive">
+        <Alert variant="destructive" role="alert">
           <AlertTitle>{formError}</AlertTitle>
         </Alert>
       ) : null}

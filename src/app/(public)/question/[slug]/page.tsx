@@ -44,12 +44,12 @@ const KIND_VARIANT = {
 export async function generateMetadata({ params }: { params: PageParams }): Promise<Metadata> {
   const { slug } = await params;
   const siteUrl = getEnv().APP_URL;
-  let title: string = `${slug} ${messages.questionPage.metaQuestionSuffix} ${messages.questionPage.metaTitleSuffix}`;
+  let title: string = `${slug} ${messages.questionPage.metaQuestionSuffix}`;
   let description: string = messages.questionPage.metaDescription;
   try {
     const result: QuestionPageResult = await getQuestionPage(slug);
     const name = result.course.nameBn ?? result.course.nameEn ?? result.course.code;
-    title = `${result.course.code} — ${name} ${result.question.examYear} ${messages.questionPage.metaQuestionSuffix} ${messages.questionPage.metaTitleSuffix}`;
+    title = `${result.course.code} — ${name} ${result.question.examYear} ${messages.questionPage.metaQuestionSuffix}`;
     description = `${result.course.code} ${name} ${result.question.examYear} — ${messages.questionPage.metaDescription}`;
   } catch {
     // Fall through to the generic title; the page itself renders the 404.

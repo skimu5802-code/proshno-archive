@@ -34,7 +34,7 @@ type PageSearchParams = Promise<{ year?: string | string[] }>;
 export async function generateMetadata({ params }: { params: PageParams }): Promise<Metadata> {
   const { code } = await params;
   const siteUrl = getEnv().APP_URL;
-  let title: string = `${code} ${messages.coursePage.metaTitleSuffix}`;
+  let title: string = `${code}`;
   let description: string = messages.coursePage.metaDescription;
   try {
     const result: CoursePageResult = await getCoursePage(code);

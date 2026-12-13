@@ -33,6 +33,7 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { method: "POST", path: "/api/v1/auth/2fa/confirm", roles: AUTHENTICATED_ROLES },
   { method: "POST", path: "/api/v1/auth/2fa/verify", roles: AUTHENTICATED_ROLES },
   { method: "GET", path: "/api/v1/auth/2fa/status", roles: AUTHENTICATED_ROLES },
+  { method: "POST", path: "/api/v1/auth/2fa/recovery-codes", roles: AUTHENTICATED_ROLES },
   { method: "GET", path: "/api/v1/admin/status", roles: SUPER_ADMIN_ROLES },
   { method: "GET", path: "/api/v1/admin/departments", roles: SUPER_ADMIN_ROLES },
   { method: "POST", path: "/api/v1/admin/departments", roles: SUPER_ADMIN_ROLES },

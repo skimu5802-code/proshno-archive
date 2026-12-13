@@ -24,10 +24,10 @@ export default async function SignupPageContent() {
     <Suspense
       fallback={
         <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-muted rounded" />
-          <div className="h-8 bg-muted rounded" />
-          <div className="h-8 bg-muted rounded" />
-          <div className="h-12 bg-muted rounded" />
+          <div className="h-8 rounded-control bg-surface-2" />
+          <div className="h-8 rounded-control bg-surface-2" />
+          <div className="h-8 rounded-control bg-surface-2" />
+          <div className="h-12 rounded-control bg-surface-2" />
         </div>
       }
     >

@@ -96,7 +96,7 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
       {resultMessage ? (
-        <Alert variant="destructive">
+        <Alert variant="destructive" role="alert">
           <AlertCircle aria-hidden="true" />
           <AlertDescription>{resultMessage}</AlertDescription>
         </Alert>

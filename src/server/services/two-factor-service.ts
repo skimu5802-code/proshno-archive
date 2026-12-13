@@ -138,6 +138,25 @@ export async function confirmTwoFactor(rawToken: string | undefined, code: strin
   });
 }
 
+/** Regenerates recovery codes for an enrolled super admin (panel action). */
+export async function regenerateRecoveryCodes(
+  rawToken: string | undefined,
+): Promise<{ recoveryCodes: string[] }> {
+  const admin = await requirePanelAdmin(rawToken);
+  const record = await twoFactors.findTwoFactor(admin.userId);
+  if (!record || record.enabledAt === null) {
+    throw new ValidationError(messages.errors.twoFactorSetupRequired);
+  }
+  enforceRateLimit("twoFactor", admin.sessionId);
+  const recoveryCodes = generateRecoveryCodes();
+  await twoFactors.saveTwoFactorSetup({
+    userId: admin.userId,
+    secretEncrypted: record.secretEncrypted,
+    recoveryCodeHashes: recoveryCodes.map(recoveryCodeHash),
+  });
+  return { recoveryCodes };
+}
+
 export async function verifyTwoFactor(rawToken: string | undefined, code: string): Promise<void> {
   const admin = await requirePendingAdmin(rawToken);
   enforceRateLimit("twoFactor", admin.sessionId);

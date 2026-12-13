@@ -20,11 +20,11 @@ import { getHomeData } from "@/server/services/home-service";
 export function generateMetadata(): Metadata {
   const siteUrl = getEnv().APP_URL;
   return {
-    title: messages.home.metaTitle,
+    title: { absolute: messages.home.metaTitle },
     description: messages.home.metaDescription,
     alternates: { canonical: `${siteUrl}/` },
     openGraph: {
-      title: messages.home.metaTitle,
+      title: { absolute: messages.home.metaTitle },
       description: messages.home.metaDescription,
       url: `${siteUrl}/`,
       type: "website",

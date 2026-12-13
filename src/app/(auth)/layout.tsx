@@ -54,7 +54,15 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-1">
       <BrandPanel />
       <div className="flex flex-1 flex-col bg-bg md:bg-surface">
-        <div className="flex flex-1 items-start justify-center px-4 py-6 sm:px-6 md:items-center">
+        <div className="flex flex-1 flex-col items-center px-4 py-6 sm:px-6 md:justify-center">
+          <Link
+            href="/"
+            className="mb-4 inline-flex min-h-11 items-center gap-2 self-start rounded-control text-h3 font-bold text-text focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg md:self-center lg:hidden"
+            lang="en"
+          >
+            <FileText aria-hidden="true" className="size-6 text-primary" />
+            {messages.site.name}
+          </Link>
           <div className="w-full max-w-md md:max-w-[27.5rem] lg:max-w-[26.25rem]">{children}</div>
         </div>
       </div>

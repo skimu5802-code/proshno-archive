@@ -41,7 +41,7 @@ export function ForgotPasswordForm() {
     <div className="flex flex-col gap-4">
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
         {resultMessage && !isSuccess ? (
-          <Alert variant="destructive">
+          <Alert variant="destructive" role="alert">
             <AlertCircle aria-hidden="true" />
             <AlertDescription>{resultMessage}</AlertDescription>
           </Alert>

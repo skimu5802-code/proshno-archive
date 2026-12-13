@@ -80,6 +80,29 @@ latest commit, builds a new release in a separate directory, starts it on the in
 checks its local health, switches only the ProshnoArchive vhost, verifies HTTPS, then retires
 the previous PM2 process after a drain period.
 
+## 4. Fast deployment caches
+
+The script keeps reusable caches outside release directories under `/home/proshnoarchive/shared/`:
+
+- `dependencies/`: a `node_modules` cache keyed by `package.json`, `package-lock.json`, exact
+  Node.js version, and platform. If those inputs are unchanged, the next release reuses the
+  cached dependencies and skips `npm ci`. When dependencies or the Node runtime change, a new
+  cache is created and `npm ci` runs once for that cache key.
+- `npm-cache/`: npm's download cache. It is used when a new dependency cache must be installed,
+  so already downloaded package tarballs can be reused.
+- `next-cache/`: reusable Next.js build cache copied into each new release before `next build`
+  and updated after the build. The production `.next` output itself is still built separately
+  for every release.
+
+`npm run db:generate` and `npm run build` still run on every deployment. Prisma generation is
+kept because it must match the checked-out schema; the Next.js production bundle must be built
+for the new release. The script also carries forward previous hashed static assets to reduce
+browser chunk-not-found errors during a release transition.
+
+These caches are performance optimizations only. They are safe to delete if they become
+corrupt; the next deployment recreates them, but may take longer. Do not delete the active
+release's `node_modules` or edit files inside `shared/dependencies/` manually.
+
 Optional controls:
 
 ```bash

@@ -29,19 +29,32 @@ export async function AccountContentWrapper() {
   );
 }
 
+function AccountSkeleton() {
+  return (
+    <div aria-hidden="true" className="flex flex-col gap-6">
+      <div className="flex items-center gap-4">
+        <div className="size-14 shrink-0 rounded-full bg-surface-2" />
+        <div className="flex flex-col gap-2">
+          <div className="h-7 w-40 rounded-control bg-surface-2" />
+          <div className="h-4 w-56 rounded-control bg-surface-2" />
+        </div>
+      </div>
+      <div className="flex flex-col gap-4 lg:flex-row lg:gap-6">
+        <div className="flex gap-2 lg:w-56 lg:shrink-0 lg:flex-col">
+          <div className="h-11 w-24 rounded-control bg-surface-2" />
+          <div className="h-11 w-24 rounded-control bg-surface-2" />
+          <div className="h-11 w-24 rounded-control bg-surface-2" />
+          <div className="h-11 w-24 rounded-control bg-surface-2" />
+        </div>
+        <div className="h-72 flex-1 rounded-card border border-border bg-surface-2" />
+      </div>
+    </div>
+  );
+}
+
 export default async function AccountPageContent() {
   return (
-    <Suspense
-      fallback={
-        <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-muted rounded" />
-          <div className="h-8 bg-muted rounded" />
-          <div className="h-8 bg-muted rounded" />
-          <div className="h-8 bg-muted rounded" />
-          <div className="h-12 bg-muted rounded" />
-        </div>
-      }
-    >
+    <Suspense fallback={<AccountSkeleton />}>
       <AccountContentWrapper />
     </Suspense>
   );

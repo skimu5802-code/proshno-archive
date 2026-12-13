@@ -45,13 +45,13 @@ export async function generateMetadata({ params }: { params: PageParams }): Prom
   const { slug, program, year: yearRaw } = await params;
   const siteUrl = getEnv().APP_URL;
   const year = parseYear(yearRaw);
-  const fallbackTitle = `${program} ${messages.programYearPage.metaTitleSuffix}`;
+  const fallbackTitle = `${program}`;
   let title: string = fallbackTitle;
   let description: string = messages.programYearPage.metaDescription;
   if (year !== null) {
     try {
       const result: ProgramYearResult = await getProgramYearPage(slug, program, year, {});
-      title = `${result.department.nameBn} › ${result.program.nameBn} › ${formatYearBn(year)} ${messages.programYearPage.metaTitleSuffix}`;
+      title = `${result.department.nameBn} › ${result.program.nameBn} › ${formatYearBn(year)}`;
       description = `${result.department.nameBn} ${result.program.nameBn} ${formatYearBn(year)} — ${messages.programYearPage.metaDescription}`;
     } catch {
       // Fall through to the generic title; the page itself renders the 404.

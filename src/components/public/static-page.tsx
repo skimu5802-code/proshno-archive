@@ -62,7 +62,7 @@ export function StaticSections({ sections }: { sections: readonly StaticPageSect
       {sections.map((section) => (
         <section key={section.heading} className="flex flex-col gap-2">
           <h2 className="text-h2 font-bold text-text">{section.heading}</h2>
-          <p className="text-body leading-relaxed text-text">{section.body}</p>
+          <p className="text-[1rem] leading-[1.7] text-text">{section.body}</p>
         </section>
       ))}
     </div>
