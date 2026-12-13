@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { formatBytes, formatDateBn, formatNumberBn, formatYearBn } from "@/lib/format";
+import {
+  formatBytes,
+  formatDateBn,
+  formatNumberBn,
+  formatOrdinalBn,
+  formatYearBn,
+} from "@/lib/format";
 
 describe("format helpers", () => {
   it("formats numbers with Bengali digits", () => {
@@ -14,6 +20,16 @@ describe("format helpers", () => {
     expect(formatYearBn(3)).toBe("৩য় বর্ষ");
     expect(formatYearBn(4)).toBe("৪র্থ বর্ষ");
     expect(formatYearBn(5)).toBe("৫ বর্ষ");
+  });
+
+  it("formats ordinals without the তম mistake", () => {
+    expect(formatOrdinalBn(1)).toBe("১ম");
+    expect(formatOrdinalBn(2)).toBe("২য়");
+    expect(formatOrdinalBn(3)).toBe("৩য়");
+    expect(formatOrdinalBn(4)).toBe("৪র্থ");
+    expect(formatOrdinalBn(5)).toBe("৫");
+    expect(formatYearBn(1)).not.toContain("তম");
+    expect(formatYearBn(2)).not.toContain("তম বছর");
   });
 
   it("formats file sizes", () => {

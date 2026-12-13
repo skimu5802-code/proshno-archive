@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Shell(Get-Content:*)",
+      "Shell(Measure-Object:*)",
+      "Shell(.Lines:*)",
+      "powershell",
+      "Shell(dir:*)"
+    ],
+    "deny": [],
+    "defaultMode": "default"
+  }
+}

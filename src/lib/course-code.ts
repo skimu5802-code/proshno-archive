@@ -16,3 +16,21 @@ export function slugify(value: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
+
+/**
+ * Course URL slug from a display code: "ECO 101" -> "eco-101".
+ * Built from the normalized code so every spelling of the same course
+ * produces the same URL.
+ */
+export function courseSlugFromCode(code: string): string {
+  return slugify(normalizeCourseCode(code));
+}
+
+/**
+ * Inverse of courseSlugFromCode: "eco-101" or "eco101" -> "ECO101".
+ * Returns "" when the input cannot be a course code.
+ */
+export function courseSlugToNormalizedCode(slug: string): string {
+  const normalized = normalizeCourseCode(slug.trim());
+  return /^[A-Z0-9]+$/.test(normalized) ? normalized : "";
+}

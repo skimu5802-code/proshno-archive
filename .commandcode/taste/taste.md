@@ -1,0 +1,2 @@
+- Prefers no new libraries; all UI text must come from `messages.ts` and styling must use design tokens only. Confidence: 0.95
+- Wants tests written but not run by the assistant; the final report should end with files changed, what the user must review manually, and commands the user should run. Confidence: 0.9

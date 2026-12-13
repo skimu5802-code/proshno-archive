@@ -27,7 +27,7 @@ export function DepartmentMonogram({
   nameBn: string;
   code: string;
   facultySortOrder?: number | null;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   className?: string;
 }) {
   const tint = tintIndexForFaculty(facultySortOrder);
@@ -36,7 +36,11 @@ export function DepartmentMonogram({
       aria-hidden="true"
       className={cn(
         "inline-flex shrink-0 items-center justify-center rounded-control font-bold",
-        size === "sm" ? "size-9 text-small" : "size-12 text-body",
+        size === "sm"
+          ? "size-9 text-small"
+          : size === "lg"
+            ? "size-16 text-h2"
+            : "size-12 text-body",
         className,
       )}
       style={{

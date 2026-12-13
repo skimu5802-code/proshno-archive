@@ -7,10 +7,16 @@ export function formatNumberBn(value: number): string {
 
 const YEAR_ORDINALS_BN = ["", "১ম", "২য়", "৩য়", "৪র্থ"] as const;
 
+/** Bengali ordinal suffix, e.g. 1 -> "১ম", 2 -> "২য়". Falls back to the Bengali number. */
+export function formatOrdinalBn(value: number): string {
+  const key = Math.trunc(value);
+  const ordinal = YEAR_ORDINALS_BN[key];
+  return ordinal ?? bnNumber.format(key);
+}
+
 /** Academic year ordinal, e.g. 1 -> "১ম বর্ষ". Falls back to the Bengali number. */
 export function formatYearBn(year: number): string {
-  const ordinal = YEAR_ORDINALS_BN[year];
-  return ordinal ? `${ordinal} বর্ষ` : `${bnNumber.format(year)} বর্ষ`;
+  return `${formatOrdinalBn(year)} বর্ষ`;
 }
 
 /** Human-readable file size, e.g. 2_100_000 -> "2.0 MB". */
@@ -30,6 +36,29 @@ export function formatBytes(bytes: number | bigint): string {
     unitIndex += 1;
   }
   return `${size.toFixed(1)} ${units[unitIndex]}`;
+}
+
+const BENGALI_DIGITS = "০১২৩৪৫৬৭৮৯";
+
+/** Bengali digits to Latin, e.g. "ইসিও ১০১" -> "ইসিও 101". */
+export function toLatinDigits(value: string): string {
+  return value.replace(/[০-৯]/g, (digit) => String(BENGALI_DIGITS.indexOf(digit)));
+}
+
+/**
+ * Search normalization (UI_PLAN §6.1): trim, collapse whitespace, Bengali
+ * digits to Latin, and strip `-_.` inside code-like tokens so `eco-101`,
+ * `ECO101` and `ECO 101` all match the same course.
+ */
+export function normalizeQuery(value: string): string {
+  const collapsed = toLatinDigits(value).trim().replace(/\s+/g, " ");
+  return collapsed
+    .split(" ")
+    .map((token) => {
+      const isCodeLike = /^[A-Za-z0-9\-_.]+$/.test(token) && /[A-Za-z]/.test(token) && /[0-9]/.test(token);
+      return isCodeLike ? token.replace(/[-_.]+/g, "") : token;
+    })
+    .join(" ");
 }
 
 const bnDate = new Intl.DateTimeFormat("bn-BD", { dateStyle: "medium" });

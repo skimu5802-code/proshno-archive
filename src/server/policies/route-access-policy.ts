@@ -101,6 +101,7 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { method: "POST", path: "/api/v1/account/logout-all", roles: AUTHENTICATED_ROLES },
   { method: "GET", path: "/api/v1/account/downloads", roles: AUTHENTICATED_ROLES },
   { method: "GET", path: "/api/v1/account/departments", roles: AUTHENTICATED_ROLES },
+  { method: "GET", path: "/api/v1/search/suggestions", roles: PUBLIC_ROLES },
   { method: "POST", path: "/api/v1/contact", roles: PUBLIC_ROLES },
   { method: "POST", path: "/api/v1/auth/resend-verification", roles: PUBLIC_ROLES },
   { method: "GET", path: "/api/v1/dev/mail", roles: PUBLIC_ROLES },
