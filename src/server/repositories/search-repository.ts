@@ -33,10 +33,7 @@ export interface SuggestionQuestionRow {
  * contains. Only courses that have at least one published question appear,
  * so a suggestion never leads to an empty course page.
  */
-export function searchCoursesForSuggestions(input: {
-  term: string;
-  codeNormalized: string;
-}) {
+export function searchCoursesForSuggestions(input: { term: string; codeNormalized: string }) {
   const term = input.term.trim();
   return getPrisma().course.findMany({
     where: {
@@ -75,10 +72,7 @@ export function searchDepartmentsForSuggestions(term: string) {
 }
 
 /** Published questions whose course matches the term, newest first. */
-export function searchQuestionsForSuggestions(input: {
-  term: string;
-  codeNormalized: string;
-}) {
+export function searchQuestionsForSuggestions(input: { term: string; codeNormalized: string }) {
   const term = input.term.trim();
   return getPrisma().question.findMany({
     where: {

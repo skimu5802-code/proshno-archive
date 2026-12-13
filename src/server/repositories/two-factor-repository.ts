@@ -63,7 +63,11 @@ export function completeWithRecoveryCode(data: {
   const prisma = getPrisma();
   return prisma.$transaction(async (tx) => {
     const record = await tx.twoFactor.findUnique({ where: { userId: data.userId } });
-    if (!record || record.enabledAt === null || !record.recoveryCodeHashes.includes(data.codeHash)) {
+    if (
+      !record ||
+      record.enabledAt === null ||
+      !record.recoveryCodeHashes.includes(data.codeHash)
+    ) {
       return false;
     }
     await tx.twoFactor.update({

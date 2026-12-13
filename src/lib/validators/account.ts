@@ -7,7 +7,12 @@ export const profileUpdateSchema = z.object({
   name: z.string().trim().min(1).max(120),
   phone: z.preprocess(
     emptyToUndefined,
-    z.string().trim().regex(/^01[3-9][0-9]{8}$/).nullable().optional(),
+    z
+      .string()
+      .trim()
+      .regex(/^01[3-9][0-9]{8}$/)
+      .nullable()
+      .optional(),
   ),
   departmentId: z.string().nullable().optional(),
   academicYear: z.coerce.number().int().min(1).max(4).nullable().optional(),

@@ -3,10 +3,7 @@ import { apiError, apiSuccess } from "@/server/api-response";
 import { requireAdminAreaSession, requireRouteAccess } from "@/server/services/auth-service";
 import { createOfferingsForAllDepartmentsForAdmin } from "@/server/services/offering-service";
 
-export async function POST(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const token = (await cookies()).get("session")?.value;
     await requireRouteAccess(token, "POST", "/api/v1/admin/courses/[id]/offerings/all-departments");

@@ -15,10 +15,7 @@ function parseId(value: string): bigint {
   return BigInt(value);
 }
 
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const token = (await cookies()).get("session")?.value;
     await requireRouteAccess(token, "GET", "/api/v1/admin/managers/[id]");
@@ -30,10 +27,7 @@ export async function GET(
   }
 }
 
-export async function PUT(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const token = (await cookies()).get("session")?.value;
     await requireRouteAccess(token, "PUT", "/api/v1/admin/managers/[id]/departments");

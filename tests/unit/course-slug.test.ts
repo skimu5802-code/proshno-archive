@@ -47,11 +47,14 @@ describe("route builders", () => {
   it("builds department and program-year paths with shareable query state", () => {
     expect(departmentPath("economics")).toBe("/department/economics");
     expect(departmentPath("economics", "honours")).toBe("/department/economics?program=honours");
-    expect(programYearPath("economics", "honours", 1)).toBe(
-      "/department/economics/honours/1",
-    );
+    expect(programYearPath("economics", "honours", 1)).toBe("/department/economics/honours/1");
     expect(
-      programYearPath("economics", "honours", 1, { q: "eco", semester: 2, sort: "questions", page: 3 }),
+      programYearPath("economics", "honours", 1, {
+        q: "eco",
+        semester: 2,
+        sort: "questions",
+        page: 3,
+      }),
     ).toBe("/department/economics/honours/1?q=eco&semester=2&sort=questions&page=3");
     expect(programYearPath("economics", "honours", 1, { sort: "code", page: 1 })).toBe(
       "/department/economics/honours/1",
@@ -65,9 +68,7 @@ describe("route builders", () => {
   });
 
   it("only keeps same-site next paths for login", () => {
-    expect(loginPath("/question/eco-101-2024")).toBe(
-      "/login?next=%2Fquestion%2Feco-101-2024",
-    );
+    expect(loginPath("/question/eco-101-2024")).toBe("/login?next=%2Fquestion%2Feco-101-2024");
     expect(loginPath("https://evil.example/phish")).toBe("/login?next=%2F");
     expect(loginPath("//evil.example/phish")).toBe("/login?next=%2F");
   });

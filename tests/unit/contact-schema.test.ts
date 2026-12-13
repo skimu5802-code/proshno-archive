@@ -26,9 +26,9 @@ describe("contact schema", () => {
   });
 
   it("rejects missing fields, bad email and overlong message", () => {
-    expect(
-      contactSchema.safeParse({ name: "", email: "not-an-email", message: "" }).success,
-    ).toBe(false);
+    expect(contactSchema.safeParse({ name: "", email: "not-an-email", message: "" }).success).toBe(
+      false,
+    );
     expect(
       contactSchema.safeParse({
         name: "Test",

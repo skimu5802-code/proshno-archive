@@ -9,6 +9,14 @@
 * 🟢 You can import this file directly.
 */
 
+export const CourseType = {
+  core: 'core',
+  optional: 'optional'
+} as const
+
+export type CourseType = (typeof CourseType)[keyof typeof CourseType]
+
+
 export const AuthTokenType = {
   email_verify: 'email_verify',
   password_reset: 'password_reset'

@@ -3,17 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import {
-  BookOpen,
-  Check,
-  Eye,
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  Search,
-  Send,
-  X,
-} from "lucide-react";
+import { BookOpen, Check, Eye, MoreHorizontal, Pencil, Plus, Search, Send, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -52,7 +42,13 @@ import { cn } from "@/lib/utils";
 const bn = new Intl.NumberFormat("bn-BD");
 const PAGE_SIZE = 20;
 
-const ALL_STATUSES: QuestionStatus[] = ["draft", "in_review", "published", "rejected", "unpublished"];
+const ALL_STATUSES: QuestionStatus[] = [
+  "draft",
+  "in_review",
+  "published",
+  "rejected",
+  "unpublished",
+];
 
 interface QuestionFileRow {
   id: string;
@@ -233,26 +229,46 @@ export function QuestionsAdmin({ isSuperAdmin }: { isSuperAdmin: boolean }) {
   }, [search, page, statusParam, departmentId, programId, examYear, uploaderId, courseId]);
 
   useEffect(() => {
-    void load();
+    let cancelled = false;
+    void (async () => {
+      if (cancelled) return;
+      await load();
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [load]);
 
   useEffect(() => {
-    setSearchInput(search);
+    let cancelled = false;
+    void (async () => {
+      if (cancelled) return;
+      setSearchInput(search);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [search]);
 
   useEffect(() => {
-    if (!isSuperAdmin) return;
-    const seen = new Map<string, UploaderOption>();
-    for (const row of rows) {
-      seen.set(row.uploader.id, { id: row.uploader.id, name: row.uploader.name });
-    }
-    setUploaders((prev) => {
-      const merged = new Map(prev.map((u) => [u.id, u]));
-      for (const [id, option] of seen) {
-        merged.set(id, option);
+    let cancelled = false;
+    void (async () => {
+      if (cancelled || !isSuperAdmin) return;
+      const seen = new Map<string, UploaderOption>();
+      for (const row of rows) {
+        seen.set(row.uploader.id, { id: row.uploader.id, name: row.uploader.name });
       }
-      return [...merged.values()];
-    });
+      setUploaders((prev) => {
+        const merged = new Map(prev.map((u) => [u.id, u]));
+        for (const [id, option] of seen) {
+          merged.set(id, option);
+        }
+        return [...merged.values()];
+      });
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [rows, isSuperAdmin]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -295,10 +311,9 @@ export function QuestionsAdmin({ isSuperAdmin }: { isSuperAdmin: boolean }) {
   const runBulk = async (action: "submit_for_review" | "approve" | "unpublish"): Promise<void> => {
     if (selected.size === 0) return;
     setBulkBusy(true);
-    const result = await postJson<BulkResult>(
-      `/api/v1/admin/questions?action=${action}`,
-      { ids: [...selected] },
-    );
+    const result = await postJson<BulkResult>(`/api/v1/admin/questions?action=${action}`, {
+      ids: [...selected],
+    });
     setBulkBusy(false);
     if (!result.ok || !result.data) {
       toast.error(result.error?.message ?? messages.errors.internal, { duration: Infinity });
@@ -407,7 +422,11 @@ export function QuestionsAdmin({ isSuperAdmin }: { isSuperAdmin: boolean }) {
         </Button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label={messages.adminQuestions.filterStatus}>
+      <div
+        className="flex flex-wrap items-center gap-2"
+        role="group"
+        aria-label={messages.adminQuestions.filterStatus}
+      >
         {ALL_STATUSES.map((status) => {
           const active = selectedStatuses.includes(status);
           return (
@@ -514,7 +533,10 @@ export function QuestionsAdmin({ isSuperAdmin }: { isSuperAdmin: boolean }) {
       </div>
 
       {activeFilterChips.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-2" aria-label={messages.adminQuestions.activeFilters}>
+        <div
+          className="flex flex-wrap items-center gap-2"
+          aria-label={messages.adminQuestions.activeFilters}
+        >
           {activeFilterChips.map((chip) => (
             <span
               key={chip.key}
@@ -585,7 +607,11 @@ export function QuestionsAdmin({ isSuperAdmin }: { isSuperAdmin: boolean }) {
       ) : rows.length === 0 ? (
         <EmptyState
           icon={<BookOpen aria-hidden="true" />}
-          title={hasFilters ? messages.adminQuestions.searchEmptyTitle : messages.adminQuestions.emptyTitle}
+          title={
+            hasFilters
+              ? messages.adminQuestions.searchEmptyTitle
+              : messages.adminQuestions.emptyTitle
+          }
           description={
             hasFilters ? messages.adminQuestions.searchEmptyHint : messages.adminQuestions.emptyHint
           }
@@ -603,12 +629,24 @@ export function QuestionsAdmin({ isSuperAdmin }: { isSuperAdmin: boolean }) {
                       aria-label={messages.adminQuestions.selectAll}
                     />
                   </th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminQuestions.course}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminQuestions.exam}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminQuestions.status}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminQuestions.files}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminQuestions.uploader}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminQuestions.created}</th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminQuestions.course}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminQuestions.exam}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminQuestions.status}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminQuestions.files}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminQuestions.uploader}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminQuestions.created}
+                  </th>
                   <th scope="col" className="px-4 py-3 font-medium">
                     <span className="sr-only">{messages.adminQuestions.actions}</span>
                   </th>
@@ -616,7 +654,10 @@ export function QuestionsAdmin({ isSuperAdmin }: { isSuperAdmin: boolean }) {
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <tr key={row.id} className="border-b border-border last:border-b-0 hover:bg-surface">
+                  <tr
+                    key={row.id}
+                    className="border-b border-border last:border-b-0 hover:bg-surface"
+                  >
                     <td className="px-4 py-3">
                       <Checkbox
                         checked={selected.has(row.id)}
@@ -628,7 +669,9 @@ export function QuestionsAdmin({ isSuperAdmin }: { isSuperAdmin: boolean }) {
                       <span lang="en" className="font-latin font-medium tabular-nums text-text">
                         {row.course.code}
                       </span>
-                      <span className="block text-caption text-text-muted">{row.course.nameBn ?? "—"}</span>
+                      <span className="block text-caption text-text-muted">
+                        {row.course.nameBn ?? "—"}
+                      </span>
                     </td>
                     <td className="px-4 py-3">
                       <span lang="en" className="font-latin tabular-nums">
@@ -640,7 +683,9 @@ export function QuestionsAdmin({ isSuperAdmin }: { isSuperAdmin: boolean }) {
                           ({row.exam.sessionLabel})
                         </span>
                       ) : null}
-                      <span className="block text-caption text-text-muted">{kindLabel(row.exam.kind)}</span>
+                      <span className="block text-caption text-text-muted">
+                        {kindLabel(row.exam.kind)}
+                      </span>
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge status={row.status as QuestionStatus} />
@@ -664,7 +709,9 @@ export function QuestionsAdmin({ isSuperAdmin }: { isSuperAdmin: boolean }) {
                         </span>
                       ) : null}
                     </td>
-                    <td className="px-4 py-3 text-text-muted">{formatDateBn(new Date(row.createdAt))}</td>
+                    <td className="px-4 py-3 text-text-muted">
+                      {formatDateBn(new Date(row.createdAt))}
+                    </td>
                     <td className="px-4 py-3">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -733,12 +780,19 @@ export function QuestionsAdmin({ isSuperAdmin }: { isSuperAdmin: boolean }) {
                         ))}
                       </p>
                       <div className="mt-2 flex gap-2">
-                        <Button type="button" variant="secondary" size="sm" onClick={() => setDrawerRow(row)}>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => setDrawerRow(row)}
+                        >
                           <Eye aria-hidden="true" />
                           {messages.adminQuestions.view}
                         </Button>
                         <Button type="button" variant="ghost" size="sm" asChild>
-                          <Link href={`/admin/questions/${row.id}`}>{messages.adminQuestions.edit}</Link>
+                          <Link href={`/admin/questions/${row.id}`}>
+                            {messages.adminQuestions.edit}
+                          </Link>
                         </Button>
                       </div>
                     </div>
@@ -753,7 +807,10 @@ export function QuestionsAdmin({ isSuperAdmin }: { isSuperAdmin: boolean }) {
       )}
 
       <Sheet open={drawerRow !== null} onOpenChange={(open) => !open && setDrawerRow(null)}>
-        <SheetContent side="right" className="max-sm:inset-0 max-sm:h-full max-sm:w-full max-sm:max-w-none sm:w-[520px] sm:max-w-[520px]">
+        <SheetContent
+          side="right"
+          className="max-sm:inset-0 max-sm:h-full max-sm:w-full max-sm:max-w-none sm:w-[520px] sm:max-w-[520px]"
+        >
           <SheetHeader>
             <SheetTitle>{messages.adminQuestions.drawerTitle}</SheetTitle>
             <SheetDescription>
@@ -806,7 +863,9 @@ export function QuestionsAdmin({ isSuperAdmin }: { isSuperAdmin: boolean }) {
                 </div>
               </dl>
               <div className="flex flex-col gap-2">
-                <p className="text-small font-semibold text-text">{messages.adminQuestions.files}</p>
+                <p className="text-small font-semibold text-text">
+                  {messages.adminQuestions.files}
+                </p>
                 {drawerRow.files.length === 0 ? (
                   <p className="text-small text-text-muted">{messages.adminQuestions.noFiles}</p>
                 ) : (
@@ -832,7 +891,9 @@ export function QuestionsAdmin({ isSuperAdmin }: { isSuperAdmin: boolean }) {
           <SheetFooter>
             {drawerRow ? (
               <Button type="button" asChild>
-                <Link href={`/admin/questions/${drawerRow.id}`}>{messages.adminQuestions.openFullPage}</Link>
+                <Link href={`/admin/questions/${drawerRow.id}`}>
+                  {messages.adminQuestions.openFullPage}
+                </Link>
               </Button>
             ) : null}
           </SheetFooter>

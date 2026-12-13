@@ -25,17 +25,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { LogoutButton } from "@/components/account/logout-button";
-import { getAdminNavGroups, isNavItemActive, type AdminNavItem } from "@/components/admin/admin-nav";
+import {
+  getAdminNavGroups,
+  isNavItemActive,
+  type AdminNavItem,
+} from "@/components/admin/admin-nav";
 import { messages } from "@/lib/messages";
 import { cn } from "@/lib/utils";
 
@@ -48,28 +46,24 @@ interface AdminShellUser {
 }
 
 function useSidebarCollapsed(): [boolean, () => void] {
-  const [collapsed, setCollapsed] = React.useState(false);
   const mounted = React.useSyncExternalStore(
     () => () => {},
     () => true,
     () => false,
   );
-
-  React.useEffect(() => {
-    if (mounted) {
-      setCollapsed(window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === "1");
-    }
-  }, [mounted]);
+  const [collapsed, setCollapsed] = React.useState<boolean | null>(null);
+  const resolvedCollapsed =
+    collapsed ?? (mounted && window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === "1");
 
   const toggle = React.useCallback(() => {
     setCollapsed((prev) => {
-      const next = !prev;
+      const next = !(prev ?? window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === "1");
       window.localStorage.setItem(SIDEBAR_STORAGE_KEY, next ? "1" : "0");
       return next;
     });
   }, []);
 
-  return [collapsed, toggle];
+  return [resolvedCollapsed, toggle];
 }
 
 function NavLink({
@@ -89,7 +83,10 @@ function NavLink({
       <Icon aria-hidden="true" className="size-5 shrink-0" />
       {!collapsed ? <span className="flex-1 truncate">{item.label}</span> : null}
       {item.badge !== undefined && item.badge > 0 ? (
-        <Badge variant="warning" className={cn(collapsed && "absolute top-1 right-1 h-4 px-1 text-[10px]")}>
+        <Badge
+          variant="warning"
+          className={cn(collapsed && "absolute top-1 right-1 h-4 px-1 text-[10px]")}
+        >
           {new Intl.NumberFormat("bn-BD").format(item.badge)}
         </Badge>
       ) : null}
@@ -146,7 +143,10 @@ function AvatarMenu({ user }: { user: AdminShellUser }) {
           <span className="truncate text-small font-normal text-text-muted" lang="en">
             {user.email}
           </span>
-          <Badge variant={user.role === "super_admin" ? "primary" : "neutral"} className="mt-1 w-fit">
+          <Badge
+            variant={user.role === "super_admin" ? "primary" : "neutral"}
+            className="mt-1 w-fit"
+          >
             {messages.adminRoles[user.role]}
           </Badge>
         </DropdownMenuLabel>
@@ -157,9 +157,7 @@ function AvatarMenu({ user }: { user: AdminShellUser }) {
             {messages.adminNav.profile}
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem
-          onSelect={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-        >
+        <DropdownMenuItem onSelect={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
           {messages.adminNav.theme}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
@@ -187,7 +185,11 @@ function SheetNavList({
     <ul className="flex flex-col gap-1">
       {items.map((item) => (
         <li key={item.key}>
-          <NavLink item={item} active={isNavItemActive(item.href, pathname)} onNavigate={onNavigate} />
+          <NavLink
+            item={item}
+            active={isNavItemActive(item.href, pathname)}
+            onNavigate={onNavigate}
+          />
         </li>
       ))}
     </ul>
@@ -219,10 +221,27 @@ export function AdminShell({
     .filter((g) => g.key === "users" || g.key === "system")
     .flatMap((g) => g.items);
 
-  const bottomItems: { key: string; label: string; href: string; icon: typeof LayoutDashboard; raised?: boolean }[] = [
+  const bottomItems: {
+    key: string;
+    label: string;
+    href: string;
+    icon: typeof LayoutDashboard;
+    raised?: boolean;
+  }[] = [
     { key: "dashboard", label: messages.adminNav.dashboard, href: "/admin", icon: LayoutDashboard },
-    { key: "questions", label: messages.adminNav.questions, href: "/admin/questions", icon: BookOpen },
-    { key: "upload", label: messages.adminNav.upload, href: "/admin/questions/new", icon: Upload, raised: true },
+    {
+      key: "questions",
+      label: messages.adminNav.questions,
+      href: "/admin/questions",
+      icon: BookOpen,
+    },
+    {
+      key: "upload",
+      label: messages.adminNav.upload,
+      href: "/admin/questions/new",
+      icon: Upload,
+      raised: true,
+    },
   ];
 
   return (

@@ -74,3 +74,13 @@ export function loginPath(next: string): string {
     next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/";
   return `/login?next=${encodeURIComponent(safe)}`;
 }
+
+/** POST endpoint that returns a single-use download URL. */
+export function questionDownloadPath(slug: string): string {
+  return `/api/v1/questions/${encodeURIComponent(slug)}/download`;
+}
+
+/** Single-use (30s) download URL returned by the POST above. */
+export function downloadFilePath(token: string): string {
+  return `/api/v1/downloads/${encodeURIComponent(token)}`;
+}

@@ -36,7 +36,8 @@ async function createAccount(options: { verified: boolean; sessionCount: number 
 
 describe.skipIf(!isTestDatabase)("Google account linking", () => {
   beforeEach(async () => {
-    await getPrisma().$executeRaw`TRUNCATE TABLE users, sessions, auth_tokens, oauth_accounts CASCADE`;
+    await getPrisma()
+      .$executeRaw`TRUNCATE TABLE users, sessions, auth_tokens, oauth_accounts CASCADE`;
     clearRateLimits();
   });
 
@@ -64,7 +65,10 @@ describe.skipIf(!isTestDatabase)("Google account linking", () => {
 
     const oauth = await getPrisma().oAuthAccount.findUniqueOrThrow({
       where: {
-        provider_providerAccountId: { provider: "google", providerAccountId: "google-unverified-1" },
+        provider_providerAccountId: {
+          provider: "google",
+          providerAccountId: "google-unverified-1",
+        },
       },
     });
     expect(oauth.userId).toBe(user.id);

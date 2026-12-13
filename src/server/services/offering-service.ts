@@ -1,6 +1,11 @@
 import { messages } from "@/lib/messages";
 import { getPrisma } from "@/server/db/client";
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "@/server/errors/app-error";
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+} from "@/server/errors/app-error";
 import { writeAudit } from "@/server/repositories/audit-repository";
 import * as courses from "@/server/repositories/course-repository";
 import * as departments from "@/server/repositories/department-repository";
@@ -175,7 +180,10 @@ export async function createOfferingsForAllDepartmentsForAdmin(
       });
       created.push({ id: offering.id, departmentId: department.id });
     }
-    return { createdCount: created.length, skippedCount: activeDepartments.length - created.length };
+    return {
+      createdCount: created.length,
+      skippedCount: activeDepartments.length - created.length,
+    };
   });
 }
 
@@ -259,10 +267,7 @@ export async function getOfferingMatrixForAdmin(
  * Bulk add (A4): selected course rows × department columns in one
  * transaction, skipping rows that already exist (idempotent).
  */
-export async function createOfferingsBulkForAdmin(
-  session: AdminAreaSession,
-  input: unknown,
-) {
+export async function createOfferingsBulkForAdmin(session: AdminAreaSession, input: unknown) {
   requireSuperAdmin(session);
   const parsed = offeringBulkSchema.safeParse(input);
   if (!parsed.success) {

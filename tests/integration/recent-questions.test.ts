@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { generatePublicId } from "@/lib/crypto";
 import { getPrisma } from "@/server/db/client";
-import { getRecentQuestions } from "@/server/services/public-question-service";
+import { getRecentQuestions } from "@/server/services/public-recent-question-service";
 
 const databaseUrl = process.env.DATABASE_URL;
 const isTestDatabase = databaseUrl ? new URL(databaseUrl).pathname.endsWith("_test") : false;
@@ -47,7 +47,12 @@ async function seedPublishedQuestion(input: {
     data: { code: input.code, nameBn: "কোর্স", nameEn: "Course" },
   });
   await prisma.courseOffering.create({
-    data: { courseId: course.id, departmentId: department.id, programId: program.id, academicYear: 1 },
+    data: {
+      courseId: course.id,
+      departmentId: department.id,
+      programId: program.id,
+      academicYear: 1,
+    },
   });
   const exam =
     (await prisma.exam.findFirst({

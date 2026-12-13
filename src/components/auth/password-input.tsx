@@ -45,7 +45,9 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
           <button
             type="button"
             tabIndex={-1}
-            aria-label={visible ? messages.authLayout.hidePassword : messages.authLayout.showPassword}
+            aria-label={
+              visible ? messages.authLayout.hidePassword : messages.authLayout.showPassword
+            }
             aria-pressed={visible}
             onClick={() => setVisible((current) => !current)}
             className="absolute top-1/2 right-1 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-control text-text-muted transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
@@ -58,11 +60,7 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
           </button>
         </div>
         {capsLockOn ? (
-          <p
-            id={capsLockHintId}
-            role="status"
-            className="text-small text-warning"
-          >
+          <p id={capsLockHintId} role="status" className="text-small text-warning">
             {messages.authLayout.capsLockOn}
           </p>
         ) : null}

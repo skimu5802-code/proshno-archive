@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { generatePublicId, generateToken, hashToken } from "@/lib/crypto";
 import { getPrisma } from "@/server/db/client";
 import { ForbiddenError } from "@/server/errors/app-error";
-import * as sessions from "@/server/repositories/session-repository";
 import type { AdminAreaSession } from "@/server/services/auth-service";
 import {
   listImportJobsForAdmin,
@@ -35,6 +34,9 @@ function sessionFor(userId: bigint, role: AdminAreaSession["user"]["role"]): Adm
       phone: null,
       role,
       emailVerifiedAt: new Date(),
+      id: BigInt(1),
+      isActive: true,
+      deletedAt: null,
     },
     userId,
     sessionId: hashToken(generateToken()),
@@ -56,8 +58,7 @@ const COURSE_OFFERINGS_CSV = [
 describe.skipIf(!isTestDatabase)("A5 CSV imports", () => {
   beforeEach(async () => {
     await getPrisma().$executeRaw`
-      TRUNCATE TABLE audit_logs, import_jobs, course_offerings, questions, courses,
-        manager_departments, departments, faculties, programs, sessions, users CASCADE`;
+      TRUNCATE TABLE audit_logs, import_jobs, course_offerings, questions, courses, sessions, users CASCADE`;
   });
 
   it("rejects preview, run and history for students, managers and guests", async () => {
@@ -70,7 +71,13 @@ describe.skipIf(!isTestDatabase)("A5 CSV imports", () => {
       previewImportForAdmin(managerSession, "departments", DEPARTMENTS_CSV, DEPARTMENTS_CSV.length),
     ).rejects.toBeInstanceOf(ForbiddenError);
     await expect(
-      runImportForAdmin(studentSession, "departments", "depts.csv", DEPARTMENTS_CSV, DEPARTMENTS_CSV.length),
+      runImportForAdmin(
+        studentSession,
+        "departments",
+        "depts.csv",
+        DEPARTMENTS_CSV,
+        DEPARTMENTS_CSV.length,
+      ),
     ).rejects.toBeInstanceOf(ForbiddenError);
     await expect(listImportJobsForAdmin(managerSession, 1, 20)).rejects.toBeInstanceOf(
       ForbiddenError,
@@ -171,12 +178,7 @@ describe.skipIf(!isTestDatabase)("A5 CSV imports", () => {
     const session = sessionFor(admin.id, "super_admin");
     const badCsv = "wrong,header\n1,2\n";
 
-    const preview = await previewImportForAdmin(
-      session,
-      "departments",
-      badCsv,
-      badCsv.length,
-    );
+    const preview = await previewImportForAdmin(session, "departments", badCsv, badCsv.length);
     expect(preview.headerOk).toBe(false);
     expect(preview.validRows).toBe(0);
 

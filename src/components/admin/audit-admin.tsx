@@ -20,7 +20,6 @@ import { Pagination } from "@/components/shared/pagination";
 import { getJson } from "@/lib/api-client";
 import { formatDateBn } from "@/lib/format";
 import { messages } from "@/lib/messages";
-import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 20;
 
@@ -90,7 +89,9 @@ function DiffView({ before, after }: { before: unknown; after: unknown }) {
   const beforeRecord = isRecord(before) ? before : {};
   const afterRecord = isRecord(after) ? after : {};
   const keys = [...new Set([...Object.keys(beforeRecord), ...Object.keys(afterRecord)])];
-  const changed = keys.filter((key) => formatValue(beforeRecord[key]) !== formatValue(afterRecord[key]));
+  const changed = keys.filter(
+    (key) => formatValue(beforeRecord[key]) !== formatValue(afterRecord[key]),
+  );
 
   if (changed.length === 0) {
     return <p className="text-caption text-text-muted">{messages.adminAudit.noChanges}</p>;
@@ -118,6 +119,19 @@ function DiffView({ before, after }: { before: unknown; after: unknown }) {
 }
 
 export function AuditAdmin() {
+  const searchParams = useSearchParams();
+  const remountKey = [
+    searchParams.get("actorId") ?? "",
+    searchParams.get("action") ?? "",
+    searchParams.get("entityType") ?? "",
+    searchParams.get("from") ?? "",
+    searchParams.get("to") ?? "",
+    searchParams.get("page") ?? "1",
+  ].join("|");
+  return <AuditAdminInner key={remountKey} />;
+}
+
+function AuditAdminInner() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -131,7 +145,11 @@ export function AuditAdmin() {
 
   const [rows, setRows] = useState<AuditRow[]>([]);
   const [total, setTotal] = useState(0);
-  const [filters, setFilters] = useState<AuditFilters>({ actors: [], actions: [], entityTypes: [] });
+  const [filters, setFilters] = useState<AuditFilters>({
+    actors: [],
+    actions: [],
+    entityTypes: [],
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -190,8 +208,16 @@ export function AuditAdmin() {
     }
   }, [actorId, action, entityType, from, to, page]);
 
+  // Initial fetch on mount (remount covers filter/page changes via key above).
   useEffect(() => {
-    void load();
+    let cancelled = false;
+    void (async () => {
+      if (cancelled) return;
+      await load();
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [load]);
 
   const toggleExpanded = (id: string): void => {
@@ -223,7 +249,10 @@ export function AuditAdmin() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <div className="flex flex-col gap-1">
           <Label htmlFor="audit-actor">{messages.adminAudit.actor}</Label>
-          <Select value={actorId || "all"} onValueChange={(v) => updateParam("actorId", v === "all" ? "" : v)}>
+          <Select
+            value={actorId || "all"}
+            onValueChange={(v) => updateParam("actorId", v === "all" ? "" : v)}
+          >
             <SelectTrigger id="audit-actor" className="w-full">
               <SelectValue />
             </SelectTrigger>
@@ -239,7 +268,10 @@ export function AuditAdmin() {
         </div>
         <div className="flex flex-col gap-1">
           <Label htmlFor="audit-action">{messages.adminAudit.action}</Label>
-          <Select value={action || "all"} onValueChange={(v) => updateParam("action", v === "all" ? "" : v)}>
+          <Select
+            value={action || "all"}
+            onValueChange={(v) => updateParam("action", v === "all" ? "" : v)}
+          >
             <SelectTrigger id="audit-action" className="w-full">
               <SelectValue />
             </SelectTrigger>
@@ -257,7 +289,10 @@ export function AuditAdmin() {
         </div>
         <div className="flex flex-col gap-1">
           <Label htmlFor="audit-entity">{messages.adminAudit.entity}</Label>
-          <Select value={entityType || "all"} onValueChange={(v) => updateParam("entityType", v === "all" ? "" : v)}>
+          <Select
+            value={entityType || "all"}
+            onValueChange={(v) => updateParam("entityType", v === "all" ? "" : v)}
+          >
             <SelectTrigger id="audit-entity" className="w-full">
               <SelectValue />
             </SelectTrigger>
@@ -315,11 +350,21 @@ export function AuditAdmin() {
             <table className="w-full text-left text-small">
               <thead>
                 <tr className="border-b border-border text-text-muted">
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminAudit.time}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminAudit.actor}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminAudit.action}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminAudit.entity}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminAudit.ip}</th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminAudit.time}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminAudit.actor}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminAudit.action}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminAudit.entity}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminAudit.ip}
+                  </th>
                   <th scope="col" className="px-4 py-3 font-medium">
                     <span className="sr-only">{messages.adminAudit.expand}</span>
                   </th>
@@ -333,9 +378,13 @@ export function AuditAdmin() {
                         {formatDateBn(new Date(row.createdAt))}
                       </td>
                       <td className="px-4 py-3">
-                        <span className="font-medium text-text">{row.actor?.name ?? messages.adminAudit.system}</span>
+                        <span className="font-medium text-text">
+                          {row.actor?.name ?? messages.adminAudit.system}
+                        </span>
                         {row.actor ? (
-                          <span className="block text-caption text-text-muted">{roleLabel(row.actor.role)}</span>
+                          <span className="block text-caption text-text-muted">
+                            {roleLabel(row.actor.role)}
+                          </span>
                         ) : null}
                       </td>
                       <td className="px-4 py-3">
@@ -362,7 +411,11 @@ export function AuditAdmin() {
                           size="icon"
                           onClick={() => toggleExpanded(row.id)}
                           aria-expanded={expanded.has(row.id)}
-                          aria-label={expanded.has(row.id) ? messages.adminAudit.collapse : messages.adminAudit.expand}
+                          aria-label={
+                            expanded.has(row.id)
+                              ? messages.adminAudit.collapse
+                              : messages.adminAudit.expand
+                          }
                         >
                           {expanded.has(row.id) ? (
                             <ChevronUp aria-hidden="true" />
@@ -423,9 +476,13 @@ export function AuditAdmin() {
                       ) : (
                         <ChevronDown aria-hidden="true" />
                       )}
-                      {expanded.has(row.id) ? messages.adminAudit.collapse : messages.adminAudit.expand}
+                      {expanded.has(row.id)
+                        ? messages.adminAudit.collapse
+                        : messages.adminAudit.expand}
                     </Button>
-                    {expanded.has(row.id) ? <DiffView before={row.beforeData} after={row.afterData} /> : null}
+                    {expanded.has(row.id) ? (
+                      <DiffView before={row.beforeData} after={row.afterData} />
+                    ) : null}
                   </CardContent>
                 </Card>
               </li>

@@ -30,7 +30,8 @@ function ReviewRow({ item }: { item: ReviewQueueItem }) {
             <span lang="en" className="font-latin tabular-nums">
               {item.courseCode}
             </span>{" "}
-            · {formatCountBn(item.examYear)} · {messages.adminDashboard.uploader}: {item.uploaderName}
+            · {formatCountBn(item.examYear)} · {messages.adminDashboard.uploader}:{" "}
+            {item.uploaderName}
           </span>
         </span>
         <span className="shrink-0 text-small text-text-muted">
@@ -41,9 +42,17 @@ function ReviewRow({ item }: { item: ReviewQueueItem }) {
   );
 }
 
-function ActivityList({ items }: { items: { id: string; actorName: string; action: string; entityType: string; timeLabel: string }[] }) {
+function ActivityList({
+  items,
+}: {
+  items: { id: string; actorName: string; action: string; entityType: string; timeLabel: string }[];
+}) {
   if (items.length === 0) {
-    return <p className="px-3 py-4 text-small text-text-muted">{messages.adminDashboard.activityEmpty}</p>;
+    return (
+      <p className="px-3 py-4 text-small text-text-muted">
+        {messages.adminDashboard.activityEmpty}
+      </p>
+    );
   }
   return (
     <ul className="flex flex-col">
@@ -53,7 +62,9 @@ function ActivityList({ items }: { items: { id: string; actorName: string; actio
             <Clock3 aria-hidden="true" className="size-4" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-small font-medium text-text">{item.actorName}</span>
+            <span className="block truncate text-small font-medium text-text">
+              {item.actorName}
+            </span>
             <span className="block truncate text-caption text-text-muted">
               <span lang="en">{item.action}</span> · <span lang="en">{item.entityType}</span>
             </span>

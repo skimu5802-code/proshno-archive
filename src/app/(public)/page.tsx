@@ -63,7 +63,10 @@ async function HomeContent() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
 
       <section className="bg-gradient-to-b from-primary-soft to-bg">
         <div className="container-page grid gap-8 py-10 lg:grid-cols-12 lg:py-16">
@@ -71,12 +74,18 @@ async function HomeContent() {
             <h1 className="text-display font-bold text-text">{messages.home.heroTitle}</h1>
             <p className="max-w-xl text-body text-text-muted">{messages.home.heroSub}</p>
             <div className="max-w-xl">
-              <SearchField variant="hero" popularDepartments={popularDepartments} popularCourses={popularCourses} />
+              <SearchField
+                variant="hero"
+                popularDepartments={popularDepartments}
+                popularCourses={popularCourses}
+              />
               <p className="mt-2 text-small text-text-muted">{messages.search.hint}</p>
             </div>
             {data.popularCourses.length > 0 ? (
               <div className="flex flex-col gap-2">
-                <p className="text-small font-medium text-text-muted">{messages.home.popularLabel}</p>
+                <p className="text-small font-medium text-text-muted">
+                  {messages.home.popularLabel}
+                </p>
                 <ul className="flex gap-2 overflow-x-auto pb-1 lg:flex-wrap lg:overflow-visible">
                   {data.popularCourses.map((course) => (
                     <li key={course.slug} className="shrink-0">
@@ -94,7 +103,10 @@ async function HomeContent() {
               </div>
             ) : null}
           </div>
-          <div className="hidden items-center justify-center lg:col-span-5 lg:flex" aria-hidden="true">
+          <div
+            className="hidden items-center justify-center lg:col-span-5 lg:flex"
+            aria-hidden="true"
+          >
             <HeroPapers />
           </div>
         </div>
@@ -108,7 +120,9 @@ async function HomeContent() {
               <p className="text-caption text-text-muted">{messages.home.statQuestions}</p>
             </div>
             <div className="rounded-card border border-border bg-surface px-4 py-4 text-center">
-              <p className="text-h2 font-bold text-text">{formatNumberBn(data.stats.departments)}</p>
+              <p className="text-h2 font-bold text-text">
+                {formatNumberBn(data.stats.departments)}
+              </p>
               <p className="text-caption text-text-muted">{messages.home.statDepartments}</p>
             </div>
             <div className="rounded-card border border-border bg-surface px-4 py-4 text-center">

@@ -4,7 +4,6 @@ import { PDFDocument } from "pdf-lib";
 import { generatePublicId, generateToken, hashToken } from "@/lib/crypto";
 import { getPrisma } from "@/server/db/client";
 import { ConflictError, ForbiddenError, ValidationError } from "@/server/errors/app-error";
-import * as sessions from "@/server/repositories/session-repository";
 import type { AdminAreaSession } from "@/server/services/auth-service";
 import {
   attachFileForAdmin,
@@ -39,6 +38,9 @@ function sessionFor(userId: bigint, role: AdminAreaSession["user"]["role"]): Adm
       phone: null,
       role,
       emailVerifiedAt: new Date(),
+      id: BigInt(1),
+      isActive: true,
+      deletedAt: null,
     },
     userId,
     sessionId: hashToken(generateToken()),
@@ -78,7 +80,12 @@ async function seedCourseWithOffering(departmentSlug: string) {
     data: { code: "ECO 101", nameBn: "অর্থনীতি", credit: 3 },
   });
   await getPrisma().courseOffering.create({
-    data: { courseId: course.id, departmentId: department.id, programId: program.id, academicYear: 1 },
+    data: {
+      courseId: course.id,
+      departmentId: department.id,
+      programId: program.id,
+      academicYear: 1,
+    },
   });
   return { department, program, course };
 }
@@ -86,8 +93,7 @@ async function seedCourseWithOffering(departmentSlug: string) {
 describe.skipIf(!isTestDatabase)("A6 question upload stepper", () => {
   beforeEach(async () => {
     await getPrisma().$executeRaw`
-      TRUNCATE TABLE audit_logs, question_files, questions, course_offerings, courses,
-        manager_departments, departments, faculties, programs, exams, sessions, users CASCADE`;
+      TRUNCATE TABLE audit_logs, question_files, questions, course_offerings, courses, sessions, users CASCADE`;
   });
 
   it("rejects students and guests from every upload action", async () => {

@@ -75,6 +75,7 @@ Every API error response: `{ "error": { "code": "FORBIDDEN", "message": "…", "
 - Storage key is a server-generated UUID path (`2026/<uuid>.pdf`). Never use the client file name in a path.
 - Access files only via `StorageAdapter` (`put`, `getStream`, `delete`, `exists`). Never `fs` calls elsewhere.
 - Download handler order: authenticate → `canDownload` → watermark (PDF) → stream with `Cache-Control: private, no-store` and `Content-Disposition: attachment` → insert `downloads` row. Limit concurrent watermark jobs (config, default 4).
+- **Delivery mechanism (decided B3):** `POST /api/v1/questions/{slug}/download` (body `{ format }`) returns `{ data: { url, expiresInSeconds } }` where `url` is a **single-use, 30-second** `/api/v1/downloads/{token}` link (token stored hashed, used-flag + expiry in the DB). The browser navigates to it (`window.location.assign`); the GET handler re-authenticates, re-runs `canDownload`, verifies the token (unused + unexpired + same user), marks it used, watermarks PDFs via `pdf-lib` (site name + `users.public_id`; failure = no download, never raw fallback, logged with question file id only — no paths/secrets), streams with `Cache-Control: private, no-store`, and writes the `downloads` row (`price_at_download` from settings at that moment). DOCX/MD are served as-is after the same gate. Blob download is avoided (iOS Safari quirks).
 - Replace a PDF by updating the same `question_files` row in one transaction (see DATABASE.md).
 
 ## 7. Database

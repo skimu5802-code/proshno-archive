@@ -8,10 +8,7 @@ const questionLinkSchema = z
   .trim()
   .max(300)
   .refine(
-    (value) =>
-      value.startsWith("/") ||
-      value.startsWith("http://") ||
-      value.startsWith("https://"),
+    (value) => value.startsWith("/") || value.startsWith("http://") || value.startsWith("https://"),
     "question link must be a path or URL",
   );
 

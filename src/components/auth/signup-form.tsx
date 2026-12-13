@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { Field } from "@/components/auth/field";
 import { PasswordInput } from "@/components/auth/password-input";
@@ -50,8 +50,8 @@ export function SignupForm({ googleEnabled }: { googleEnabled: boolean }) {
   const [resendMessage, setResendMessage] = useState<string | null>(null);
   const {
     register,
+    control,
     handleSubmit,
-    watch,
     setFocus,
     reset,
     formState: { errors, isSubmitting },
@@ -62,7 +62,7 @@ export function SignupForm({ googleEnabled }: { googleEnabled: boolean }) {
     defaultValues: { name: "", email: "", phone: undefined, password: "" },
   });
 
-  const passwordValue = watch("password") ?? "";
+  const passwordValue = useWatch({ control, name: "password" }) ?? "";
   const strength = passwordStrength(passwordValue);
 
   useEffect(() => {
@@ -112,7 +112,12 @@ export function SignupForm({ googleEnabled }: { googleEnabled: boolean }) {
           </p>
         ) : null}
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="button" variant="secondary" disabled={resendIn > 0} onClick={() => void onResend()}>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={resendIn > 0}
+            onClick={() => void onResend()}
+          >
             {resendIn > 0
               ? `${messages.authLayout.resendIn} ${formatNumberBn(resendIn)}`
               : messages.form.resend}
@@ -143,7 +148,11 @@ export function SignupForm({ googleEnabled }: { googleEnabled: boolean }) {
             <AlertDescription>{formError}</AlertDescription>
           </Alert>
         ) : null}
-        <Field id="name" label={messages.form.name} error={errors.name ? messages.validation.name : undefined}>
+        <Field
+          id="name"
+          label={messages.form.name}
+          error={errors.name ? messages.validation.name : undefined}
+        >
           <Input
             id="name"
             autoComplete="name"
@@ -193,7 +202,9 @@ export function SignupForm({ googleEnabled }: { googleEnabled: boolean }) {
               autoComplete="new-password"
               capsLockHintId="password-caps-lock"
               aria-invalid={Boolean(errors.password)}
-              aria-describedby={errors.password ? "password-error password-caps-lock" : "password-caps-lock"}
+              aria-describedby={
+                errors.password ? "password-error password-caps-lock" : "password-caps-lock"
+              }
               {...register("password")}
             />
           </Field>

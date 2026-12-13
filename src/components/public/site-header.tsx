@@ -16,7 +16,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { SearchField, type PopularCourseLink, type PopularDepartmentLink } from "@/components/shared/search-field";
+import {
+  SearchField,
+  type PopularCourseLink,
+  type PopularDepartmentLink,
+} from "@/components/shared/search-field";
 import { getJson, postJson } from "@/lib/api-client";
 import { messages } from "@/lib/messages";
 import { cn } from "@/lib/utils";
@@ -100,7 +104,10 @@ function AvatarMenu({ user }: { user: SessionUser }) {
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel>
           <span className="block truncate text-body font-semibold text-text">{user.name}</span>
-          <span lang="en" className="block truncate font-latin text-small font-normal text-text-muted">
+          <span
+            lang="en"
+            className="block truncate font-latin text-small font-normal text-text-muted"
+          >
             {user.email}
           </span>
         </DropdownMenuLabel>
@@ -180,10 +187,12 @@ export function SiteHeader({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
+  const [closedPathname, setClosedPathname] = useState(pathname);
+  if (pathname !== closedPathname) {
+    setClosedPathname(pathname);
     setMenuOpen(false);
     setSearchOpen(false);
-  }, [pathname]);
+  }
 
   const navLinkClass =
     "inline-flex min-h-11 items-center rounded-control px-2 text-small font-medium text-text transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
@@ -201,11 +210,18 @@ export function SiteHeader({
 
           <div className="hidden min-w-0 flex-1 justify-center md:flex">
             <div className="w-full max-w-[30rem]">
-              <SearchField variant="header" popularDepartments={popularDepartments} popularCourses={popularCourses} />
+              <SearchField
+                variant="header"
+                popularDepartments={popularDepartments}
+                popularCourses={popularCourses}
+              />
             </div>
           </div>
 
-          <nav aria-label={messages.nav.mainNav} className="ml-auto hidden items-center gap-1 lg:flex">
+          <nav
+            aria-label={messages.nav.mainNav}
+            className="ml-auto hidden items-center gap-1 lg:flex"
+          >
             <Link href="/" className={navLinkClass}>
               {messages.nav.departments}
             </Link>
@@ -263,10 +279,18 @@ export function SiteHeader({
                   </Link>
                   {user ? (
                     <>
-                      <Link href="/account" className={navLinkClass} onClick={() => setMenuOpen(false)}>
+                      <Link
+                        href="/account"
+                        className={navLinkClass}
+                        onClick={() => setMenuOpen(false)}
+                      >
                         {messages.nav.profile}
                       </Link>
-                      <Link href="/account?tab=history" className={navLinkClass} onClick={() => setMenuOpen(false)}>
+                      <Link
+                        href="/account?tab=history"
+                        className={navLinkClass}
+                        onClick={() => setMenuOpen(false)}
+                      >
                         {messages.nav.downloadHistory}
                       </Link>
                     </>
@@ -294,7 +318,12 @@ export function SiteHeader({
       {user && !user.emailVerifiedAt ? <UnverifiedBanner email={user.email} /> : null}
 
       {searchOpen ? (
-        <div className="fixed inset-0 z-[60] flex flex-col bg-bg md:hidden" role="dialog" aria-modal="true" aria-label={messages.search.label}>
+        <div
+          className="fixed inset-0 z-[60] flex flex-col bg-bg md:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label={messages.search.label}
+        >
           <div className="container-page flex h-14 items-center gap-2">
             <div className="min-w-0 flex-1">
               <SearchField

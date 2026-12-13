@@ -94,27 +94,6 @@ export interface OfferingMatrixFilters {
   pageSize: number;
 }
 
-const matrixCourseSelect = {
-  id: true,
-  code: true,
-  nameBn: true,
-  nameEn: true,
-  courseOfferings: {
-    where: { deletedAt: null },
-    select: {
-      id: true,
-      departmentId: true,
-      programId: true,
-      academicYear: true,
-      semester: true,
-      syllabusSession: true,
-      courseType: true,
-      programs: { select: { id: true, slug: true, level: true, nameBn: true } },
-    },
-    orderBy: [{ academicYear: "asc" }, { semester: "asc" }],
-  },
-} as const;
-
 /**
  * Matrix read (A4): paginated courses (rows) with their offerings, plus the
  * department columns. Filters narrow which offerings are returned in cells;
@@ -144,10 +123,23 @@ export function listOfferingMatrix(filters: OfferingMatrixFilters) {
       skip,
       take: filters.pageSize,
       select: {
-        ...matrixCourseSelect,
+        id: true,
+        code: true,
+        nameBn: true,
+        nameEn: true,
         courseOfferings: {
-          ...matrixCourseSelect.courseOfferings,
           where: offeringWhere,
+          select: {
+            id: true,
+            departmentId: true,
+            programId: true,
+            academicYear: true,
+            semester: true,
+            syllabusSession: true,
+            courseType: true,
+            programs: { select: { id: true, slug: true, level: true, nameBn: true } },
+          },
+          orderBy: [{ academicYear: "asc" }, { semester: "asc" }],
         },
       },
     }),

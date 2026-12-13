@@ -47,7 +47,6 @@ import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { getJson, patchJson, postJson } from "@/lib/api-client";
 import { formatDateBn, formatNumberBn } from "@/lib/format";
 import { messages } from "@/lib/messages";
-import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 20;
 
@@ -170,11 +169,25 @@ export function UsersAdmin() {
   }, [search, role, verified, active, page]);
 
   useEffect(() => {
-    void load();
+    let cancelled = false;
+    void (async () => {
+      if (cancelled) return;
+      await load();
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [load]);
 
   useEffect(() => {
-    setSearchInput(search);
+    let cancelled = false;
+    void (async () => {
+      if (cancelled) return;
+      setSearchInput(search);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [search]);
 
   useEffect(() => {
@@ -202,11 +215,15 @@ export function UsersAdmin() {
     setBusy(true);
     let result;
     if (confirm.kind === "block") {
-      result = await patchJson(`/api/v1/admin/users/${confirm.user.id}/active`, { isActive: false });
+      result = await patchJson(`/api/v1/admin/users/${confirm.user.id}/active`, {
+        isActive: false,
+      });
     } else if (confirm.kind === "unblock") {
       result = await patchJson(`/api/v1/admin/users/${confirm.user.id}/active`, { isActive: true });
     } else if (confirm.kind === "role") {
-      result = await patchJson(`/api/v1/admin/users/${confirm.user.id}/role`, { role: confirm.role });
+      result = await patchJson(`/api/v1/admin/users/${confirm.user.id}/role`, {
+        role: confirm.role,
+      });
     } else {
       result = await postJson(`/api/v1/admin/users/${confirm.user.id}/revoke-sessions`, {});
     }
@@ -283,7 +300,10 @@ export function UsersAdmin() {
         </div>
         <div className="flex flex-col gap-1">
           <Label htmlFor="user-role-filter">{messages.adminUsers.role}</Label>
-          <Select value={role || "all"} onValueChange={(v) => updateParam("role", v === "all" ? "" : v)}>
+          <Select
+            value={role || "all"}
+            onValueChange={(v) => updateParam("role", v === "all" ? "" : v)}
+          >
             <SelectTrigger id="user-role-filter" className="w-full lg:w-48">
               <SelectValue />
             </SelectTrigger>
@@ -297,7 +317,10 @@ export function UsersAdmin() {
         </div>
         <div className="flex flex-col gap-1">
           <Label htmlFor="user-verified-filter">{messages.adminUsers.emailVerified}</Label>
-          <Select value={verified || "all"} onValueChange={(v) => updateParam("verified", v === "all" ? "" : v)}>
+          <Select
+            value={verified || "all"}
+            onValueChange={(v) => updateParam("verified", v === "all" ? "" : v)}
+          >
             <SelectTrigger id="user-verified-filter" className="w-full lg:w-48">
               <SelectValue />
             </SelectTrigger>
@@ -310,7 +333,10 @@ export function UsersAdmin() {
         </div>
         <div className="flex flex-col gap-1">
           <Label htmlFor="user-active-filter">{messages.adminUsers.activeYes}</Label>
-          <Select value={active || "all"} onValueChange={(v) => updateParam("active", v === "all" ? "" : v)}>
+          <Select
+            value={active || "all"}
+            onValueChange={(v) => updateParam("active", v === "all" ? "" : v)}
+          >
             <SelectTrigger id="user-active-filter" className="w-full lg:w-40">
               <SelectValue />
             </SelectTrigger>
@@ -343,12 +369,24 @@ export function UsersAdmin() {
             <table className="w-full text-left text-small">
               <thead>
                 <tr className="border-b border-border text-text-muted">
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminUsers.nameEmail}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminUsers.role}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminUsers.emailVerified}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminUsers.twoFactor}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminUsers.lastLogin}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminUsers.downloadsToday}</th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminUsers.nameEmail}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminUsers.role}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminUsers.emailVerified}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminUsers.twoFactor}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminUsers.lastLogin}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminUsers.downloadsToday}
+                  </th>
                   <th scope="col" className="px-4 py-3 font-medium">
                     <span className="sr-only">{messages.adminUsers.actions}</span>
                   </th>
@@ -356,7 +394,10 @@ export function UsersAdmin() {
               </thead>
               <tbody>
                 {rows.map((user) => (
-                  <tr key={user.id} className="border-b border-border last:border-b-0 hover:bg-surface">
+                  <tr
+                    key={user.id}
+                    className="border-b border-border last:border-b-0 hover:bg-surface"
+                  >
                     <td className="px-4 py-3">
                       <span className="font-medium text-text">{user.name}</span>
                       <span lang="en" className="block font-latin text-caption text-text-muted">
@@ -393,23 +434,36 @@ export function UsersAdmin() {
                             {messages.adminUsers.twoFactorOn}
                           </span>
                         ) : (
-                          <span className="text-text-muted">{messages.adminUsers.twoFactorOff}</span>
+                          <span className="text-text-muted">
+                            {messages.adminUsers.twoFactorOff}
+                          </span>
                         )
                       ) : (
                         "—"
                       )}
                     </td>
                     <td className="px-4 py-3 text-text-muted">
-                      {user.lastLoginAt ? formatDateBn(new Date(user.lastLoginAt)) : messages.adminUsers.neverLoggedIn}
+                      {user.lastLoginAt
+                        ? formatDateBn(new Date(user.lastLoginAt))
+                        : messages.adminUsers.neverLoggedIn}
                     </td>
-                    <td className="px-4 py-3 tabular-nums">{formatNumberBn(user.downloadsToday)}</td>
+                    <td className="px-4 py-3 tabular-nums">
+                      {formatNumberBn(user.downloadsToday)}
+                    </td>
                     <td className="px-4 py-3">
                       {isSuperAdmin(user) ? (
-                        <span className="text-caption text-text-muted">{messages.adminUsers.superAdminReadOnly}</span>
+                        <span className="text-caption text-text-muted">
+                          {messages.adminUsers.superAdminReadOnly}
+                        </span>
                       ) : (
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button type="button" variant="ghost" size="icon" aria-label={messages.adminUsers.actions}>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              aria-label={messages.adminUsers.actions}
+                            >
                               <ChevronDown aria-hidden="true" />
                             </Button>
                           </DropdownMenuTrigger>
@@ -419,26 +473,34 @@ export function UsersAdmin() {
                               {messages.adminUsers.details}
                             </DropdownMenuItem>
                             {user.isActive ? (
-                              <DropdownMenuItem onSelect={() => setConfirm({ kind: "block", user })}>
+                              <DropdownMenuItem
+                                onSelect={() => setConfirm({ kind: "block", user })}
+                              >
                                 <Ban aria-hidden="true" />
                                 {messages.adminUsers.block}
                               </DropdownMenuItem>
                             ) : (
-                              <DropdownMenuItem onSelect={() => setConfirm({ kind: "unblock", user })}>
+                              <DropdownMenuItem
+                                onSelect={() => setConfirm({ kind: "unblock", user })}
+                              >
                                 <Check aria-hidden="true" />
                                 {messages.adminUsers.unblock}
                               </DropdownMenuItem>
                             )}
                             {user.role === "student" ? (
                               <DropdownMenuItem
-                                onSelect={() => setConfirm({ kind: "role", user, role: "content_manager" })}
+                                onSelect={() =>
+                                  setConfirm({ kind: "role", user, role: "content_manager" })
+                                }
                               >
                                 <UserCog aria-hidden="true" />
                                 {messages.adminUsers.makeManager}
                               </DropdownMenuItem>
                             ) : null}
                             {user.role === "content_manager" ? (
-                              <DropdownMenuItem onSelect={() => setConfirm({ kind: "role", user, role: "student" })}>
+                              <DropdownMenuItem
+                                onSelect={() => setConfirm({ kind: "role", user, role: "student" })}
+                              >
                                 <UserRound aria-hidden="true" />
                                 {messages.adminUsers.makeStudent}
                               </DropdownMenuItem>
@@ -472,7 +534,9 @@ export function UsersAdmin() {
                       <Badge variant={roleVariant(user.role)}>{roleLabel(user.role)}</Badge>
                     </div>
                     <p className="text-caption text-text-muted">
-                      {user.emailVerified ? messages.adminUsers.verifiedBadge : messages.adminUsers.unverifiedBadge}
+                      {user.emailVerified
+                        ? messages.adminUsers.verifiedBadge
+                        : messages.adminUsers.unverifiedBadge}
                       {" · "}
                       {user.lastLoginAt
                         ? formatDateBn(new Date(user.lastLoginAt))
@@ -482,24 +546,41 @@ export function UsersAdmin() {
                     </p>
                     {!isSuperAdmin(user) ? (
                       <div className="flex flex-wrap gap-2">
-                        <Button type="button" variant="secondary" size="sm" onClick={() => void openDetail(user)}>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => void openDetail(user)}
+                        >
                           <Eye aria-hidden="true" />
                           {messages.adminUsers.details}
                         </Button>
                         {user.isActive ? (
-                          <Button type="button" variant="secondary" size="sm" onClick={() => setConfirm({ kind: "block", user })}>
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => setConfirm({ kind: "block", user })}
+                          >
                             <Ban aria-hidden="true" />
                             {messages.adminUsers.block}
                           </Button>
                         ) : (
-                          <Button type="button" variant="secondary" size="sm" onClick={() => setConfirm({ kind: "unblock", user })}>
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => setConfirm({ kind: "unblock", user })}
+                          >
                             <Check aria-hidden="true" />
                             {messages.adminUsers.unblock}
                           </Button>
                         )}
                       </div>
                     ) : (
-                      <p className="text-caption text-text-muted">{messages.adminUsers.superAdminReadOnly}</p>
+                      <p className="text-caption text-text-muted">
+                        {messages.adminUsers.superAdminReadOnly}
+                      </p>
                     )}
                   </CardContent>
                 </Card>
@@ -551,11 +632,18 @@ export function UsersAdmin() {
                 onChange={(e) => setManagerForm((prev) => ({ ...prev, password: e.target.value }))}
                 autoComplete="new-password"
               />
-              <p className="text-caption text-text-muted">{messages.adminUsers.managerPasswordHint}</p>
+              <p className="text-caption text-text-muted">
+                {messages.adminUsers.managerPasswordHint}
+              </p>
             </div>
           </div>
           <DialogFooter>
-            <Button type="button" variant="secondary" onClick={() => setManagerOpen(false)} disabled={managerBusy}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setManagerOpen(false)}
+              disabled={managerBusy}
+            >
               {messages.adminUsers.cancel}
             </Button>
             <Button type="button" onClick={() => void createManager()} loading={managerBusy}>
@@ -569,7 +657,9 @@ export function UsersAdmin() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{messages.adminUsers.detailTitle}</DialogTitle>
-            <DialogDescription>{detail ? `${detail.name} · ${roleLabel(detail.role)}` : ""}</DialogDescription>
+            <DialogDescription>
+              {detail ? `${detail.name} · ${roleLabel(detail.role)}` : ""}
+            </DialogDescription>
           </DialogHeader>
           {detailLoading ? (
             <p className="text-small text-text-muted">{messages.adminCommon.loading}</p>
@@ -597,7 +687,9 @@ export function UsersAdmin() {
               <div className="flex justify-between gap-3">
                 <dt className="text-text-muted">{messages.adminUsers.lastLogin}</dt>
                 <dd className="text-text">
-                  {detail.lastLoginAt ? formatDateBn(new Date(detail.lastLoginAt)) : messages.adminUsers.neverLoggedIn}
+                  {detail.lastLoginAt
+                    ? formatDateBn(new Date(detail.lastLoginAt))
+                    : messages.adminUsers.neverLoggedIn}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">

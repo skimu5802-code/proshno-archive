@@ -36,7 +36,12 @@ export function Pagination({
       {/* Small screens: compact ‹ ৩ / ১২ › + load more */}
       <div className="flex items-center justify-between gap-3 md:hidden">
         {hasPrev ? (
-          <a href={buildHref(page - 1)} rel="prev" aria-label={messages.pagination.previous} className={linkClass}>
+          <a
+            href={buildHref(page - 1)}
+            rel="prev"
+            aria-label={messages.pagination.previous}
+            className={linkClass}
+          >
             <ChevronLeft aria-hidden="true" className="size-5" />
           </a>
         ) : (
@@ -46,7 +51,12 @@ export function Pagination({
           {bn.format(page)} {messages.pagination.of} {bn.format(totalPages)}
         </span>
         {hasNext ? (
-          <a href={buildHref(page + 1)} rel="next" aria-label={messages.pagination.next} className={linkClass}>
+          <a
+            href={buildHref(page + 1)}
+            rel="next"
+            aria-label={messages.pagination.next}
+            className={linkClass}
+          >
             <ChevronRight aria-hidden="true" className="size-5" />
           </a>
         ) : (
@@ -54,11 +64,7 @@ export function Pagination({
         )}
       </div>
       {hasNext ? (
-        <a
-          href={buildHref(page + 1)}
-          rel="next"
-          className={cn(linkClass, "w-full md:hidden")}
-        >
+        <a href={buildHref(page + 1)} rel="next" className={cn(linkClass, "w-full md:hidden")}>
           {messages.pagination.loadMore}
         </a>
       ) : null}
@@ -75,7 +81,10 @@ export function Pagination({
             <span
               key={p}
               aria-current="page"
-              className={cn(linkClass, "border-primary bg-primary text-primary-contrast hover:bg-primary")}
+              className={cn(
+                linkClass,
+                "border-primary bg-primary text-primary-contrast hover:bg-primary",
+              )}
             >
               {bn.format(p)}
             </span>
@@ -86,7 +95,11 @@ export function Pagination({
           ),
         )}
         {hasNext ? (
-          <a href={buildHref(totalPages)} aria-label={messages.pagination.last} className={linkClass}>
+          <a
+            href={buildHref(totalPages)}
+            aria-label={messages.pagination.last}
+            className={linkClass}
+          >
             {bn.format(totalPages)}
           </a>
         ) : null}

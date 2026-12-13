@@ -9,13 +9,7 @@ import { getPopularDepartments } from "@/server/services/public-department-servi
  * popular department chips (UI_SCREENS A9). Server component; the popular
  * departments come from the cached public service.
  */
-export async function NotFoundPanel({
-  title,
-  body,
-}: {
-  title: string;
-  body: string;
-}) {
+export async function NotFoundPanel({ title, body }: { title: string; body: string }) {
   const departments = await getPopularDepartments(6);
 
   return (

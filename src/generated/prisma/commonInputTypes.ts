@@ -279,6 +279,13 @@ export type IntNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedIntNullableFilter<$PrismaModel> | number | null
 }
 
+export type EnumCourseTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.CourseType | Prisma.EnumCourseTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.CourseType[] | Prisma.ListEnumCourseTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CourseType[] | Prisma.ListEnumCourseTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCourseTypeFilter<$PrismaModel> | $Enums.CourseType
+}
+
 export type IntWithAggregatesFilter<$PrismaModel = never> = {
   equals?: number | Prisma.IntFieldRefInput<$PrismaModel>
   in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
@@ -309,6 +316,16 @@ export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
+}
+
+export type EnumCourseTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CourseType | Prisma.EnumCourseTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.CourseType[] | Prisma.ListEnumCourseTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CourseType[] | Prisma.ListEnumCourseTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCourseTypeWithAggregatesFilter<$PrismaModel> | $Enums.CourseType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCourseTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCourseTypeFilter<$PrismaModel>
 }
 
 export type DecimalNullableFilter<$PrismaModel = never> = {
@@ -376,6 +393,23 @@ export type DecimalWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedDecimalFilter<$PrismaModel>
   _min?: Prisma.NestedDecimalFilter<$PrismaModel>
   _max?: Prisma.NestedDecimalFilter<$PrismaModel>
+}
+
+export type EnumFileFormatFilter<$PrismaModel = never> = {
+  equals?: $Enums.FileFormat | Prisma.EnumFileFormatFieldRefInput<$PrismaModel>
+  in?: $Enums.FileFormat[] | Prisma.ListEnumFileFormatFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FileFormat[] | Prisma.ListEnumFileFormatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFileFormatFilter<$PrismaModel> | $Enums.FileFormat
+}
+
+export type EnumFileFormatWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.FileFormat | Prisma.EnumFileFormatFieldRefInput<$PrismaModel>
+  in?: $Enums.FileFormat[] | Prisma.ListEnumFileFormatFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FileFormat[] | Prisma.ListEnumFileFormatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFileFormatWithAggregatesFilter<$PrismaModel> | $Enums.FileFormat
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumFileFormatFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumFileFormatFilter<$PrismaModel>
 }
 
 export type EnumExamKindFilter<$PrismaModel = never> = {
@@ -461,23 +495,6 @@ export type EnumProgramLevelWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumProgramLevelFilter<$PrismaModel>
   _max?: Prisma.NestedEnumProgramLevelFilter<$PrismaModel>
-}
-
-export type EnumFileFormatFilter<$PrismaModel = never> = {
-  equals?: $Enums.FileFormat | Prisma.EnumFileFormatFieldRefInput<$PrismaModel>
-  in?: $Enums.FileFormat[] | Prisma.ListEnumFileFormatFieldRefInput<$PrismaModel>
-  notIn?: $Enums.FileFormat[] | Prisma.ListEnumFileFormatFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumFileFormatFilter<$PrismaModel> | $Enums.FileFormat
-}
-
-export type EnumFileFormatWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.FileFormat | Prisma.EnumFileFormatFieldRefInput<$PrismaModel>
-  in?: $Enums.FileFormat[] | Prisma.ListEnumFileFormatFieldRefInput<$PrismaModel>
-  notIn?: $Enums.FileFormat[] | Prisma.ListEnumFileFormatFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumFileFormatWithAggregatesFilter<$PrismaModel> | $Enums.FileFormat
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumFileFormatFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumFileFormatFilter<$PrismaModel>
 }
 
 export type EnumQuestionStatusFilter<$PrismaModel = never> = {
@@ -833,6 +850,13 @@ export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>
 }
 
+export type NestedEnumCourseTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.CourseType | Prisma.EnumCourseTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.CourseType[] | Prisma.ListEnumCourseTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CourseType[] | Prisma.ListEnumCourseTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCourseTypeFilter<$PrismaModel> | $Enums.CourseType
+}
+
 export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
   equals?: number | Prisma.IntFieldRefInput<$PrismaModel>
   in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
@@ -863,6 +887,16 @@ export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumCourseTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CourseType | Prisma.EnumCourseTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.CourseType[] | Prisma.ListEnumCourseTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CourseType[] | Prisma.ListEnumCourseTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCourseTypeWithAggregatesFilter<$PrismaModel> | $Enums.CourseType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCourseTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCourseTypeFilter<$PrismaModel>
 }
 
 export type NestedDecimalNullableFilter<$PrismaModel = never> = {
@@ -930,6 +964,23 @@ export type NestedDecimalWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedDecimalFilter<$PrismaModel>
   _min?: Prisma.NestedDecimalFilter<$PrismaModel>
   _max?: Prisma.NestedDecimalFilter<$PrismaModel>
+}
+
+export type NestedEnumFileFormatFilter<$PrismaModel = never> = {
+  equals?: $Enums.FileFormat | Prisma.EnumFileFormatFieldRefInput<$PrismaModel>
+  in?: $Enums.FileFormat[] | Prisma.ListEnumFileFormatFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FileFormat[] | Prisma.ListEnumFileFormatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFileFormatFilter<$PrismaModel> | $Enums.FileFormat
+}
+
+export type NestedEnumFileFormatWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.FileFormat | Prisma.EnumFileFormatFieldRefInput<$PrismaModel>
+  in?: $Enums.FileFormat[] | Prisma.ListEnumFileFormatFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FileFormat[] | Prisma.ListEnumFileFormatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFileFormatWithAggregatesFilter<$PrismaModel> | $Enums.FileFormat
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumFileFormatFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumFileFormatFilter<$PrismaModel>
 }
 
 export type NestedEnumExamKindFilter<$PrismaModel = never> = {
@@ -1015,23 +1066,6 @@ export type NestedEnumProgramLevelWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumProgramLevelFilter<$PrismaModel>
   _max?: Prisma.NestedEnumProgramLevelFilter<$PrismaModel>
-}
-
-export type NestedEnumFileFormatFilter<$PrismaModel = never> = {
-  equals?: $Enums.FileFormat | Prisma.EnumFileFormatFieldRefInput<$PrismaModel>
-  in?: $Enums.FileFormat[] | Prisma.ListEnumFileFormatFieldRefInput<$PrismaModel>
-  notIn?: $Enums.FileFormat[] | Prisma.ListEnumFileFormatFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumFileFormatFilter<$PrismaModel> | $Enums.FileFormat
-}
-
-export type NestedEnumFileFormatWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.FileFormat | Prisma.EnumFileFormatFieldRefInput<$PrismaModel>
-  in?: $Enums.FileFormat[] | Prisma.ListEnumFileFormatFieldRefInput<$PrismaModel>
-  notIn?: $Enums.FileFormat[] | Prisma.ListEnumFileFormatFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumFileFormatWithAggregatesFilter<$PrismaModel> | $Enums.FileFormat
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumFileFormatFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumFileFormatFilter<$PrismaModel>
 }
 
 export type NestedEnumQuestionStatusFilter<$PrismaModel = never> = {

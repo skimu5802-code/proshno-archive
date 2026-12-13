@@ -1,10 +1,7 @@
 import { cookies } from "next/headers";
 import { apiError, apiSuccess } from "@/server/api-response";
 import { requireAdminAreaSession, requireRouteAccess } from "@/server/services/auth-service";
-import {
-  createFacultyForAdmin,
-  listFacultiesForAdmin,
-} from "@/server/services/department-service";
+import { createFacultyForAdmin, listFacultiesForAdmin } from "@/server/services/department-service";
 
 export async function GET() {
   try {

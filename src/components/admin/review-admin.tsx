@@ -3,15 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import {
-  AlertTriangle,
-  Check,
-  Clock3,
-  Download,
-  ExternalLink,
-  HelpCircle,
-  X,
-} from "lucide-react";
+import { AlertTriangle, Check, Clock3, Download, ExternalLink, HelpCircle, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,11 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/shared/pagination";
@@ -154,13 +142,23 @@ export function ReviewQueueAdmin() {
   }, [page]);
 
   useEffect(() => {
-    void load();
+    let cancelled = false;
+    void (async () => {
+      if (cancelled) return;
+      await load();
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [load]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+      if (
+        target &&
+        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
+      ) {
         return;
       }
       if (event.key === "j" || event.key === "J") {
@@ -191,13 +189,20 @@ export function ReviewQueueAdmin() {
         <h3 className="text-h3 font-semibold text-text">{messages.adminReview.queueTitle}</h3>
         <Popover>
           <PopoverTrigger asChild>
-            <Button type="button" variant="ghost" size="sm" aria-label={messages.adminReview.shortcutsHelp}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-label={messages.adminReview.shortcutsHelp}
+            >
               <HelpCircle aria-hidden="true" />
               <span className="hidden lg:inline">?</span>
             </Button>
           </PopoverTrigger>
           <PopoverContent align="end" className="w-64">
-            <p className="text-small font-semibold text-text">{messages.adminReview.shortcutsHelp}</p>
+            <p className="text-small font-semibold text-text">
+              {messages.adminReview.shortcutsHelp}
+            </p>
             <ul className="mt-2 flex flex-col gap-1 text-small text-text-muted">
               <li>{messages.adminReview.shortcutNext}</li>
               <li>{messages.adminReview.shortcutPrev}</li>
@@ -229,10 +234,18 @@ export function ReviewQueueAdmin() {
             <table className="w-full text-left text-small">
               <thead>
                 <tr className="border-b border-border text-text-muted">
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminReview.course}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminReview.exam}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminReview.uploader}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminReview.submitted}</th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminReview.course}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminReview.exam}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminReview.uploader}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminReview.submitted}
+                  </th>
                   <th scope="col" className="px-4 py-3 font-medium">
                     <span className="sr-only">{messages.adminReview.actions}</span>
                   </th>
@@ -257,7 +270,9 @@ export function ReviewQueueAdmin() {
                       <span lang="en" className="font-latin font-medium tabular-nums text-text">
                         {row.course.code}
                       </span>
-                      <span className="block text-caption text-text-muted">{row.course.nameBn ?? "—"}</span>
+                      <span className="block text-caption text-text-muted">
+                        {row.course.nameBn ?? "—"}
+                      </span>
                     </td>
                     <td className="px-4 py-3">
                       <span lang="en" className="font-latin tabular-nums">
@@ -269,7 +284,9 @@ export function ReviewQueueAdmin() {
                           ({row.exam.sessionLabel})
                         </span>
                       ) : null}
-                      <span className="block text-caption text-text-muted">{kindLabel(row.exam.kind)}</span>
+                      <span className="block text-caption text-text-muted">
+                        {kindLabel(row.exam.kind)}
+                      </span>
                     </td>
                     <td className="px-4 py-3">
                       <span className="font-medium text-text">{row.uploader.name}</span>
@@ -377,7 +394,14 @@ export function ReviewScreenAdmin({ id }: { id: string }) {
   }, [id]);
 
   useEffect(() => {
-    void load();
+    let cancelled = false;
+    void (async () => {
+      if (cancelled) return;
+      await load();
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [load]);
 
   const question = detail?.question;
@@ -460,7 +484,10 @@ export function ReviewScreenAdmin({ id }: { id: string }) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+      if (
+        target &&
+        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
+      ) {
         return;
       }
       if (event.key === "a" || event.key === "A") {
@@ -490,17 +517,19 @@ export function ReviewScreenAdmin({ id }: { id: string }) {
     );
   }
 
-  const previewUrl = pdfFile
-    ? `/api/v1/admin/review?id=${question.id}&preview=pdf`
-    : null;
+  const previewUrl = pdfFile ? `/api/v1/admin/review?id=${question.id}&preview=pdf` : null;
 
   const infoPanel = (
     <div className="flex flex-col gap-4">
       <Card>
         <CardContent className="flex flex-col gap-2 px-4 py-3">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-h3 font-semibold text-text">{messages.adminReview.metadataTitle}</h3>
-            <StatusBadge status={question.status} />
+            <h3 className="text-h3 font-semibold text-text">
+              {messages.adminReview.metadataTitle}
+            </h3>
+            <StatusBadge
+              status={question.status as import("@/components/shared/status-badge").QuestionStatus}
+            />
           </div>
           <dl className="flex flex-col gap-1 text-small">
             <div className="flex justify-between gap-3">
@@ -566,7 +595,9 @@ export function ReviewScreenAdmin({ id }: { id: string }) {
       {question.status === "in_review" ? (
         <Card>
           <CardContent className="flex flex-col gap-2 px-4 py-3">
-            <h3 className="text-h3 font-semibold text-text">{messages.adminReview.checklistTitle}</h3>
+            <h3 className="text-h3 font-semibold text-text">
+              {messages.adminReview.checklistTitle}
+            </h3>
             {(
               [
                 ["courseMatches", messages.adminReview.checkCourseMatches],
@@ -575,7 +606,10 @@ export function ReviewScreenAdmin({ id }: { id: string }) {
                 ["notDuplicate", messages.adminReview.checkNotDuplicate],
               ] as const
             ).map(([key, label]) => (
-              <label key={key} className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-small text-text">
+              <label
+                key={key}
+                className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-small text-text"
+              >
                 <Checkbox
                   checked={checklist[key]}
                   onCheckedChange={(checked) =>
@@ -611,28 +645,35 @@ export function ReviewScreenAdmin({ id }: { id: string }) {
     </div>
   );
 
-  const actionBar = question.status === "in_review" ? (
-    <div className="flex gap-2">
-      <Button type="button" onClick={() => void onApprove()} loading={busy} className="flex-1">
-        <Check aria-hidden="true" />
-        {messages.adminReview.approve} (A)
-      </Button>
+  const actionBar =
+    question.status === "in_review" ? (
+      <div className="flex gap-2">
+        <Button type="button" onClick={() => void onApprove()} loading={busy} className="flex-1">
+          <Check aria-hidden="true" />
+          {messages.adminReview.approve} (A)
+        </Button>
+        <Button
+          type="button"
+          variant="destructive"
+          onClick={() => setRejectOpen(true)}
+          disabled={busy}
+          className="flex-1"
+        >
+          <X aria-hidden="true" />
+          {messages.adminReview.reject} (R)
+        </Button>
+      </div>
+    ) : question.status === "published" ? (
       <Button
         type="button"
-        variant="destructive"
-        onClick={() => setRejectOpen(true)}
-        disabled={busy}
-        className="flex-1"
+        variant="secondary"
+        onClick={() => void onUnpublish()}
+        loading={busy}
+        className="w-full"
       >
-        <X aria-hidden="true" />
-        {messages.adminReview.reject} (R)
+        {messages.adminReview.unpublish}
       </Button>
-    </div>
-  ) : question.status === "published" ? (
-    <Button type="button" variant="secondary" onClick={() => void onUnpublish()} loading={busy} className="w-full">
-      {messages.adminReview.unpublish}
-    </Button>
-  ) : null;
+    ) : null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -663,7 +704,9 @@ export function ReviewScreenAdmin({ id }: { id: string }) {
           onClick={() => setMobileTab("file")}
           className={cn(
             "min-h-11 flex-1 rounded-control border px-3 text-small font-medium focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
-            mobileTab === "file" ? "border-primary bg-primary-soft text-primary" : "border-border bg-bg text-text",
+            mobileTab === "file"
+              ? "border-primary bg-primary-soft text-primary"
+              : "border-border bg-bg text-text",
           )}
         >
           {messages.adminReview.tabFile}
@@ -675,7 +718,9 @@ export function ReviewScreenAdmin({ id }: { id: string }) {
           onClick={() => setMobileTab("info")}
           className={cn(
             "min-h-11 flex-1 rounded-control border px-3 text-small font-medium focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
-            mobileTab === "info" ? "border-primary bg-primary-soft text-primary" : "border-border bg-bg text-text",
+            mobileTab === "info"
+              ? "border-primary bg-primary-soft text-primary"
+              : "border-border bg-bg text-text",
           )}
         >
           {messages.adminReview.tabInfo}
@@ -770,10 +815,20 @@ export function ReviewScreenAdmin({ id }: { id: string }) {
             </div>
           </div>
           <DialogFooter>
-            <Button type="button" variant="secondary" onClick={() => setRejectOpen(false)} disabled={busy}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setRejectOpen(false)}
+              disabled={busy}
+            >
               {messages.adminReview.cancel}
             </Button>
-            <Button type="button" variant="destructive" onClick={() => void onReject()} loading={busy}>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => void onReject()}
+              loading={busy}
+            >
               {messages.adminReview.confirmReject}
             </Button>
           </DialogFooter>

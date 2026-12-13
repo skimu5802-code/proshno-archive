@@ -29,6 +29,10 @@ const eslintConfig = defineConfig([
       "src/components/admin/admin-content.tsx",
       "src/components/auth/login-form-wrapper.tsx",
       "src/components/auth/signup-form-wrapper.tsx",
+      "src/components/public/maintenance-banner.tsx",
+      "src/components/public/not-found-panel.tsx",
+      "src/components/public/static-page.tsx",
+      "src/components/admin/dashboard-content.tsx",
     ],
     rules: {
       "no-restricted-imports": "off",

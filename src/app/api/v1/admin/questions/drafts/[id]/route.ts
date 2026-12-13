@@ -1,15 +1,9 @@
 import { cookies } from "next/headers";
 import { apiError, apiSuccess } from "@/server/api-response";
 import { requireAdminAreaSession, requireRouteAccess } from "@/server/services/auth-service";
-import {
-  getDraftForAdmin,
-  updateDraftForAdmin,
-} from "@/server/services/question-upload-service";
+import { getDraftForAdmin, updateDraftForAdmin } from "@/server/services/question-upload-service";
 
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const token = (await cookies()).get("session")?.value;
     await requireRouteAccess(token, "GET", "/api/v1/admin/questions/drafts/[id]");
@@ -21,10 +15,7 @@ export async function GET(
   }
 }
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const token = (await cookies()).get("session")?.value;
     await requireRouteAccess(token, "PATCH", "/api/v1/admin/questions/drafts/[id]");

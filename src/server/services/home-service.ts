@@ -2,8 +2,8 @@ import { cacheLife, cacheTag } from "next/cache";
 import { slugify } from "@/lib/course-code";
 import * as homeRepo from "@/server/repositories/home-repository";
 import { getSettings } from "@/server/services/settings-service";
-import { getRecentQuestions } from "@/server/services/public-question-service";
-import type { RecentQuestionItem } from "@/server/services/public-question-service";
+import { getRecentQuestions } from "@/server/services/public-recent-question-service";
+import type { RecentQuestionItem } from "@/server/services/public-recent-question-service";
 
 export interface HomeDepartment {
   slug: string;
@@ -85,7 +85,7 @@ async function getHomeDepartmentsCached(): Promise<HomeDepartment[]> {
     nameEn: row.nameEn,
     code: row.code,
     facultySortOrder: row.faculties?.sortOrder ?? null,
-    questionCount: row._count.courseOfferings.length,
+    questionCount: row._count.courseOfferings,
   }));
 }
 

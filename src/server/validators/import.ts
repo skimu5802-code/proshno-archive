@@ -14,7 +14,7 @@ export const COURSE_OFFERING_CSV_HEADERS = [
   "course_type",
 ] as const;
 
-const optionalNumber = (schema: z.ZodNumber) =>
+const optionalNumber = (schema: z.ZodType<number>) =>
   z.preprocess((value) => (value === "" || value === null ? null : value), schema.nullable());
 
 export const courseOfferingRowSchema = z.object({
@@ -30,7 +30,10 @@ export const courseOfferingRowSchema = z.object({
   courseNameEn: z.string().trim().max(300),
   credit: optionalNumber(z.coerce.number().min(0).max(99.9)),
   departmentSlug: z.string().trim().min(1).max(100),
-  programSlug: z.string().trim().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+  programSlug: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
   academicYear: z.coerce.number().int().min(1).max(4),
   semester: optionalNumber(z.coerce.number().int().min(1).max(2)),
   syllabusSession: z

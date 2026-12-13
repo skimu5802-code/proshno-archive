@@ -49,6 +49,11 @@ export type Department = Prisma.DepartmentModel
  */
 export type Download = Prisma.DownloadModel
 /**
+ * Model DownloadToken
+ * Single-use download URL tokens (B3): hashed, 30s expiry, used-flag. See db/0042_download_tokens.sql.
+ */
+export type DownloadToken = Prisma.DownloadTokenModel
+/**
  * Model Exam
  * This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
  * This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.

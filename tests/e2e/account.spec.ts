@@ -5,7 +5,10 @@ const PASSWORD = "password123";
 const uniqueEmail = (): string =>
   `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@test.local`;
 
-async function signupAndVerify(page: import("@playwright/test").Page, email: string): Promise<void> {
+async function signupAndVerify(
+  page: import("@playwright/test").Page,
+  email: string,
+): Promise<void> {
   await page.goto("/signup");
   await page.getByLabel(messages.form.name).fill("E2E Student");
   await page.getByLabel(messages.form.email).fill(email);
@@ -15,15 +18,18 @@ async function signupAndVerify(page: import("@playwright/test").Page, email: str
 
   let link = "";
   await expect
-    .poll(async () => {
-      const response = await page.request.get(`/api/v1/dev/mail?to=${encodeURIComponent(email)}`);
-      if (!response.ok()) return "";
-      const body = (await response.json()) as {
-        data?: { messages?: Array<{ kind: string; url: string }> };
-      };
-      link = body.data?.messages?.find((message) => message.kind === "email_verify")?.url ?? "";
-      return link;
-    }, { timeout: 20_000 })
+    .poll(
+      async () => {
+        const response = await page.request.get(`/api/v1/dev/mail?to=${encodeURIComponent(email)}`);
+        if (!response.ok()) return "";
+        const body = (await response.json()) as {
+          data?: { messages?: Array<{ kind: string; url: string }> };
+        };
+        link = body.data?.messages?.find((message) => message.kind === "email_verify")?.url ?? "";
+        return link;
+      },
+      { timeout: 20_000 },
+    )
     .not.toBe("");
 
   await page.goto(link);

@@ -7,10 +7,7 @@ import {
   updateDepartmentForAdmin,
 } from "@/server/services/department-service";
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const token = (await cookies()).get("session")?.value;
     await requireRouteAccess(token, "PATCH", "/api/v1/admin/departments/[id]");
@@ -32,10 +29,7 @@ export async function PATCH(
   }
 }
 
-export async function DELETE(
-  _request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const token = (await cookies()).get("session")?.value;
     await requireRouteAccess(token, "DELETE", "/api/v1/admin/departments/[id]");

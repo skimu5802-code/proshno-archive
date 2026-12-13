@@ -14,11 +14,7 @@ function clientIp(headerList: Headers): string | undefined {
 
 export async function POST(request: Request) {
   try {
-    await requireRouteAccess(
-      (await cookies()).get("session")?.value,
-      "POST",
-      "/api/v1/contact",
-    );
+    await requireRouteAccess((await cookies()).get("session")?.value, "POST", "/api/v1/contact");
     const body: unknown = await request.json();
     await sendContactMessage(body, clientIp(await headers()));
     return apiSuccess({ message: messages.contact.successBody });

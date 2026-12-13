@@ -139,7 +139,9 @@ function HighlightedText({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, index)}
-      <mark className="bg-primary-soft text-primary">{text.slice(index, index + needle.length)}</mark>
+      <mark className="bg-primary-soft text-primary">
+        {text.slice(index, index + needle.length)}
+      </mark>
       {text.slice(index + needle.length)}
     </>
   );
@@ -174,16 +176,12 @@ export function SearchField({
   const [error, setError] = useState(false);
   const [data, setData] = useState<SearchSuggestionsData | null>(null);
   const [activeIndex, setActiveIndex] = useState(-1);
-  const [recents, setRecents] = useState<string[]>([]);
+  const [recents, setRecents] = useState<string[]>(() => readRecents());
 
   const options = data ? buildOptions(data) : [];
   const hasResults = options.length > 0;
   const normalizedQuery = normalizeQuery(query);
   const showEmptyState = open && normalizedQuery.length > 0 && !loading && !error && !hasResults;
-
-  useEffect(() => {
-    setRecents(readRecents());
-  }, []);
 
   useEffect(() => {
     if (autoFocus) {
@@ -379,7 +377,9 @@ export function SearchField({
   };
 
   const activeDescendant =
-    open && activeIndex >= 0 && options[activeIndex] ? `${listboxId}-${options[activeIndex].id}` : undefined;
+    open && activeIndex >= 0 && options[activeIndex]
+      ? `${listboxId}-${options[activeIndex].id}`
+      : undefined;
 
   const groupLabel = (group: SearchOption["group"]) =>
     group === "courses"
@@ -425,7 +425,9 @@ export function SearchField({
                   <HighlightedText text={option.primary} query={query} />
                 </span>
                 {option.secondary ? (
-                  <span className="block truncate text-small text-text-muted">{option.secondary}</span>
+                  <span className="block truncate text-small text-text-muted">
+                    {option.secondary}
+                  </span>
                 ) : null}
               </span>
               {option.code ? (
@@ -515,7 +517,9 @@ export function SearchField({
               {recents.length > 0 ? (
                 <div>
                   <div className="flex items-center justify-between gap-2 px-1">
-                    <p className="text-caption font-semibold text-text-muted">{messages.search.recentTitle}</p>
+                    <p className="text-caption font-semibold text-text-muted">
+                      {messages.search.recentTitle}
+                    </p>
                     <button
                       type="button"
                       onMouseDown={(event) => event.preventDefault()}
@@ -606,7 +610,9 @@ export function SearchField({
                 <Link
                   href={`/search?q=${encodeURIComponent(normalizedQuery)}`}
                   onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => navigateTo(`/search?q=${encodeURIComponent(normalizedQuery)}`, normalizedQuery)}
+                  onClick={() =>
+                    navigateTo(`/search?q=${encodeURIComponent(normalizedQuery)}`, normalizedQuery)
+                  }
                   className="inline-flex min-h-11 items-center gap-1 rounded-control text-small font-medium text-primary focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {messages.search.seeAllResults}

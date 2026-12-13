@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { DownloadButton } from "@/components/public/download-button";
+import { DownloadButton, type DownloadButtonState } from "@/components/public/download-button";
 import { FormatChip, type QuestionFormat } from "@/components/shared/format-chip";
 import { formatBytes } from "@/lib/format";
 import { messages } from "@/lib/messages";
@@ -32,7 +32,7 @@ export function QuestionRow({
   downloadState,
 }: {
   question: QuestionRowData;
-  downloadState?: "guest" | "unverified" | "ready" | "pending" | "done" | "limit" | "error";
+  downloadState?: DownloadButtonState;
 }) {
   const pdfSize = question.pdfSizeBytes ? formatBytes(BigInt(question.pdfSizeBytes)) : null;
 

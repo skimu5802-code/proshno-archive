@@ -128,6 +128,24 @@ model Download {
   @@map("downloads")
 }
 
+/// Single-use download URL tokens (B3): hashed, 30s expiry, used-flag. See db/0042_download_tokens.sql.
+model DownloadToken {
+  id             BigInt       @id @default(autoincrement())
+  tokenHash      String       @unique(map: "uq_download_tokens_hash") @map("token_hash")
+  userId         BigInt       @map("user_id")
+  questionFileId BigInt       @map("question_file_id")
+  format         FileFormat
+  expiresAt      DateTime     @map("expires_at") @db.Timestamptz(6)
+  usedAt         DateTime?    @map("used_at") @db.Timestamptz(6)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  questionFiles  QuestionFile @relation(fields: [questionFileId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users          User         @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([userId, createdAt(sort: Desc)], map: "ix_download_tokens_user_created")
+  @@index([expiresAt], map: "ix_download_tokens_expires")
+  @@map("download_tokens")
+}
+
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
 model Exam {
@@ -274,6 +292,7 @@ model QuestionFile {
   updatedAt    DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
   deletedAt    DateTime?  @map("deleted_at") @db.Timestamptz(6)
   downloads    Download[]
+  downloadTokens DownloadToken[]
   questions    Question   @relation(fields: [questionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   users        User       @relation(fields: [uploadedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
@@ -398,6 +417,7 @@ model User {
   auditLogs                    AuditLog[]
   authTokens                   AuthToken[]
   downloads                    Download[]
+  downloadTokens               DownloadToken[]
   importJobs                   ImportJob[]
   assignedByManagerDepartments ManagerDepartment[] @relation("manager_departments_assigned_byTousers")
   userManagerDepartments       ManagerDepartment[] @relation("manager_departments_user_idTousers")

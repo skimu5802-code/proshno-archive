@@ -22,9 +22,7 @@ export async function LoginFormWrapper({
   const next = safeNextPath((await searchParams).next);
   const googleEnabled = await isGoogleLoginEnabled();
 
-  return (
-    <LoginForm next={next} googleEnabled={googleEnabled} />
-  );
+  return <LoginForm next={next} googleEnabled={googleEnabled} />;
 }
 
 export default async function LoginPageContent({
@@ -33,7 +31,15 @@ export default async function LoginPageContent({
   searchParams: Promise<{ next?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={<div className="animate-pulse space-y-4"><div className="h-8 bg-muted rounded" /><div className="h-8 bg-muted rounded" /><div className="h-12 bg-muted rounded" /></div>}>
+    <Suspense
+      fallback={
+        <div className="animate-pulse space-y-4">
+          <div className="h-8 bg-muted rounded" />
+          <div className="h-8 bg-muted rounded" />
+          <div className="h-12 bg-muted rounded" />
+        </div>
+      }
+    >
       <LoginFormWrapper searchParams={searchParams} />
     </Suspense>
   );

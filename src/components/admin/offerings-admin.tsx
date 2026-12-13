@@ -18,11 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Select,
   SelectContent,
@@ -113,9 +109,12 @@ const emptyOfferingForm: OfferingFormState = {
 
 function yearLabel(year: number): string {
   return (
-    [messages.adminOfferings.year1, messages.adminOfferings.year2, messages.adminOfferings.year3, messages.adminOfferings.year4][
-      year - 1
-    ] ?? String(year)
+    [
+      messages.adminOfferings.year1,
+      messages.adminOfferings.year2,
+      messages.adminOfferings.year3,
+      messages.adminOfferings.year4,
+    ][year - 1] ?? String(year)
   );
 }
 
@@ -233,11 +232,25 @@ export function OfferingsAdmin() {
   }, [page, facultyId, programId, academicYear]);
 
   useEffect(() => {
-    void load();
+    let cancelled = false;
+    void (async () => {
+      if (cancelled) return;
+      await load();
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [load]);
 
   useEffect(() => {
-    setSearchInput(search);
+    let cancelled = false;
+    void (async () => {
+      if (cancelled) return;
+      setSearchInput(search);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [search]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -633,7 +646,11 @@ export function OfferingsAdmin() {
       ) : rows.length === 0 || departments.length === 0 ? (
         <EmptyState
           icon={<BookOpen aria-hidden="true" />}
-          title={hasFilters ? messages.adminOfferings.matrixSearchEmptyTitle : messages.adminOfferings.matrixEmptyTitle}
+          title={
+            hasFilters
+              ? messages.adminOfferings.matrixSearchEmptyTitle
+              : messages.adminOfferings.matrixEmptyTitle
+          }
           description={
             hasFilters
               ? messages.adminOfferings.matrixSearchEmptyHint
@@ -666,7 +683,9 @@ export function OfferingsAdmin() {
                           aria-label={`${messages.adminOfferings.bulkDepartments}: ${dept.nameBn}`}
                         />
                         <span className="min-w-0">
-                          <span className="block truncate font-medium text-text">{dept.nameBn}</span>
+                          <span className="block truncate font-medium text-text">
+                            {dept.nameBn}
+                          </span>
                           <span className="block truncate text-caption text-text-muted" lang="en">
                             {dept.code}
                           </span>
@@ -678,7 +697,10 @@ export function OfferingsAdmin() {
               </thead>
               <tbody>
                 {filteredRows.map((course) => (
-                  <tr key={course.id} className="border-b border-border last:border-b-0 hover:bg-surface">
+                  <tr
+                    key={course.id}
+                    className="border-b border-border last:border-b-0 hover:bg-surface"
+                  >
                     <th
                       scope="row"
                       className="sticky left-0 z-10 bg-bg px-4 py-3 text-left font-normal"
@@ -724,8 +746,11 @@ export function OfferingsAdmin() {
                                 ) : (
                                   cellOfferings.map((offering) => (
                                     <Badge key={offering.id} variant="primary">
-                                      {offering.programs.nameBn} · {yearLabel(offering.academicYear)}
-                                      {offering.semester ? ` · ${semesterLabel(offering.semester)}` : ""}
+                                      {offering.programs.nameBn} ·{" "}
+                                      {yearLabel(offering.academicYear)}
+                                      {offering.semester
+                                        ? ` · ${semesterLabel(offering.semester)}`
+                                        : ""}
                                     </Badge>
                                   ))
                                 )}
@@ -747,8 +772,11 @@ export function OfferingsAdmin() {
                                         className="flex items-center gap-2 rounded-control border border-border bg-surface px-2 py-1"
                                       >
                                         <span className="min-w-0 flex-1 truncate text-caption text-text">
-                                          {offering.programs.nameBn} · {yearLabel(offering.academicYear)}
-                                          {offering.semester ? ` · ${semesterLabel(offering.semester)}` : ""}
+                                          {offering.programs.nameBn} ·{" "}
+                                          {yearLabel(offering.academicYear)}
+                                          {offering.semester
+                                            ? ` · ${semesterLabel(offering.semester)}`
+                                            : ""}
                                           {offering.syllabusSession ? (
                                             <>
                                               {" · "}
@@ -846,12 +874,13 @@ export function OfferingsAdmin() {
                           {course.nameBn ?? "—"}
                         </span>
                       </span>
-                      <Badge variant="neutral">
-                        {bn.format(course.courseOfferings.length)}
-                      </Badge>
+                      <Badge variant="neutral">{bn.format(course.courseOfferings.length)}</Badge>
                       <ChevronDown
                         aria-hidden="true"
-                        className={cn("size-5 shrink-0 text-text-muted transition-transform", isOpen && "rotate-180")}
+                        className={cn(
+                          "size-5 shrink-0 text-text-muted transition-transform",
+                          isOpen && "rotate-180",
+                        )}
                       />
                     </button>
                     {isOpen ? (
@@ -879,8 +908,11 @@ export function OfferingsAdmin() {
                                       {dept?.nameBn ?? "—"}
                                     </span>
                                     <span className="block truncate text-caption text-text-muted">
-                                      {offering.programs.nameBn} · {yearLabel(offering.academicYear)}
-                                      {offering.semester ? ` · ${semesterLabel(offering.semester)}` : ""}
+                                      {offering.programs.nameBn} ·{" "}
+                                      {yearLabel(offering.academicYear)}
+                                      {offering.semester
+                                        ? ` · ${semesterLabel(offering.semester)}`
+                                        : ""}
                                       {offering.syllabusSession ? (
                                         <>
                                           {" · "}

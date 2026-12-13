@@ -11,6 +11,26 @@ export interface AuditWrite {
 }
 
 /** Append-only audit row. Call inside the mutation transaction when one exists. */
+export async function writeDownloadAudit(input: {
+  userId: bigint;
+  questionFileId: bigint;
+  format: "pdf" | "docx" | "md";
+  priceAtDownload: string;
+}): Promise<void> {
+  await getPrisma().auditLog.create({
+    data: {
+      actorId: input.userId,
+      action: "download.created",
+      entityType: "question_file",
+      entityId: input.questionFileId.toString(),
+      afterData: {
+        format: input.format,
+        price_at_download: input.priceAtDownload,
+      },
+    },
+  });
+}
+
 export function writeAudit(tx: Prisma.TransactionClient, data: AuditWrite) {
   return tx.auditLog.create({
     data: {

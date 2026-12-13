@@ -24,7 +24,9 @@ function listRouteFiles(dir: string): string[] {
 /** Derives "METHOD /api/v1/path" from every route file so a new route cannot bypass the policy. */
 function routesOnDisk(): string[] {
   return listRouteFiles(API_DIR).flatMap((file) => {
-    const routePath = relative(API_DIR, file).replace(/\\/g, "/").replace(/\/route\.ts$/, "");
+    const routePath = relative(API_DIR, file)
+      .replace(/\\/g, "/")
+      .replace(/\/route\.ts$/, "");
     const source = readFileSync(file, "utf8");
     return [...source.matchAll(/export async function (GET|POST|PUT|PATCH|DELETE)\s*\(/g)].map(
       (match) => `${match[1]} /api/v1/${routePath}`,

@@ -7,11 +7,7 @@ import { loginSchema } from "@/server/validators/auth";
 
 export async function POST(request: Request) {
   try {
-    await requireRouteAccess(
-      (await cookies()).get("session")?.value,
-      "POST",
-      "/api/v1/auth/login",
-    );
+    await requireRouteAccess((await cookies()).get("session")?.value, "POST", "/api/v1/auth/login");
     const body: unknown = await request.json();
     const parsed = loginSchema.safeParse(body);
     if (!parsed.success) {

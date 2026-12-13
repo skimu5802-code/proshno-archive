@@ -323,6 +323,7 @@ export type UserWhereInput = {
   auditLogs?: Prisma.AuditLogListRelationFilter
   authTokens?: Prisma.AuthTokenListRelationFilter
   downloads?: Prisma.DownloadListRelationFilter
+  downloadTokens?: Prisma.DownloadTokenListRelationFilter
   importJobs?: Prisma.ImportJobListRelationFilter
   assignedByManagerDepartments?: Prisma.ManagerDepartmentListRelationFilter
   userManagerDepartments?: Prisma.ManagerDepartmentListRelationFilter
@@ -359,6 +360,7 @@ export type UserOrderByWithRelationInput = {
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
   authTokens?: Prisma.AuthTokenOrderByRelationAggregateInput
   downloads?: Prisma.DownloadOrderByRelationAggregateInput
+  downloadTokens?: Prisma.DownloadTokenOrderByRelationAggregateInput
   importJobs?: Prisma.ImportJobOrderByRelationAggregateInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentOrderByRelationAggregateInput
   userManagerDepartments?: Prisma.ManagerDepartmentOrderByRelationAggregateInput
@@ -398,6 +400,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   auditLogs?: Prisma.AuditLogListRelationFilter
   authTokens?: Prisma.AuthTokenListRelationFilter
   downloads?: Prisma.DownloadListRelationFilter
+  downloadTokens?: Prisma.DownloadTokenListRelationFilter
   importJobs?: Prisma.ImportJobListRelationFilter
   assignedByManagerDepartments?: Prisma.ManagerDepartmentListRelationFilter
   userManagerDepartments?: Prisma.ManagerDepartmentListRelationFilter
@@ -481,6 +484,7 @@ export type UserCreateInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutUserInput
@@ -517,6 +521,7 @@ export type UserUncheckedCreateInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadUncheckedCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobUncheckedCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutUserInput
@@ -551,6 +556,7 @@ export type UserUpdateInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutUserNestedInput
@@ -587,6 +593,7 @@ export type UserUncheckedUpdateInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUncheckedUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUncheckedUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutUserNestedInput
@@ -838,6 +845,20 @@ export type UserUpdateOneRequiredWithoutDownloadsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDownloadsInput, Prisma.UserUpdateWithoutDownloadsInput>, Prisma.UserUncheckedUpdateWithoutDownloadsInput>
 }
 
+export type UserCreateNestedOneWithoutDownloadTokensInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDownloadTokensInput, Prisma.UserUncheckedCreateWithoutDownloadTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDownloadTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutDownloadTokensNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDownloadTokensInput, Prisma.UserUncheckedCreateWithoutDownloadTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDownloadTokensInput
+  upsert?: Prisma.UserUpsertWithoutDownloadTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDownloadTokensInput, Prisma.UserUpdateWithoutDownloadTokensInput>, Prisma.UserUncheckedUpdateWithoutDownloadTokensInput>
+}
+
 export type UserCreateNestedOneWithoutImportJobsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutImportJobsInput, Prisma.UserUncheckedCreateWithoutImportJobsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutImportJobsInput
@@ -1037,6 +1058,7 @@ export type UserCreateWithoutAuditLogsInput = {
   deletedAt?: Date | string | null
   authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutUserInput
@@ -1072,6 +1094,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   deletedAt?: Date | string | null
   authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadUncheckedCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobUncheckedCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutUserInput
@@ -1121,6 +1144,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   authTokens?: Prisma.AuthTokenUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutUserNestedInput
@@ -1156,6 +1180,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUncheckedUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUncheckedUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutUserNestedInput
@@ -1189,6 +1214,7 @@ export type UserCreateWithoutAuthTokensInput = {
   deletedAt?: Date | string | null
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutUserInput
@@ -1224,6 +1250,7 @@ export type UserUncheckedCreateWithoutAuthTokensInput = {
   deletedAt?: Date | string | null
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadUncheckedCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobUncheckedCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutUserInput
@@ -1273,6 +1300,7 @@ export type UserUpdateWithoutAuthTokensInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutUserNestedInput
@@ -1308,6 +1336,7 @@ export type UserUncheckedUpdateWithoutAuthTokensInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUncheckedUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUncheckedUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutUserNestedInput
@@ -1342,6 +1371,7 @@ export type UserCreateWithoutDepartmentsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutUserInput
@@ -1376,6 +1406,7 @@ export type UserUncheckedCreateWithoutDepartmentsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadUncheckedCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobUncheckedCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutUserInput
@@ -1458,6 +1489,7 @@ export type UserCreateWithoutDownloadsInput = {
   deletedAt?: Date | string | null
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutUserInput
@@ -1493,6 +1525,7 @@ export type UserUncheckedCreateWithoutDownloadsInput = {
   deletedAt?: Date | string | null
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobUncheckedCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutUserInput
@@ -1542,6 +1575,7 @@ export type UserUpdateWithoutDownloadsInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutUserNestedInput
@@ -1577,6 +1611,163 @@ export type UserUncheckedUpdateWithoutDownloadsInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedUpdateManyWithoutUsersNestedInput
+  importJobs?: Prisma.ImportJobUncheckedUpdateManyWithoutUsersNestedInput
+  assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
+  userManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUsersNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutUsersNestedInput
+  questionFiles?: Prisma.QuestionFileUncheckedUpdateManyWithoutUsersNestedInput
+  reviewedQuestions?: Prisma.QuestionUncheckedUpdateManyWithoutReviewedByUserNestedInput
+  uploadedQuestions?: Prisma.QuestionUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUsersNestedInput
+  siteSettings?: Prisma.SiteSettingUncheckedUpdateManyWithoutUsersNestedInput
+  takedownRequests?: Prisma.TakedownRequestUncheckedUpdateManyWithoutUsersNestedInput
+  twoFactor?: Prisma.TwoFactorUncheckedUpdateOneWithoutUsersNestedInput
+}
+
+export type UserCreateWithoutDownloadTokensInput = {
+  id?: bigint | number
+  publicId: string
+  name: string
+  email: string
+  emailVerifiedAt?: Date | string | null
+  phone?: string | null
+  phoneVerified?: boolean
+  passwordHash?: string | null
+  role?: $Enums.UserRole
+  academicYear?: number | null
+  collegeName?: string | null
+  isActive?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUsersInput
+  authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUsersInput
+  downloads?: Prisma.DownloadCreateNestedManyWithoutUsersInput
+  importJobs?: Prisma.ImportJobCreateNestedManyWithoutUsersInput
+  assignedByManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutAssignedByUserInput
+  userManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUsersInput
+  orders?: Prisma.OrderCreateNestedManyWithoutUsersInput
+  questionFiles?: Prisma.QuestionFileCreateNestedManyWithoutUsersInput
+  reviewedQuestions?: Prisma.QuestionCreateNestedManyWithoutReviewedByUserInput
+  uploadedQuestions?: Prisma.QuestionCreateNestedManyWithoutUploadedByUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUsersInput
+  siteSettings?: Prisma.SiteSettingCreateNestedManyWithoutUsersInput
+  takedownRequests?: Prisma.TakedownRequestCreateNestedManyWithoutUsersInput
+  twoFactor?: Prisma.TwoFactorCreateNestedOneWithoutUsersInput
+  departments?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+}
+
+export type UserUncheckedCreateWithoutDownloadTokensInput = {
+  id?: bigint | number
+  publicId: string
+  name: string
+  email: string
+  emailVerifiedAt?: Date | string | null
+  phone?: string | null
+  phoneVerified?: boolean
+  passwordHash?: string | null
+  role?: $Enums.UserRole
+  departmentId?: bigint | number | null
+  academicYear?: number | null
+  collegeName?: string | null
+  isActive?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUsersInput
+  authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUsersInput
+  downloads?: Prisma.DownloadUncheckedCreateNestedManyWithoutUsersInput
+  importJobs?: Prisma.ImportJobUncheckedCreateNestedManyWithoutUsersInput
+  assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutAssignedByUserInput
+  userManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUsersInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUsersInput
+  questionFiles?: Prisma.QuestionFileUncheckedCreateNestedManyWithoutUsersInput
+  reviewedQuestions?: Prisma.QuestionUncheckedCreateNestedManyWithoutReviewedByUserInput
+  uploadedQuestions?: Prisma.QuestionUncheckedCreateNestedManyWithoutUploadedByUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUsersInput
+  siteSettings?: Prisma.SiteSettingUncheckedCreateNestedManyWithoutUsersInput
+  takedownRequests?: Prisma.TakedownRequestUncheckedCreateNestedManyWithoutUsersInput
+  twoFactor?: Prisma.TwoFactorUncheckedCreateNestedOneWithoutUsersInput
+}
+
+export type UserCreateOrConnectWithoutDownloadTokensInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDownloadTokensInput, Prisma.UserUncheckedCreateWithoutDownloadTokensInput>
+}
+
+export type UserUpsertWithoutDownloadTokensInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDownloadTokensInput, Prisma.UserUncheckedUpdateWithoutDownloadTokensInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDownloadTokensInput, Prisma.UserUncheckedCreateWithoutDownloadTokensInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutDownloadTokensInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDownloadTokensInput, Prisma.UserUncheckedUpdateWithoutDownloadTokensInput>
+}
+
+export type UserUpdateWithoutDownloadTokensInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  academicYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  collegeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUsersNestedInput
+  authTokens?: Prisma.AuthTokenUpdateManyWithoutUsersNestedInput
+  downloads?: Prisma.DownloadUpdateManyWithoutUsersNestedInput
+  importJobs?: Prisma.ImportJobUpdateManyWithoutUsersNestedInput
+  assignedByManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutAssignedByUserNestedInput
+  userManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUsersNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutUsersNestedInput
+  questionFiles?: Prisma.QuestionFileUpdateManyWithoutUsersNestedInput
+  reviewedQuestions?: Prisma.QuestionUpdateManyWithoutReviewedByUserNestedInput
+  uploadedQuestions?: Prisma.QuestionUpdateManyWithoutUploadedByUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUsersNestedInput
+  siteSettings?: Prisma.SiteSettingUpdateManyWithoutUsersNestedInput
+  takedownRequests?: Prisma.TakedownRequestUpdateManyWithoutUsersNestedInput
+  twoFactor?: Prisma.TwoFactorUpdateOneWithoutUsersNestedInput
+  departments?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDownloadTokensInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  departmentId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  academicYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  collegeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUsersNestedInput
+  authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUsersNestedInput
+  downloads?: Prisma.DownloadUncheckedUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUncheckedUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutUserNestedInput
@@ -1611,6 +1802,7 @@ export type UserCreateWithoutImportJobsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutUserInput
   oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUsersInput
@@ -1646,6 +1838,7 @@ export type UserUncheckedCreateWithoutImportJobsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadUncheckedCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutUserInput
   oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUsersInput
@@ -1695,6 +1888,7 @@ export type UserUpdateWithoutImportJobsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutUserNestedInput
   oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUsersNestedInput
@@ -1730,6 +1924,7 @@ export type UserUncheckedUpdateWithoutImportJobsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUncheckedUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutUserNestedInput
   oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUsersNestedInput
@@ -1763,6 +1958,7 @@ export type UserCreateWithoutAssignedByManagerDepartmentsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobCreateNestedManyWithoutUsersInput
   userManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutUserInput
   oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUsersInput
@@ -1798,6 +1994,7 @@ export type UserUncheckedCreateWithoutAssignedByManagerDepartmentsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadUncheckedCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobUncheckedCreateNestedManyWithoutUsersInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutUserInput
   oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUsersInput
@@ -1836,6 +2033,7 @@ export type UserCreateWithoutUserManagerDepartmentsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutAssignedByUserInput
   oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUsersInput
@@ -1871,6 +2069,7 @@ export type UserUncheckedCreateWithoutUserManagerDepartmentsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadUncheckedCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobUncheckedCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutAssignedByUserInput
   oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUsersInput
@@ -1920,6 +2119,7 @@ export type UserUpdateWithoutAssignedByManagerDepartmentsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUpdateManyWithoutUsersNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutUserNestedInput
   oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUsersNestedInput
@@ -1955,6 +2155,7 @@ export type UserUncheckedUpdateWithoutAssignedByManagerDepartmentsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUncheckedUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUncheckedUpdateManyWithoutUsersNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutUserNestedInput
   oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUsersNestedInput
@@ -1999,6 +2200,7 @@ export type UserUpdateWithoutUserManagerDepartmentsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutAssignedByUserNestedInput
   oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUsersNestedInput
@@ -2034,6 +2236,7 @@ export type UserUncheckedUpdateWithoutUserManagerDepartmentsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUncheckedUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUncheckedUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
   oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUsersNestedInput
@@ -2067,6 +2270,7 @@ export type UserCreateWithoutOauthAccountsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutUserInput
@@ -2102,6 +2306,7 @@ export type UserUncheckedCreateWithoutOauthAccountsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadUncheckedCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobUncheckedCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutUserInput
@@ -2151,6 +2356,7 @@ export type UserUpdateWithoutOauthAccountsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutUserNestedInput
@@ -2186,6 +2392,7 @@ export type UserUncheckedUpdateWithoutOauthAccountsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUncheckedUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUncheckedUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutUserNestedInput
@@ -2219,6 +2426,7 @@ export type UserCreateWithoutOrdersInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutUserInput
@@ -2254,6 +2462,7 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadUncheckedCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobUncheckedCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutUserInput
@@ -2303,6 +2512,7 @@ export type UserUpdateWithoutOrdersInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutUserNestedInput
@@ -2338,6 +2548,7 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUncheckedUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUncheckedUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutUserNestedInput
@@ -2371,6 +2582,7 @@ export type UserCreateWithoutQuestionFilesInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutUserInput
@@ -2406,6 +2618,7 @@ export type UserUncheckedCreateWithoutQuestionFilesInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadUncheckedCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobUncheckedCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutUserInput
@@ -2455,6 +2668,7 @@ export type UserUpdateWithoutQuestionFilesInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutUserNestedInput
@@ -2490,6 +2704,7 @@ export type UserUncheckedUpdateWithoutQuestionFilesInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUncheckedUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUncheckedUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutUserNestedInput
@@ -2523,6 +2738,7 @@ export type UserCreateWithoutReviewedQuestionsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutUserInput
@@ -2558,6 +2774,7 @@ export type UserUncheckedCreateWithoutReviewedQuestionsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadUncheckedCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobUncheckedCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutUserInput
@@ -2596,6 +2813,7 @@ export type UserCreateWithoutUploadedQuestionsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutUserInput
@@ -2631,6 +2849,7 @@ export type UserUncheckedCreateWithoutUploadedQuestionsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadUncheckedCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobUncheckedCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutUserInput
@@ -2680,6 +2899,7 @@ export type UserUpdateWithoutReviewedQuestionsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutUserNestedInput
@@ -2715,6 +2935,7 @@ export type UserUncheckedUpdateWithoutReviewedQuestionsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUncheckedUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUncheckedUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutUserNestedInput
@@ -2759,6 +2980,7 @@ export type UserUpdateWithoutUploadedQuestionsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutUserNestedInput
@@ -2794,6 +3016,7 @@ export type UserUncheckedUpdateWithoutUploadedQuestionsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUncheckedUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUncheckedUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutUserNestedInput
@@ -2827,6 +3050,7 @@ export type UserCreateWithoutSessionsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutUserInput
@@ -2862,6 +3086,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadUncheckedCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobUncheckedCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutUserInput
@@ -2911,6 +3136,7 @@ export type UserUpdateWithoutSessionsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutUserNestedInput
@@ -2946,6 +3172,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUncheckedUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUncheckedUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutUserNestedInput
@@ -2979,6 +3206,7 @@ export type UserCreateWithoutSiteSettingsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutUserInput
@@ -3014,6 +3242,7 @@ export type UserUncheckedCreateWithoutSiteSettingsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadUncheckedCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobUncheckedCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutUserInput
@@ -3063,6 +3292,7 @@ export type UserUpdateWithoutSiteSettingsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutUserNestedInput
@@ -3098,6 +3328,7 @@ export type UserUncheckedUpdateWithoutSiteSettingsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUncheckedUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUncheckedUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutUserNestedInput
@@ -3131,6 +3362,7 @@ export type UserCreateWithoutTakedownRequestsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutUserInput
@@ -3166,6 +3398,7 @@ export type UserUncheckedCreateWithoutTakedownRequestsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadUncheckedCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobUncheckedCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutUserInput
@@ -3215,6 +3448,7 @@ export type UserUpdateWithoutTakedownRequestsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutUserNestedInput
@@ -3250,6 +3484,7 @@ export type UserUncheckedUpdateWithoutTakedownRequestsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUncheckedUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUncheckedUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutUserNestedInput
@@ -3283,6 +3518,7 @@ export type UserCreateWithoutTwoFactorInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentCreateNestedManyWithoutUserInput
@@ -3318,6 +3554,7 @@ export type UserUncheckedCreateWithoutTwoFactorInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUsersInput
   authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUsersInput
   downloads?: Prisma.DownloadUncheckedCreateNestedManyWithoutUsersInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedCreateNestedManyWithoutUsersInput
   importJobs?: Prisma.ImportJobUncheckedCreateNestedManyWithoutUsersInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutAssignedByUserInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedCreateNestedManyWithoutUserInput
@@ -3367,6 +3604,7 @@ export type UserUpdateWithoutTwoFactorInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutUserNestedInput
@@ -3402,6 +3640,7 @@ export type UserUncheckedUpdateWithoutTwoFactorInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUncheckedUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUncheckedUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutUserNestedInput
@@ -3454,6 +3693,7 @@ export type UserUpdateWithoutDepartmentsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUpdateManyWithoutUserNestedInput
@@ -3488,6 +3728,7 @@ export type UserUncheckedUpdateWithoutDepartmentsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUsersNestedInput
   authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUsersNestedInput
   downloads?: Prisma.DownloadUncheckedUpdateManyWithoutUsersNestedInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedUpdateManyWithoutUsersNestedInput
   importJobs?: Prisma.ImportJobUncheckedUpdateManyWithoutUsersNestedInput
   assignedByManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
   userManagerDepartments?: Prisma.ManagerDepartmentUncheckedUpdateManyWithoutUserNestedInput
@@ -3530,6 +3771,7 @@ export type UserCountOutputType = {
   auditLogs: number
   authTokens: number
   downloads: number
+  downloadTokens: number
   importJobs: number
   assignedByManagerDepartments: number
   userManagerDepartments: number
@@ -3547,6 +3789,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
   authTokens?: boolean | UserCountOutputTypeCountAuthTokensArgs
   downloads?: boolean | UserCountOutputTypeCountDownloadsArgs
+  downloadTokens?: boolean | UserCountOutputTypeCountDownloadTokensArgs
   importJobs?: boolean | UserCountOutputTypeCountImportJobsArgs
   assignedByManagerDepartments?: boolean | UserCountOutputTypeCountAssignedByManagerDepartmentsArgs
   userManagerDepartments?: boolean | UserCountOutputTypeCountUserManagerDepartmentsArgs
@@ -3589,6 +3832,13 @@ export type UserCountOutputTypeCountAuthTokensArgs<ExtArgs extends runtime.Types
  */
 export type UserCountOutputTypeCountDownloadsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.DownloadWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountDownloadTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DownloadTokenWhereInput
 }
 
 /**
@@ -3690,6 +3940,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   authTokens?: boolean | Prisma.User$authTokensArgs<ExtArgs>
   downloads?: boolean | Prisma.User$downloadsArgs<ExtArgs>
+  downloadTokens?: boolean | Prisma.User$downloadTokensArgs<ExtArgs>
   importJobs?: boolean | Prisma.User$importJobsArgs<ExtArgs>
   assignedByManagerDepartments?: boolean | Prisma.User$assignedByManagerDepartmentsArgs<ExtArgs>
   userManagerDepartments?: boolean | Prisma.User$userManagerDepartmentsArgs<ExtArgs>
@@ -3773,6 +4024,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   authTokens?: boolean | Prisma.User$authTokensArgs<ExtArgs>
   downloads?: boolean | Prisma.User$downloadsArgs<ExtArgs>
+  downloadTokens?: boolean | Prisma.User$downloadTokensArgs<ExtArgs>
   importJobs?: boolean | Prisma.User$importJobsArgs<ExtArgs>
   assignedByManagerDepartments?: boolean | Prisma.User$assignedByManagerDepartmentsArgs<ExtArgs>
   userManagerDepartments?: boolean | Prisma.User$userManagerDepartmentsArgs<ExtArgs>
@@ -3801,6 +4053,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
     authTokens: Prisma.$AuthTokenPayload<ExtArgs>[]
     downloads: Prisma.$DownloadPayload<ExtArgs>[]
+    downloadTokens: Prisma.$DownloadTokenPayload<ExtArgs>[]
     importJobs: Prisma.$ImportJobPayload<ExtArgs>[]
     assignedByManagerDepartments: Prisma.$ManagerDepartmentPayload<ExtArgs>[]
     userManagerDepartments: Prisma.$ManagerDepartmentPayload<ExtArgs>[]
@@ -4230,6 +4483,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   auditLogs<T extends Prisma.User$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   authTokens<T extends Prisma.User$authTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$authTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   downloads<T extends Prisma.User$downloadsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$downloadsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DownloadPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  downloadTokens<T extends Prisma.User$downloadTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$downloadTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DownloadTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   importJobs<T extends Prisma.User$importJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$importJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ImportJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignedByManagerDepartments<T extends Prisma.User$assignedByManagerDepartmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedByManagerDepartmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ManagerDepartmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   userManagerDepartments<T extends Prisma.User$userManagerDepartmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$userManagerDepartmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ManagerDepartmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4759,6 +5013,30 @@ export type User$downloadsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.DownloadScalarFieldEnum | Prisma.DownloadScalarFieldEnum[]
+}
+
+/**
+ * User.downloadTokens
+ */
+export type User$downloadTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DownloadToken
+   */
+  select?: Prisma.DownloadTokenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DownloadToken
+   */
+  omit?: Prisma.DownloadTokenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DownloadTokenInclude<ExtArgs> | null
+  where?: Prisma.DownloadTokenWhereInput
+  orderBy?: Prisma.DownloadTokenOrderByWithRelationInput | Prisma.DownloadTokenOrderByWithRelationInput[]
+  cursor?: Prisma.DownloadTokenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DownloadTokenScalarFieldEnum | Prisma.DownloadTokenScalarFieldEnum[]
 }
 
 /**

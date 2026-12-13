@@ -4,7 +4,6 @@ import { QuestionCard, type QuestionCardData } from "@/components/public/questio
 import { messages } from "@/lib/messages";
 
 const baseQuestion: QuestionCardData = {
-  id: "1",
   slug: "eco-101-2024",
   variant: "",
   courseCode: "ECO 101",

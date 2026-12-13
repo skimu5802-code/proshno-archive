@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Inbox, SearchX } from "lucide-react";
 import { CourseCard, CourseCardSkeleton } from "@/components/public/course-card";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Breadcrumb } from "@/components/shared/breadcrumb";
@@ -40,17 +41,13 @@ function buildHref(
   return programYearPath(departmentSlug, programSlug, year, params);
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: PageParams;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: PageParams }): Promise<Metadata> {
   const { slug, program, year: yearRaw } = await params;
   const siteUrl = getEnv().APP_URL;
   const year = parseYear(yearRaw);
   const fallbackTitle = `${program} ${messages.programYearPage.metaTitleSuffix}`;
-  let title = fallbackTitle;
-  let description = messages.programYearPage.metaDescription;
+  let title: string = fallbackTitle;
+  let description: string = messages.programYearPage.metaDescription;
   if (year !== null) {
     try {
       const result: ProgramYearResult = await getProgramYearPage(slug, program, year, {});
@@ -217,7 +214,11 @@ async function ProgramYearContent({
         </div>
 
         {showSemesters ? (
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label={messages.programYearPage.semesterLabel}>
+          <div
+            className="flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label={messages.programYearPage.semesterLabel}
+          >
             <Link
               href={buildHref(result.department.slug, result.program.slug, year, {
                 q: activeQuery.q,
@@ -250,7 +251,11 @@ async function ProgramYearContent({
           </div>
         ) : null}
 
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label={messages.programYearPage.sortLabel}>
+        <div
+          className="flex flex-wrap items-center gap-2"
+          role="group"
+          aria-label={messages.programYearPage.sortLabel}
+        >
           {(
             [
               { value: "code", label: messages.programYearPage.sortByCode },
@@ -293,9 +298,7 @@ async function ProgramYearContent({
           action={
             hasActiveFilter ? (
               <Button asChild variant="secondary">
-                <Link
-                  href={buildHref(result.department.slug, result.program.slug, year, {})}
-                >
+                <Link href={buildHref(result.department.slug, result.program.slug, year, {})}>
                   {messages.programYearPage.clearFilters}
                 </Link>
               </Button>

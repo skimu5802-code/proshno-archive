@@ -75,10 +75,7 @@ export function listDepartmentPrograms(departmentId: bigint) {
   });
 }
 
-export function listDepartmentProgramYears(input: {
-  departmentId: bigint;
-  programSlug: string;
-}) {
+export function listDepartmentProgramYears(input: { departmentId: bigint; programSlug: string }) {
   return getPrisma().courseOffering.findMany({
     where: {
       departmentId: input.departmentId,
@@ -102,10 +99,7 @@ export function listDepartmentProgramYears(input: {
   });
 }
 
-export function listPopularCoursesForDepartment(input: {
-  departmentId: bigint;
-  limit: number;
-}) {
+export function listPopularCoursesForDepartment(input: { departmentId: bigint; limit: number }) {
   return getPrisma().course.findMany({
     where: {
       ...publicCourseWhere,
@@ -263,10 +257,7 @@ export function findPublicCourseByNormalizedCode(codeNormalized: string) {
   });
 }
 
-export function listPublishedQuestionsForCourse(input: {
-  courseId: bigint;
-  examYear?: number;
-}) {
+export function listPublishedQuestionsForCourse(input: { courseId: bigint; examYear?: number }) {
   return getPrisma().question.findMany({
     where: {
       courseId: input.courseId,

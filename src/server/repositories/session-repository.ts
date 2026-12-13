@@ -38,7 +38,10 @@ export function markSessionTwoFactorComplete(id: string, at: Date) {
 }
 
 export function revokeSession(id: string, at: Date) {
-  return getPrisma().session.updateMany({ where: { id, revokedAt: null }, data: { revokedAt: at } });
+  return getPrisma().session.updateMany({
+    where: { id, revokedAt: null },
+    data: { revokedAt: at },
+  });
 }
 
 export function listActiveSessions(userId: bigint, now: Date) {

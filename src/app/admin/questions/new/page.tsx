@@ -27,10 +27,7 @@ async function UploadPageContent({ draftId }: { draftId?: string }) {
   }
 
   return (
-    <UploadStepper
-      isSuperAdmin={session.user.role === "super_admin"}
-      initialDraftId={draftId}
-    />
+    <UploadStepper isSuperAdmin={session.user.role === "super_admin"} initialDraftId={draftId} />
   );
 }
 

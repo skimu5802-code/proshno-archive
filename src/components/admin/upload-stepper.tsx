@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   Check,
@@ -121,7 +120,6 @@ export function UploadStepper({
   isSuperAdmin: boolean;
   initialDraftId?: string;
 }) {
-  const router = useRouter();
   const [step, setStep] = useState<Step>(1);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [autosaveState, setAutosaveState] = useState<"idle" | "saving" | "saved">("idle");
@@ -130,8 +128,15 @@ export function UploadStepper({
   const [courseOptions, setCourseOptions] = useState<CourseOption[]>([]);
   const [selectedCourse, setSelectedCourse] = useState<CourseOption | null>(null);
   const [courseSheetOpen, setCourseSheetOpen] = useState(false);
-  const [newCourseForm, setNewCourseForm] = useState({ code: "", nameBn: "", nameEn: "", credit: "" });
-  const [newCourseDuplicate, setNewCourseDuplicate] = useState<{ id: string; code: string } | null>(null);
+  const [newCourseForm, setNewCourseForm] = useState({
+    code: "",
+    nameBn: "",
+    nameEn: "",
+    credit: "",
+  });
+  const [newCourseDuplicate, setNewCourseDuplicate] = useState<{ id: string; code: string } | null>(
+    null,
+  );
   const [creatingCourse, setCreatingCourse] = useState(false);
 
   const [examYear, setExamYear] = useState("");
@@ -140,13 +145,17 @@ export function UploadStepper({
   const [variant, setVariant] = useState("");
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [recentExams, setRecentExams] = useState<ExamOption[]>([]);
-  const [duplicateIdentity, setDuplicateIdentity] = useState<{ id: string; slug: string } | null>(null);
+  const [duplicateIdentity, setDuplicateIdentity] = useState<{ id: string; slug: string } | null>(
+    null,
+  );
 
   const [files, setFiles] = useState<Partial<Record<FileFormat, AttachedFile>>>({});
   const [checks, setChecks] = useState<Partial<Record<FileFormat, FileCheck[]>>>({});
   const [uploading, setUploading] = useState<FileFormat | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
-  const [duplicateOf, setDuplicateOf] = useState<Partial<Record<FileFormat, { slug: string } | null>>>({});
+  const [duplicateOf, setDuplicateOf] = useState<
+    Partial<Record<FileFormat, { slug: string } | null>>
+  >({});
 
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
@@ -163,10 +172,16 @@ export function UploadStepper({
   }, []);
 
   useEffect(() => {
-    void loadCourses("");
-    void getJson<ExamOption[]>("/api/v1/admin/questions/upload-exams").then((result) => {
-      if (result.ok && result.data) setRecentExams(result.data);
-    });
+    let cancelled = false;
+    void (async () => {
+      if (cancelled) return;
+      await loadCourses("");
+      const result = await getJson<ExamOption[]>("/api/v1/admin/questions/upload-exams");
+      if (!cancelled && result.ok && result.data) setRecentExams(result.data);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [loadCourses]);
 
   useEffect(() => {
@@ -209,8 +224,14 @@ export function UploadStepper({
     if (!courseSheetOpen) return;
     const code = newCourseForm.code.trim();
     if (code.length < 2) {
-      setNewCourseDuplicate(null);
-      return;
+      let cancelledShort = false;
+      void (async () => {
+        if (cancelledShort) return;
+        setNewCourseDuplicate(null);
+      })();
+      return () => {
+        cancelledShort = true;
+      };
     }
     let cancelled = false;
     const timer = window.setTimeout(() => {
@@ -239,8 +260,14 @@ export function UploadStepper({
 
   useEffect(() => {
     if (step !== 2 || !selectedCourse || !examYear) {
-      setDuplicateIdentity(null);
-      return;
+      let cancelledShort = false;
+      void (async () => {
+        if (cancelledShort) return;
+        setDuplicateIdentity(null);
+      })();
+      return () => {
+        cancelledShort = true;
+      };
     }
     let cancelled = false;
     const timer = window.setTimeout(() => {
@@ -382,7 +409,11 @@ export function UploadStepper({
           setChecks((prev) => ({ ...prev, [format]: details.checks as FileCheck[] }));
         }
         setFileError(
-          details?.code ? (CHECK_MESSAGE[details.code] ?? payload.error?.message ?? messages.adminUpload.fileInvalid) : (payload.error?.message ?? messages.adminUpload.fileInvalid),
+          details?.code
+            ? (CHECK_MESSAGE[details.code] ??
+                payload.error?.message ??
+                messages.adminUpload.fileInvalid)
+            : (payload.error?.message ?? messages.adminUpload.fileInvalid),
         );
         return;
       }
@@ -423,7 +454,9 @@ export function UploadStepper({
     });
   };
 
-  const onSubmit = async (action: "submit_for_review" | "publish" | "keep_draft"): Promise<void> => {
+  const onSubmit = async (
+    action: "submit_for_review" | "publish" | "keep_draft",
+  ): Promise<void> => {
     if (!draft) return;
     setSubmitting(true);
     const result = await postJson(`/api/v1/admin/questions/drafts/${draft.id}/submit`, { action });
@@ -550,9 +583,14 @@ export function UploadStepper({
               </CardHeader>
               <CardContent className="flex flex-col gap-3">
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor="upload-course-search">{messages.adminUpload.courseSearchLabel}</Label>
+                  <Label htmlFor="upload-course-search">
+                    {messages.adminUpload.courseSearchLabel}
+                  </Label>
                   <div className="relative">
-                    <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-muted" />
+                    <Search
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-muted"
+                    />
                     <Input
                       id="upload-course-search"
                       type="search"
@@ -566,9 +604,20 @@ export function UploadStepper({
                 {courseOptions.length === 0 ? (
                   <p className="text-small text-text-muted">{messages.adminUpload.noCourses}</p>
                 ) : (
-                  <ul className="flex flex-col gap-2" role="listbox" aria-label={messages.adminUpload.courseSearchLabel}>
+                  <ul
+                    className="flex flex-col gap-2"
+                    role="listbox"
+                    aria-label={messages.adminUpload.courseSearchLabel}
+                  >
                     {courseOptions.map((course) => {
-                      const deptNames = [...new Map(course.courseOfferings.map((o) => [o.departments.id, o.departments.nameBn])).values()];
+                      const deptNames = [
+                        ...new Map(
+                          course.courseOfferings.map((o) => [
+                            o.departments.id,
+                            o.departments.nameBn,
+                          ]),
+                        ).values(),
+                      ];
                       const active = selectedCourse?.id === course.id;
                       return (
                         <li key={course.id}>
@@ -579,17 +628,27 @@ export function UploadStepper({
                             onClick={() => setSelectedCourse(course)}
                             className={cn(
                               "flex min-h-11 w-full items-center gap-3 rounded-control border px-3 py-2 text-left focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
-                              active ? "border-primary bg-primary-soft" : "border-border bg-bg hover:bg-surface",
+                              active
+                                ? "border-primary bg-primary-soft"
+                                : "border-border bg-bg hover:bg-surface",
                             )}
                           >
                             <Badge variant="primary">
-                              <span lang="en" className="font-latin tabular-nums">{course.code}</span>
+                              <span lang="en" className="font-latin tabular-nums">
+                                {course.code}
+                              </span>
                             </Badge>
                             <span className="min-w-0 flex-1">
-                              <span className="block truncate text-body font-medium text-text">{course.nameBn ?? course.nameEn ?? "—"}</span>
-                              <span className="block truncate text-caption text-text-muted">{deptNames.join(" · ")}</span>
+                              <span className="block truncate text-body font-medium text-text">
+                                {course.nameBn ?? course.nameEn ?? "—"}
+                              </span>
+                              <span className="block truncate text-caption text-text-muted">
+                                {deptNames.join(" · ")}
+                              </span>
                             </span>
-                            {active ? <Check aria-hidden="true" className="size-5 text-primary" /> : null}
+                            {active ? (
+                              <Check aria-hidden="true" className="size-5 text-primary" />
+                            ) : null}
                           </button>
                         </li>
                       );
@@ -598,7 +657,11 @@ export function UploadStepper({
                 )}
                 {isSuperAdmin ? (
                   <div>
-                    <Button type="button" variant="secondary" onClick={() => setCourseSheetOpen(true)}>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => setCourseSheetOpen(true)}
+                    >
                       <Plus aria-hidden="true" />
                       {messages.adminUpload.newCourse}
                     </Button>
@@ -632,7 +695,9 @@ export function UploadStepper({
                       <SelectItem value="none">{messages.adminUpload.examYear}</SelectItem>
                       {recentExams.map((exam) => (
                         <SelectItem key={exam.id} value={String(exam.examYear)}>
-                          <span lang="en" className="font-latin tabular-nums">{exam.examYear}</span>
+                          <span lang="en" className="font-latin tabular-nums">
+                            {exam.examYear}
+                          </span>
                           {exam.sessionLabel ? ` (${exam.sessionLabel})` : ""}
                         </SelectItem>
                       ))}
@@ -652,12 +717,17 @@ export function UploadStepper({
                   <p className="text-caption text-text-muted">{messages.adminUpload.sessionHint}</p>
                 </div>
                 <fieldset className="flex flex-col gap-2">
-                  <legend className="text-small font-medium text-text">{messages.adminUpload.stepExam}</legend>
+                  <legend className="text-small font-medium text-text">
+                    {messages.adminUpload.stepExam}
+                  </legend>
                   <div className="grid gap-2 sm:grid-cols-3">
                     {(
                       [
                         { value: "regular" as ExamKind, label: messages.adminUpload.kindRegular },
-                        { value: "improvement" as ExamKind, label: messages.adminUpload.kindImprovement },
+                        {
+                          value: "improvement" as ExamKind,
+                          label: messages.adminUpload.kindImprovement,
+                        },
                         { value: "special" as ExamKind, label: messages.adminUpload.kindSpecial },
                       ] as const
                     ).map((option) => (
@@ -665,7 +735,9 @@ export function UploadStepper({
                         key={option.value}
                         className={cn(
                           "flex min-h-11 cursor-pointer items-center gap-2 rounded-card border px-3 py-2 text-small font-medium",
-                          kind === option.value ? "border-primary bg-primary-soft text-primary" : "border-border bg-bg text-text",
+                          kind === option.value
+                            ? "border-primary bg-primary-soft text-primary"
+                            : "border-border bg-bg text-text",
                         )}
                       >
                         <input
@@ -689,7 +761,10 @@ export function UploadStepper({
                     className="inline-flex min-h-11 items-center gap-1 text-small font-medium text-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
                   >
                     {messages.adminUpload.advanced}
-                    <ChevronDown aria-hidden="true" className={cn("size-4 transition-transform", advancedOpen && "rotate-180")} />
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={cn("size-4 transition-transform", advancedOpen && "rotate-180")}
+                    />
                   </button>
                   {advancedOpen ? (
                     <div className="mt-2 flex flex-col gap-1">
@@ -700,16 +775,24 @@ export function UploadStepper({
                         onChange={(e) => setVariant(e.target.value)}
                         className="sm:w-64"
                       />
-                      <p className="text-caption text-text-muted">{messages.adminUpload.variantHint}</p>
+                      <p className="text-caption text-text-muted">
+                        {messages.adminUpload.variantHint}
+                      </p>
                     </div>
                   ) : null}
                 </div>
                 {duplicateIdentity ? (
-                  <div role="alert" className="flex items-start gap-2 rounded-card border border-warning/30 bg-warning-soft px-3 py-2 text-small text-warning">
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2 rounded-card border border-warning/30 bg-warning-soft px-3 py-2 text-small text-warning"
+                  >
                     <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                     <span>
                       {messages.adminUpload.duplicateIdentity}{" "}
-                      <Link href={`/admin/questions/${duplicateIdentity.id}`} className="font-medium underline">
+                      <Link
+                        href={`/admin/questions/${duplicateIdentity.id}`}
+                        className="font-medium underline"
+                      >
                         {messages.adminUpload.duplicateIdentityLink}
                       </Link>
                     </span>
@@ -779,35 +862,61 @@ export function UploadStepper({
                   <div className="flex justify-between gap-3">
                     <dt className="text-text-muted">{messages.adminUpload.stepCourse}</dt>
                     <dd className="font-medium text-text">
-                      <span lang="en" className="font-latin tabular-nums">{summaryCourse?.code}</span> · {summaryCourse?.nameBn ?? ""}
+                      <span lang="en" className="font-latin tabular-nums">
+                        {summaryCourse?.code}
+                      </span>{" "}
+                      · {summaryCourse?.nameBn ?? ""}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
                     <dt className="text-text-muted">{messages.adminUpload.stepExam}</dt>
                     <dd className="font-medium text-text">
-                      <span lang="en" className="font-latin tabular-nums">{summaryExam?.examYear ?? examYear}</span>
-                      {summaryExam?.sessionLabel ? ` (${summaryExam.sessionLabel})` : sessionLabel ? ` (${sessionLabel})` : ""}
+                      <span lang="en" className="font-latin tabular-nums">
+                        {summaryExam?.examYear ?? examYear}
+                      </span>
+                      {summaryExam?.sessionLabel
+                        ? ` (${summaryExam.sessionLabel})`
+                        : sessionLabel
+                          ? ` (${sessionLabel})`
+                          : ""}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
                     <dt className="text-text-muted">{messages.adminUpload.stepFiles}</dt>
                     <dd className="font-medium text-text">
                       {Object.values(files).filter(Boolean).length > 0
-                        ? Object.values(files).filter(Boolean).map((f) => f?.originalName).join(", ")
+                        ? Object.values(files)
+                            .filter(Boolean)
+                            .map((f) => f?.originalName)
+                            .join(", ")
                         : "—"}
                     </dd>
                   </div>
                 </dl>
                 <div className="flex flex-col gap-2 pt-2 sm:flex-row">
-                  <Button type="button" onClick={() => void onSubmit("submit_for_review")} loading={submitting}>
+                  <Button
+                    type="button"
+                    onClick={() => void onSubmit("submit_for_review")}
+                    loading={submitting}
+                  >
                     {messages.adminUpload.submitForReview}
                   </Button>
                   {isSuperAdmin ? (
-                    <Button type="button" variant="secondary" onClick={() => void onSubmit("publish")} loading={submitting}>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => void onSubmit("publish")}
+                      loading={submitting}
+                    >
                       {messages.adminUpload.publishNow}
                     </Button>
                   ) : null}
-                  <Button type="button" variant="ghost" onClick={() => void onSubmit("keep_draft")} loading={submitting}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => void onSubmit("keep_draft")}
+                    loading={submitting}
+                  >
                     {messages.adminUpload.keepDraft}
                   </Button>
                 </div>
@@ -826,7 +935,10 @@ export function UploadStepper({
                 <span className="text-text-muted">{messages.adminUpload.stepCourse}: </span>
                 {summaryCourse ? (
                   <>
-                    <span lang="en" className="font-latin font-medium tabular-nums">{summaryCourse.code}</span> · {summaryCourse.nameBn ?? ""}
+                    <span lang="en" className="font-latin font-medium tabular-nums">
+                      {summaryCourse.code}
+                    </span>{" "}
+                    · {summaryCourse.nameBn ?? ""}
                   </>
                 ) : (
                   "—"
@@ -834,7 +946,13 @@ export function UploadStepper({
               </p>
               <p>
                 <span className="text-text-muted">{messages.adminUpload.stepExam}: </span>
-                {examYear ? <span lang="en" className="font-latin tabular-nums">{examYear}</span> : "—"}
+                {examYear ? (
+                  <span lang="en" className="font-latin tabular-nums">
+                    {examYear}
+                  </span>
+                ) : (
+                  "—"
+                )}
                 {sessionLabel ? ` (${sessionLabel})` : ""}
               </p>
               <p>
@@ -844,8 +962,18 @@ export function UploadStepper({
               {checks.pdf ? (
                 <ul className="flex flex-col gap-1">
                   {checks.pdf.map((check) => (
-                    <li key={check.id} className={cn("flex items-center gap-1", check.ok ? "text-success" : "text-danger")}>
-                      {check.ok ? <Check aria-hidden="true" className="size-4" /> : <X aria-hidden="true" className="size-4" />}
+                    <li
+                      key={check.id}
+                      className={cn(
+                        "flex items-center gap-1",
+                        check.ok ? "text-success" : "text-danger",
+                      )}
+                    >
+                      {check.ok ? (
+                        <Check aria-hidden="true" className="size-4" />
+                      ) : (
+                        <X aria-hidden="true" className="size-4" />
+                      )}
                       {CHECK_LABEL[check.id]}
                     </li>
                   ))}
@@ -858,7 +986,13 @@ export function UploadStepper({
 
       {/* Sticky bottom action bar on small screens */}
       <div className="sticky bottom-0 z-30 -mx-4 flex gap-2 border-t border-border bg-bg px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:static md:mx-0 md:border-0 md:bg-transparent md:px-0">
-        <Button type="button" variant="secondary" onClick={goBack} disabled={step === 1 || submitting} className="flex-1 md:flex-none">
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={goBack}
+          disabled={step === 1 || submitting}
+          className="flex-1 md:flex-none"
+        >
           {messages.adminUpload.back}
         </Button>
         {step < 4 ? (
@@ -866,7 +1000,11 @@ export function UploadStepper({
             type="button"
             onClick={() => void goNext()}
             loading={submitting}
-            disabled={(step === 1 && !selectedCourse) || (step === 2 && (duplicateIdentity !== null || !examYear)) || (step === 3 && !files.pdf)}
+            disabled={
+              (step === 1 && !selectedCourse) ||
+              (step === 2 && (duplicateIdentity !== null || !examYear)) ||
+              (step === 3 && !files.pdf)
+            }
             className="flex-1 md:flex-none"
           >
             {messages.adminUpload.next}
@@ -875,7 +1013,10 @@ export function UploadStepper({
       </div>
 
       <Sheet open={courseSheetOpen} onOpenChange={setCourseSheetOpen}>
-        <SheetContent side="right" className="max-sm:inset-0 max-sm:h-full max-sm:w-full max-sm:max-w-none">
+        <SheetContent
+          side="right"
+          className="max-sm:inset-0 max-sm:h-full max-sm:w-full max-sm:max-w-none"
+        >
           <SheetHeader>
             <SheetTitle>{messages.adminUpload.newCourse}</SheetTitle>
             <SheetDescription>{messages.adminCourses.code}</SheetDescription>
@@ -907,11 +1048,20 @@ export function UploadStepper({
             </div>
             <div className="flex flex-col gap-1">
               <Label htmlFor="new-course-bn">{messages.adminCourses.nameBn}</Label>
-              <Input id="new-course-bn" value={newCourseForm.nameBn} onChange={(e) => setNewCourseForm((p) => ({ ...p, nameBn: e.target.value }))} />
+              <Input
+                id="new-course-bn"
+                value={newCourseForm.nameBn}
+                onChange={(e) => setNewCourseForm((p) => ({ ...p, nameBn: e.target.value }))}
+              />
             </div>
             <div className="flex flex-col gap-1">
               <Label htmlFor="new-course-en">{messages.adminCourses.nameEn}</Label>
-              <Input id="new-course-en" lang="en" value={newCourseForm.nameEn} onChange={(e) => setNewCourseForm((p) => ({ ...p, nameEn: e.target.value }))} />
+              <Input
+                id="new-course-en"
+                lang="en"
+                value={newCourseForm.nameEn}
+                onChange={(e) => setNewCourseForm((p) => ({ ...p, nameEn: e.target.value }))}
+              />
             </div>
             <div className="flex flex-col gap-1">
               <Label htmlFor="new-course-credit">{messages.adminCourses.credit}</Label>
@@ -928,10 +1078,20 @@ export function UploadStepper({
             </div>
           </div>
           <SheetFooter>
-            <Button type="button" variant="secondary" onClick={() => setCourseSheetOpen(false)} disabled={creatingCourse}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setCourseSheetOpen(false)}
+              disabled={creatingCourse}
+            >
               {messages.adminCourses.cancel}
             </Button>
-            <Button type="button" onClick={() => void onCreateCourse()} loading={creatingCourse} disabled={newCourseDuplicate !== null}>
+            <Button
+              type="button"
+              onClick={() => void onCreateCourse()}
+              loading={creatingCourse}
+              disabled={newCourseDuplicate !== null}
+            >
               {messages.adminCourses.createCourse}
             </Button>
           </SheetFooter>
@@ -967,13 +1127,19 @@ function FileSlot({
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
 
-  const accept = format === "pdf" ? "application/pdf,.pdf" : format === "docx" ? ".docx" : ".md,text/markdown";
+  const accept =
+    format === "pdf" ? "application/pdf,.pdf" : format === "docx" ? ".docx" : ".md,text/markdown";
 
   return (
     <div className="flex flex-col gap-2">
       <p className="text-small font-medium text-text">
         {label}
-        {required ? <span aria-hidden="true" className="text-danger"> *</span> : null}
+        {required ? (
+          <span aria-hidden="true" className="text-danger">
+            {" "}
+            *
+          </span>
+        ) : null}
       </p>
       <div
         onDragOver={(e) => {
@@ -1001,7 +1167,13 @@ function FileSlot({
           aria-label={label}
           onChange={(e) => onPick(e.target.files?.[0] ?? null)}
         />
-        <Button type="button" variant="secondary" size="sm" onClick={() => inputRef.current?.click()} disabled={uploading}>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          onClick={() => inputRef.current?.click()}
+          disabled={uploading}
+        >
           {messages.adminUpload.chooseFile}
         </Button>
         {uploading ? (
@@ -1023,8 +1195,12 @@ function FileSlot({
         <div className="flex items-center gap-2 rounded-card border border-border bg-bg px-3 py-2">
           <FileText aria-hidden="true" className="size-5 shrink-0 text-primary" />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-small font-medium text-text">{file.originalName}</span>
-            <span className="block text-caption text-text-muted">{formatBytes(Number(file.sizeBytes))}</span>
+            <span className="block truncate text-small font-medium text-text">
+              {file.originalName}
+            </span>
+            <span className="block text-caption text-text-muted">
+              {formatBytes(Number(file.sizeBytes))}
+            </span>
           </span>
           <Button type="button" variant="ghost" size="sm" onClick={() => inputRef.current?.click()}>
             {messages.adminUpload.replace}
@@ -1038,8 +1214,18 @@ function FileSlot({
       {checks && checks.length > 0 ? (
         <ul className="flex flex-col gap-1" aria-label={label}>
           {checks.map((check) => (
-            <li key={check.id} className={cn("flex items-center gap-2 text-small", check.ok ? "text-success" : "text-danger")}>
-              {check.ok ? <Check aria-hidden="true" className="size-4 shrink-0" /> : <X aria-hidden="true" className="size-4 shrink-0" />}
+            <li
+              key={check.id}
+              className={cn(
+                "flex items-center gap-2 text-small",
+                check.ok ? "text-success" : "text-danger",
+              )}
+            >
+              {check.ok ? (
+                <Check aria-hidden="true" className="size-4 shrink-0" />
+              ) : (
+                <X aria-hidden="true" className="size-4 shrink-0" />
+              )}
               <span>
                 {CHECK_LABEL[check.id]}
                 {!check.ok && CHECK_MESSAGE[check.code] ? ` — ${CHECK_MESSAGE[check.code]}` : ""}

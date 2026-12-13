@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { messages } from "@/lib/messages";
@@ -27,12 +28,12 @@ async function AdminLayoutContent({ children }: { children: React.ReactNode }) {
           <div className="w-full max-w-md rounded-card border border-border bg-bg p-6 text-center">
             <h1 className="text-h2 font-bold text-text">{messages.adminCommon.forbiddenTitle}</h1>
             <p className="mt-2 text-small text-text-muted">{messages.adminCommon.forbiddenBody}</p>
-            <a
+            <Link
               href="/"
               className="mt-4 inline-flex min-h-11 items-center justify-center rounded-control bg-primary px-4 text-body font-medium text-primary-contrast focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
             >
               {messages.adminCommon.forbiddenHome}
-            </a>
+            </Link>
           </div>
         </main>
       );

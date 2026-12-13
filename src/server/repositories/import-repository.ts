@@ -29,13 +29,14 @@ export function listImportJobs(page: number, pageSize: number) {
   ]);
 }
 
-export function createImportJob(data: {
-  type: string;
-  fileName: string;
-  createdBy: bigint;
-}) {
+export function createImportJob(data: { type: string; fileName: string; createdBy: bigint }) {
   return getPrisma().importJob.create({
-    data: { type: data.type, fileName: data.fileName, createdBy: data.createdBy, status: "pending" },
+    data: {
+      type: data.type,
+      fileName: data.fileName,
+      createdBy: data.createdBy,
+      status: "pending",
+    },
     select: { id: true },
   });
 }
@@ -48,11 +49,11 @@ export function updateImportJob(
     totalRows?: number;
     okRows?: number;
     failedRows?: number;
-    errorReport?: Prisma.InputJsonValue | null;
+    errorReport?: Prisma.InputJsonValue | Prisma.JsonNullValueInput | null;
     finishedAt?: Date | null;
   },
 ) {
-  return tx.importJob.update({ where: { id }, data });
+  return tx.importJob.update({ where: { id }, data: data as Prisma.ImportJobUpdateInput });
 }
 
 export function findDepartmentBySlug(slug: string) {

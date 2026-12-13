@@ -85,7 +85,12 @@ export function DepartmentsAdmin() {
     isActive: true,
   });
   const [newFacultyOpen, setNewFacultyOpen] = useState(false);
-  const [facultyForm, setFacultyForm] = useState({ slug: "", nameBn: "", nameEn: "", sortOrder: "0" });
+  const [facultyForm, setFacultyForm] = useState({
+    slug: "",
+    nameBn: "",
+    nameEn: "",
+    sortOrder: "0",
+  });
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -113,7 +118,14 @@ export function DepartmentsAdmin() {
   }, []);
 
   useEffect(() => {
-    void load(search);
+    let cancelled = false;
+    void (async () => {
+      if (cancelled) return;
+      await load(search);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [search, load]);
 
   useEffect(() => {
@@ -212,7 +224,9 @@ export function DepartmentsAdmin() {
       return;
     }
     toast.success(messages.adminDepartments.facultyCreated);
-    setFaculties((prev) => [...prev, result.data as Faculty].sort((a, b) => a.sortOrder - b.sortOrder));
+    setFaculties((prev) =>
+      [...prev, result.data as Faculty].sort((a, b) => a.sortOrder - b.sortOrder),
+    );
     setForm((prev) => ({ ...prev, facultyId: String((result.data as Faculty).id) }));
     setNewFacultyOpen(false);
   };
@@ -316,8 +330,14 @@ export function DepartmentsAdmin() {
       ) : rows.length === 0 ? (
         <EmptyState
           icon={<FolderTree aria-hidden="true" />}
-          title={search ? messages.adminDepartments.searchEmptyTitle : messages.adminDepartments.emptyTitle}
-          description={search ? messages.adminDepartments.searchEmptyHint : messages.adminDepartments.emptyHint}
+          title={
+            search
+              ? messages.adminDepartments.searchEmptyTitle
+              : messages.adminDepartments.emptyTitle
+          }
+          description={
+            search ? messages.adminDepartments.searchEmptyHint : messages.adminDepartments.emptyHint
+          }
         />
       ) : (
         <>
@@ -326,14 +346,30 @@ export function DepartmentsAdmin() {
             <table className="w-full text-left text-small">
               <thead>
                 <tr className="border-b border-border text-text-muted">
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminDepartments.monogram}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminDepartments.name}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminDepartments.code}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminDepartments.faculty}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminDepartments.sortOrder}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminDepartments.active}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminDepartments.courses}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminDepartments.managers}</th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminDepartments.monogram}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminDepartments.name}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminDepartments.code}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminDepartments.faculty}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminDepartments.sortOrder}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminDepartments.active}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminDepartments.courses}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminDepartments.managers}
+                  </th>
                   <th scope="col" className="px-4 py-3 font-medium">
                     <span className="sr-only">{messages.adminDepartments.actions}</span>
                   </th>
@@ -341,7 +377,10 @@ export function DepartmentsAdmin() {
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <tr key={row.id} className="border-b border-border last:border-b-0 hover:bg-surface">
+                  <tr
+                    key={row.id}
+                    className="border-b border-border last:border-b-0 hover:bg-surface"
+                  >
                     <td className="px-4 py-3">
                       <DepartmentMonogram
                         nameBn={row.nameBn}
@@ -370,8 +409,12 @@ export function DepartmentsAdmin() {
                         aria-label={`${messages.adminDepartments.active}: ${row.nameBn}`}
                       />
                     </td>
-                    <td className="px-4 py-3 tabular-nums">{bn.format(row._count.courseOfferings)}</td>
-                    <td className="px-4 py-3 tabular-nums">{bn.format(row._count.managerDepartments)}</td>
+                    <td className="px-4 py-3 tabular-nums">
+                      {bn.format(row._count.courseOfferings)}
+                    </td>
+                    <td className="px-4 py-3 tabular-nums">
+                      {bn.format(row._count.managerDepartments)}
+                    </td>
                     <td className="px-4 py-3">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -388,7 +431,10 @@ export function DepartmentsAdmin() {
                             <Pencil aria-hidden="true" className="size-4" />
                             {messages.adminDepartments.edit}
                           </DropdownMenuItem>
-                          <DropdownMenuItem variant="destructive" onSelect={() => void openDelete(row)}>
+                          <DropdownMenuItem
+                            variant="destructive"
+                            onSelect={() => void openDelete(row)}
+                          >
                             <Trash2 aria-hidden="true" className="size-4" />
                             {messages.adminDepartments.delete}
                           </DropdownMenuItem>
@@ -441,7 +487,10 @@ export function DepartmentsAdmin() {
                           <Pencil aria-hidden="true" className="size-4" />
                           {messages.adminDepartments.edit}
                         </DropdownMenuItem>
-                        <DropdownMenuItem variant="destructive" onSelect={() => void openDelete(row)}>
+                        <DropdownMenuItem
+                          variant="destructive"
+                          onSelect={() => void openDelete(row)}
+                        >
                           <Trash2 aria-hidden="true" className="size-4" />
                           {messages.adminDepartments.delete}
                         </DropdownMenuItem>
@@ -456,10 +505,15 @@ export function DepartmentsAdmin() {
       )}
 
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-        <SheetContent side="right" className="max-sm:inset-0 max-sm:h-full max-sm:w-full max-sm:max-w-none">
+        <SheetContent
+          side="right"
+          className="max-sm:inset-0 max-sm:h-full max-sm:w-full max-sm:max-w-none"
+        >
           <SheetHeader>
             <SheetTitle>
-              {editing ? messages.adminDepartments.editDepartment : messages.adminDepartments.createDepartment}
+              {editing
+                ? messages.adminDepartments.editDepartment
+                : messages.adminDepartments.createDepartment}
             </SheetTitle>
             <SheetDescription>{messages.adminDepartments.name}</SheetDescription>
           </SheetHeader>
@@ -570,7 +624,9 @@ export function DepartmentsAdmin() {
                 id="dept-slug"
                 lang="en"
                 value={form.slug}
-                onChange={(e) => setForm((p) => ({ ...p, slug: e.target.value, slugTouched: true }))}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, slug: e.target.value, slugTouched: true }))
+                }
                 className="font-latin"
               />
               <p className="text-caption text-text-muted">{messages.adminDepartments.slugHint}</p>
@@ -604,7 +660,12 @@ export function DepartmentsAdmin() {
           </div>
 
           <SheetFooter>
-            <Button type="button" variant="secondary" onClick={() => setSheetOpen(false)} disabled={saving}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setSheetOpen(false)}
+              disabled={saving}
+            >
               {messages.adminDepartments.cancel}
             </Button>
             <Button type="button" onClick={() => void onSave()} loading={saving}>

@@ -119,7 +119,14 @@ export function QuestionDetailAdmin({ id, isSuperAdmin }: { id: string; isSuperA
   }, [id]);
 
   useEffect(() => {
-    void load();
+    let cancelled = false;
+    void (async () => {
+      if (cancelled) return;
+      await load();
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [load]);
 
   const question = detail?.question;
@@ -219,14 +226,25 @@ export function QuestionDetailAdmin({ id, isSuperAdmin }: { id: string; isSuperA
                   {messages.adminQuestions.resumeDraft}
                 </Link>
               </Button>
-              <Button type="button" size="sm" onClick={() => void onSubmitForReview()} loading={busy}>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => void onSubmitForReview()}
+                loading={busy}
+              >
                 <Send aria-hidden="true" />
                 {messages.adminQuestions.submitForReview}
               </Button>
             </>
           ) : null}
           {isPublished && isSuperAdmin ? (
-            <Button type="button" variant="secondary" size="sm" onClick={() => void onUnpublish()} loading={busy}>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => void onUnpublish()}
+              loading={busy}
+            >
               {messages.adminQuestions.unpublish}
             </Button>
           ) : null}
@@ -310,13 +328,17 @@ export function QuestionDetailAdmin({ id, isSuperAdmin }: { id: string; isSuperA
                 ) : null}
               </dl>
               <div className="mt-4 flex flex-col gap-1">
-                <p className="text-small font-medium text-text">{messages.adminQuestions.reviewNote}</p>
+                <p className="text-small font-medium text-text">
+                  {messages.adminQuestions.reviewNote}
+                </p>
                 <p className="text-small text-text-muted">
                   {question.reviewNote ?? messages.adminQuestions.noReviewNote}
                 </p>
               </div>
               {isDraft ? (
-                <p className="mt-4 text-small text-text-muted">{messages.adminQuestions.editDraftHint}</p>
+                <p className="mt-4 text-small text-text-muted">
+                  {messages.adminQuestions.editDraftHint}
+                </p>
               ) : null}
             </CardContent>
           </Card>
@@ -346,7 +368,8 @@ export function QuestionDetailAdmin({ id, isSuperAdmin }: { id: string; isSuperA
                           · {file.originalName}
                         </span>
                         <span className="block text-caption text-text-muted tabular-nums">
-                          {formatBytes(Number(file.sizeBytes))} · {formatDateBn(new Date(file.createdAt))}
+                          {formatBytes(Number(file.sizeBytes))} ·{" "}
+                          {formatDateBn(new Date(file.createdAt))}
                         </span>
                       </span>
                       <Badge variant="neutral">
@@ -372,7 +395,9 @@ export function QuestionDetailAdmin({ id, isSuperAdmin }: { id: string; isSuperA
                 </ul>
               )}
               {isDraft ? (
-                <p className="text-small text-text-muted">{messages.adminQuestions.editDraftHint}</p>
+                <p className="text-small text-text-muted">
+                  {messages.adminQuestions.editDraftHint}
+                </p>
               ) : null}
             </CardContent>
           </Card>
@@ -394,7 +419,9 @@ export function QuestionDetailAdmin({ id, isSuperAdmin }: { id: string; isSuperA
                         <Check aria-hidden="true" className="size-3" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block font-medium text-text">{historyLabel(row.action)}</span>
+                        <span className="block font-medium text-text">
+                          {historyLabel(row.action)}
+                        </span>
                         <span className="block text-caption text-text-muted">
                           {formatDateBn(new Date(row.createdAt))}
                           {row.actorName ? ` · ${row.actorName}` : ""}

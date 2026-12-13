@@ -3,11 +3,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { generatePublicId, generateToken, hashToken } from "@/lib/crypto";
 import { getPrisma } from "@/server/db/client";
 import { ConflictError, ForbiddenError } from "@/server/errors/app-error";
-import * as sessions from "@/server/repositories/session-repository";
 import type { AdminAreaSession } from "@/server/services/auth-service";
-import {
-  createCourseForAdmin,
-} from "@/server/services/course-service";
+import { createCourseForAdmin } from "@/server/services/course-service";
 import { createDepartmentForAdmin } from "@/server/services/department-service";
 import {
   createOfferingForAdmin,
@@ -39,6 +36,9 @@ function sessionFor(userId: bigint, role: AdminAreaSession["user"]["role"]): Adm
       phone: null,
       role,
       emailVerifiedAt: new Date(),
+      id: BigInt(1),
+      isActive: true,
+      deletedAt: null,
     },
     userId,
     sessionId: hashToken(generateToken()),
@@ -70,8 +70,7 @@ async function seedProgram(slug: string) {
 describe.skipIf(!isTestDatabase)("A4 offerings matrix", () => {
   beforeEach(async () => {
     await getPrisma().$executeRaw`
-      TRUNCATE TABLE audit_logs, course_offerings, questions, courses, manager_departments,
-        departments, faculties, programs, sessions, users CASCADE`;
+      TRUNCATE TABLE audit_logs, course_offerings, questions, courses, manager_departments, sessions, users CASCADE`;
   });
 
   it("rejects matrix read and bulk mutations from students, managers and guests", async () => {

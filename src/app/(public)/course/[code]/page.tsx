@@ -1,24 +1,29 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 import { Inbox } from "lucide-react";
-import { QuestionRow, QuestionRowSkeleton, yearHeadingClassName } from "@/components/public/question-row";
+import {
+  QuestionRow,
+  QuestionRowSkeleton,
+  yearHeadingClassName,
+} from "@/components/public/question-row";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Breadcrumb } from "@/components/shared/breadcrumb";
 import { EmptyState } from "@/components/shared/empty-state";
-import type { DownloadButtonState } from "@/components/public/download-button";
 import { NotFoundError } from "@/server/errors/app-error";
 import { formatOrdinalBn, formatYearBn } from "@/lib/format";
 import { messages } from "@/lib/messages";
 import { markRequestTime } from "@/lib/request-time";
-import { canonicalCourseSlug, coursePath, isCanonicalCourseSlug, programYearPath } from "@/lib/routes";
+import {
+  canonicalCourseSlug,
+  coursePath,
+  isCanonicalCourseSlug,
+  programYearPath,
+} from "@/lib/routes";
 import { getEnv } from "@/server/env";
-import { getSessionUser } from "@/server/services/auth-service";
 import { getCoursePage, type CoursePageResult } from "@/server/services/public-course-service";
 import { firstParam } from "@/server/validators/public-catalog";
 import { cn } from "@/lib/utils";
@@ -26,23 +31,11 @@ import { cn } from "@/lib/utils";
 type PageParams = Promise<{ code: string }>;
 type PageSearchParams = Promise<{ year?: string | string[] }>;
 
-async function resolveDownloadState(): Promise<DownloadButtonState> {
-  const token = (await cookies()).get("session")?.value;
-  if (!token) {
-    return "guest";
-  }
-  const user = await getSessionUser(token);
-  if (!user) {
-    return "guest";
-  }
-  return user.emailVerifiedAt ? "ready" : "unverified";
-}
-
 export async function generateMetadata({ params }: { params: PageParams }): Promise<Metadata> {
   const { code } = await params;
   const siteUrl = getEnv().APP_URL;
-  let title = `${code} ${messages.coursePage.metaTitleSuffix}`;
-  let description = messages.coursePage.metaDescription;
+  let title: string = `${code} ${messages.coursePage.metaTitleSuffix}`;
+  let description: string = messages.coursePage.metaDescription;
   try {
     const result: CoursePageResult = await getCoursePage(code);
     const name = result.course.nameBn ?? result.course.nameEn ?? result.course.code;
@@ -75,7 +68,9 @@ async function CourseContent({
       ? Number.parseInt(yearParam, 10)
       : undefined;
   const selectedYear =
-    requestedYear !== undefined && requestedYear >= 1900 && requestedYear <= 2100 ? requestedYear : undefined;
+    requestedYear !== undefined && requestedYear >= 1900 && requestedYear <= 2100
+      ? requestedYear
+      : undefined;
 
   let result: CoursePageResult;
   try {
@@ -91,7 +86,6 @@ async function CourseContent({
     permanentRedirect(coursePath(result.course.code, selectedYear));
   }
 
-  const downloadState = await resolveDownloadState();
   const siteUrl = getEnv().APP_URL;
   const courseUrl = `${siteUrl}/course/${result.canonicalSlug}`;
   const departmentUrl = result.context
@@ -251,7 +245,10 @@ async function CourseContent({
       </Card>
 
       {result.relatedCourses.length > 0 ? (
-        <section aria-labelledby={`course-same-year-title${idSuffix}`} className="flex flex-col gap-3">
+        <section
+          aria-labelledby={`course-same-year-title${idSuffix}`}
+          className="flex flex-col gap-3"
+        >
           <h2 id={`course-same-year-title${idSuffix}`} className="text-h2 font-bold text-text">
             {messages.coursePage.sameYearTitle}
           </h2>
@@ -266,7 +263,10 @@ async function CourseContent({
                     <span className="block truncate">
                       {course.nameBn ?? course.nameEn ?? course.code}
                     </span>
-                    <span lang="en" className="block font-latin text-caption tabular-nums text-text-muted">
+                    <span
+                      lang="en"
+                      className="block font-latin text-caption tabular-nums text-text-muted"
+                    >
                       {course.code}
                     </span>
                   </span>
@@ -381,13 +381,17 @@ async function CourseContent({
             <ul className="flex flex-col gap-3">
               {result.questions.map((question) => (
                 <li key={question.id}>
-                  <QuestionRow question={question} downloadState={downloadState} />
+                  <QuestionRow question={question} downloadState="guest" />
                 </li>
               ))}
             </ul>
           ) : (
             groupedYears.map(([year, rows]) => (
-              <section key={year} aria-labelledby={`course-year-${year}`} className="flex flex-col gap-3">
+              <section
+                key={year}
+                aria-labelledby={`course-year-${year}`}
+                className="flex flex-col gap-3"
+              >
                 <h2 id={`course-year-${year}`} className={yearHeadingClassName()}>
                   <span lang="en" className="font-latin tabular-nums">
                     {year}
@@ -396,7 +400,7 @@ async function CourseContent({
                 <ul className="flex flex-col gap-3">
                   {rows.map((question) => (
                     <li key={question.id}>
-                      <QuestionRow question={question} downloadState={downloadState} />
+                      <QuestionRow question={question} downloadState="guest" />
                     </li>
                   ))}
                 </ul>

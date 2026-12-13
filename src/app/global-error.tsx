@@ -20,10 +20,7 @@ const inter = Inter({
 
 export default function GlobalError({ reset }: { error: Error; reset: () => void }) {
   return (
-    <html
-      lang="bn"
-      className={`${notoSansBn.variable} ${inter.variable} h-full antialiased`}
-    >
+    <html lang="bn" className={`${notoSansBn.variable} ${inter.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-bg text-body text-text">
         <main className="container-page flex flex-1 flex-col items-center gap-3 py-10 text-center">
           <h1 className="text-h1 font-bold text-text">{messages.system.errorTitle}</h1>

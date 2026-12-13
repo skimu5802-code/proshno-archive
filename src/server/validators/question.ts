@@ -49,7 +49,12 @@ export const reviewApproveSchema = z.object({
       complete: z.boolean().default(false),
       notDuplicate: z.boolean().default(false),
     })
-    .default({}),
+    .default(() => ({
+      courseMatches: false,
+      readable: false,
+      complete: false,
+      notDuplicate: false,
+    })),
 });
 
 export type ReviewApproveInput = z.infer<typeof reviewApproveSchema>;

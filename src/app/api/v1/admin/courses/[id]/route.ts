@@ -7,10 +7,7 @@ import {
   updateCourseForAdmin,
 } from "@/server/services/course-service";
 
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const token = (await cookies()).get("session")?.value;
     await requireRouteAccess(token, "GET", "/api/v1/admin/courses/[id]");
@@ -22,10 +19,7 @@ export async function GET(
   }
 }
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const token = (await cookies()).get("session")?.value;
     await requireRouteAccess(token, "PATCH", "/api/v1/admin/courses/[id]");
@@ -38,10 +32,7 @@ export async function PATCH(
   }
 }
 
-export async function DELETE(
-  _request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const token = (await cookies()).get("session")?.value;
     await requireRouteAccess(token, "DELETE", "/api/v1/admin/courses/[id]");

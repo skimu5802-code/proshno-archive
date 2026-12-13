@@ -115,7 +115,12 @@ export function VerifyEmailForm({ token, next }: { token: string | null; next?: 
             {...register("email")}
           />
         </Field>
-        <Button type="submit" variant="secondary" disabled={isSubmitting} className="min-h-12 w-full">
+        <Button
+          type="submit"
+          variant="secondary"
+          disabled={isSubmitting}
+          className="min-h-12 w-full"
+        >
           {isSubmitting ? messages.form.loading : messages.form.resend}
         </Button>
         {resendMessage ? (

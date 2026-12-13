@@ -29,8 +29,8 @@ export const generateMetadata = async ({
 }): Promise<Metadata> => {
   const { slug } = await params;
   const siteUrl = getEnv().APP_URL;
-  let title = `${slug} ${messages.departmentPage.metaTitleSuffix}`;
-  let description = messages.departmentPage.metaDescription;
+  let title: string = `${slug} ${messages.departmentPage.metaTitleSuffix}`;
+  let description: string = messages.departmentPage.metaDescription;
   try {
     const result: DepartmentPageResult = await getDepartmentPage(slug);
     title = `${result.department.nameBn} ${messages.departmentPage.metaTitleSuffix}`;
@@ -108,10 +108,7 @@ async function DepartmentContent({
       />
 
       <Breadcrumb
-        items={[
-          { label: messages.breadcrumb.home, href: "/" },
-          { label: department.nameBn },
-        ]}
+        items={[{ label: messages.breadcrumb.home, href: "/" }, { label: department.nameBn }]}
       />
 
       <div className="flex items-start gap-4">

@@ -9,7 +9,7 @@ import { formatNumberBn } from "@/lib/format";
 import { messages } from "@/lib/messages";
 import { markRequestTime } from "@/lib/request-time";
 import { getEnv } from "@/server/env";
-import { getRecentQuestions } from "@/server/services/public-question-service";
+import { getRecentQuestions } from "@/server/services/public-recent-question-service";
 import { RECENT_PAGE_SIZE } from "@/server/validators/public-question";
 
 type RecentSearchParams = Promise<{ program?: string | string[]; page?: string | string[] }>;

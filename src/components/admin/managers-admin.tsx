@@ -46,7 +46,10 @@ interface DepartmentOption {
   faculty: { id: string; nameBn: string; nameEn: string; sortOrder: number } | null;
 }
 
-async function putJson<T>(url: string, body: unknown): Promise<{ ok: boolean; data?: T; error?: { message: string } }> {
+async function putJson<T>(
+  url: string,
+  body: unknown,
+): Promise<{ ok: boolean; data?: T; error?: { message: string } }> {
   try {
     const response = await fetch(url, {
       method: "PUT",
@@ -96,7 +99,14 @@ export function ManagersAdmin() {
   }, [search]);
 
   useEffect(() => {
-    void load();
+    let cancelled = false;
+    void (async () => {
+      if (cancelled) return;
+      await load();
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [load]);
 
   const openManager = useCallback(async (id: string) => {
@@ -203,7 +213,9 @@ export function ManagersAdmin() {
                   </dd>
                 </div>
                 <div className="rounded-control bg-surface px-2 py-2">
-                  <dt className="text-caption text-text-muted">{messages.adminManagers.approvals}</dt>
+                  <dt className="text-caption text-text-muted">
+                    {messages.adminManagers.approvals}
+                  </dt>
                   <dd className="text-h3 font-semibold tabular-nums text-text">
                     {formatNumberBn(detail.activity.approvals)}
                   </dd>
@@ -221,8 +233,12 @@ export function ManagersAdmin() {
           <Card>
             <CardContent className="flex flex-col gap-3 px-4 py-3">
               <div>
-                <h3 className="text-h3 font-semibold text-text">{messages.adminManagers.departmentsTitle}</h3>
-                <p className="text-caption text-text-muted">{messages.adminManagers.departmentsHint}</p>
+                <h3 className="text-h3 font-semibold text-text">
+                  {messages.adminManagers.departmentsTitle}
+                </h3>
+                <p className="text-caption text-text-muted">
+                  {messages.adminManagers.departmentsHint}
+                </p>
               </div>
               <div className="flex flex-col gap-1">
                 <Label htmlFor="dept-search">{messages.adminManagers.searchDepartments}</Label>
@@ -262,7 +278,9 @@ export function ManagersAdmin() {
               <div className="flex max-h-[50vh] flex-col gap-4 overflow-y-auto pr-1 lg:max-h-[55vh]">
                 {grouped.map((group) => (
                   <fieldset key={group.facultyName} className="flex flex-col gap-1">
-                    <legend className="text-small font-semibold text-text">{group.facultyName}</legend>
+                    <legend className="text-small font-semibold text-text">
+                      {group.facultyName}
+                    </legend>
                     {group.items.map((dept) => (
                       <label
                         key={dept.id}
@@ -274,7 +292,10 @@ export function ManagersAdmin() {
                           aria-label={dept.nameBn}
                         />
                         <span className="min-w-0 flex-1 truncate">{dept.nameBn}</span>
-                        <span lang="en" className="shrink-0 font-latin text-caption text-text-muted">
+                        <span
+                          lang="en"
+                          className="shrink-0 font-latin text-caption text-text-muted"
+                        >
                           {dept.nameEn}
                         </span>
                         {!dept.isActive ? (
@@ -290,8 +311,15 @@ export function ManagersAdmin() {
 
           {isDirty ? (
             <div className="sticky bottom-0 z-30 -mx-4 border-t border-border bg-bg px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0">
-              <p className="mb-2 text-caption text-text-muted">{messages.adminManagers.dirtyHint}</p>
-              <Button type="button" onClick={() => void save()} loading={saving} className="w-full lg:w-auto">
+              <p className="mb-2 text-caption text-text-muted">
+                {messages.adminManagers.dirtyHint}
+              </p>
+              <Button
+                type="button"
+                onClick={() => void save()}
+                loading={saving}
+                className="w-full lg:w-auto"
+              >
                 {messages.adminManagers.save}
               </Button>
             </div>
@@ -364,7 +392,8 @@ export function ManagersAdmin() {
                       {manager.email}
                     </span>
                     <span className="text-caption text-text-muted tabular-nums">
-                      {formatNumberBn(manager.departmentIds.length)} · {formatNumberBn(manager.uploadedCount)}
+                      {formatNumberBn(manager.departmentIds.length)} ·{" "}
+                      {formatNumberBn(manager.uploadedCount)}
                     </span>
                   </button>
                 </li>

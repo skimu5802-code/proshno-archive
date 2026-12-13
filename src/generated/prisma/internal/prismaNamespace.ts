@@ -403,6 +403,7 @@ export const ModelName = {
   Course: 'Course',
   Department: 'Department',
   Download: 'Download',
+  DownloadToken: 'DownloadToken',
   Exam: 'Exam',
   Faculty: 'Faculty',
   ImportJob: 'ImportJob',
@@ -433,7 +434,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "auditLog" | "authToken" | "courseOffering" | "course" | "department" | "download" | "exam" | "faculty" | "importJob" | "managerDepartment" | "oAuthAccount" | "order" | "payment" | "program" | "questionFile" | "question" | "session" | "siteSetting" | "takedownRequest" | "twoFactor" | "user"
+    modelProps: "auditLog" | "authToken" | "courseOffering" | "course" | "department" | "download" | "downloadToken" | "exam" | "faculty" | "importJob" | "managerDepartment" | "oAuthAccount" | "order" | "payment" | "program" | "questionFile" | "question" | "session" | "siteSetting" | "takedownRequest" | "twoFactor" | "user"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -878,6 +879,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.DownloadCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.DownloadCountAggregateOutputType> | number
+        }
+      }
+    }
+    DownloadToken: {
+      payload: Prisma.$DownloadTokenPayload<ExtArgs>
+      fields: Prisma.DownloadTokenFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DownloadTokenFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DownloadTokenPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DownloadTokenFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DownloadTokenPayload>
+        }
+        findFirst: {
+          args: Prisma.DownloadTokenFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DownloadTokenPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DownloadTokenFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DownloadTokenPayload>
+        }
+        findMany: {
+          args: Prisma.DownloadTokenFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DownloadTokenPayload>[]
+        }
+        create: {
+          args: Prisma.DownloadTokenCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DownloadTokenPayload>
+        }
+        createMany: {
+          args: Prisma.DownloadTokenCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DownloadTokenCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DownloadTokenPayload>[]
+        }
+        delete: {
+          args: Prisma.DownloadTokenDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DownloadTokenPayload>
+        }
+        update: {
+          args: Prisma.DownloadTokenUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DownloadTokenPayload>
+        }
+        deleteMany: {
+          args: Prisma.DownloadTokenDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DownloadTokenUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DownloadTokenUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DownloadTokenPayload>[]
+        }
+        upsert: {
+          args: Prisma.DownloadTokenUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DownloadTokenPayload>
+        }
+        aggregate: {
+          args: Prisma.DownloadTokenAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDownloadToken>
+        }
+        groupBy: {
+          args: Prisma.DownloadTokenGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DownloadTokenGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DownloadTokenCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DownloadTokenCountAggregateOutputType> | number
         }
       }
     }
@@ -2066,6 +2141,7 @@ export const CourseOfferingScalarFieldEnum = {
   academicYear: 'academicYear',
   semester: 'semester',
   syllabusSession: 'syllabusSession',
+  courseType: 'courseType',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   deletedAt: 'deletedAt'
@@ -2118,6 +2194,20 @@ export const DownloadScalarFieldEnum = {
 } as const
 
 export type DownloadScalarFieldEnum = (typeof DownloadScalarFieldEnum)[keyof typeof DownloadScalarFieldEnum]
+
+
+export const DownloadTokenScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  userId: 'userId',
+  questionFileId: 'questionFileId',
+  format: 'format',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type DownloadTokenScalarFieldEnum = (typeof DownloadTokenScalarFieldEnum)[keyof typeof DownloadTokenScalarFieldEnum]
 
 
 export const ExamScalarFieldEnum = {
@@ -2485,6 +2575,20 @@ export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
 
 
 /**
+ * Reference to a field of type 'CourseType'
+ */
+export type EnumCourseTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CourseType'>
+    
+
+
+/**
+ * Reference to a field of type 'CourseType[]'
+ */
+export type ListEnumCourseTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CourseType[]'>
+    
+
+
+/**
  * Reference to a field of type 'Decimal'
  */
 export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>
@@ -2502,6 +2606,20 @@ export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMo
  * Reference to a field of type 'Boolean'
  */
 export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
+ * Reference to a field of type 'FileFormat'
+ */
+export type EnumFileFormatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FileFormat'>
+    
+
+
+/**
+ * Reference to a field of type 'FileFormat[]'
+ */
+export type ListEnumFileFormatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FileFormat[]'>
     
 
 
@@ -2572,20 +2690,6 @@ export type EnumProgramLevelFieldRefInput<$PrismaModel> = FieldRefInputType<$Pri
  * Reference to a field of type 'ProgramLevel[]'
  */
 export type ListEnumProgramLevelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProgramLevel[]'>
-    
-
-
-/**
- * Reference to a field of type 'FileFormat'
- */
-export type EnumFileFormatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FileFormat'>
-    
-
-
-/**
- * Reference to a field of type 'FileFormat[]'
- */
-export type ListEnumFileFormatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FileFormat[]'>
     
 
 
@@ -2801,6 +2905,7 @@ export type GlobalOmitConfig = {
   course?: Prisma.CourseOmit
   department?: Prisma.DepartmentOmit
   download?: Prisma.DownloadOmit
+  downloadToken?: Prisma.DownloadTokenOmit
   exam?: Prisma.ExamOmit
   faculty?: Prisma.FacultyOmit
   importJob?: Prisma.ImportJobOmit

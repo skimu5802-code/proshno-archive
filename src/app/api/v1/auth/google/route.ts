@@ -12,11 +12,7 @@ const googleOAuth = new GoogleOAuthAdapter();
 
 export async function GET() {
   try {
-    await requireRouteAccess(
-      (await cookies()).get("session")?.value,
-      "GET",
-      "/api/v1/auth/google",
-    );
+    await requireRouteAccess((await cookies()).get("session")?.value, "GET", "/api/v1/auth/google");
     if (!(await isGoogleLoginEnabled())) {
       throw new ValidationError(messages.auth.googleDisabled);
     }

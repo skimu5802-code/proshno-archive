@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { prisma } from "@/server/db/client";
 import { ForbiddenError, ValidationError } from "@/server/errors/app-error";
+import { getPrisma } from "@/server/db/client";
+import { generatePublicId } from "@/lib/crypto";
 import { canAccessRoute } from "@/server/policies/route-access-policy";
 import { listAuditLogsForAdmin } from "@/server/services/audit-service";
 import type { AdminAreaSession } from "@/server/services/auth-service";
@@ -22,7 +23,10 @@ import {
 
 const describeDb = process.env.DATABASE_URL?.endsWith("_test") ? describe : describe.skip;
 
-function sessionFor(user: { id: bigint; role: "super_admin" | "content_manager" | "student" }): AdminAreaSession {
+function sessionFor(user: {
+  id: bigint;
+  role: "super_admin" | "content_manager" | "student";
+}): AdminAreaSession {
   return {
     user: {
       publicId: "TEST",
@@ -31,6 +35,9 @@ function sessionFor(user: { id: bigint; role: "super_admin" | "content_manager" 
       phone: null,
       role: user.role,
       emailVerifiedAt: new Date(),
+      id: BigInt(1),
+      isActive: true,
+      deletedAt: null,
     },
     userId: user.id,
     sessionId: "test-session",
@@ -49,27 +56,30 @@ describeDb("users, managers, settings, audit (A8)", () => {
 
   beforeAll(async () => {
     const suffix = `${Date.now()}`;
-    const adminUser = await prisma.users.create({
+    const adminUser = await getPrisma().user.create({
       data: {
-        email: `a8-admin-${suffix}@test.local`,
+        publicId: generatePublicId(),
+        email: "a8-admin-\@test.local",
         passwordHash: "x",
         role: "super_admin",
         name: "A8 Admin",
         emailVerifiedAt: new Date(),
       },
     });
-    const managerUser = await prisma.users.create({
+    const managerUser = await getPrisma().user.create({
       data: {
-        email: `a8-manager-${suffix}@test.local`,
+        publicId: generatePublicId(),
+        email: "a8-manager-\@test.local",
         passwordHash: "x",
         role: "content_manager",
         name: "A8 Manager",
         emailVerifiedAt: new Date(),
       },
     });
-    const studentUser = await prisma.users.create({
+    const studentUser = await getPrisma().user.create({
       data: {
-        email: `a8-student-${suffix}@test.local`,
+        publicId: generatePublicId(),
+        email: "a8-student-\@test.local",
         passwordHash: "x",
         role: "student",
         name: "A8 Student",
@@ -84,7 +94,7 @@ describeDb("users, managers, settings, audit (A8)", () => {
     manager = sessionFor(managerUser);
     student = sessionFor(studentUser);
 
-    const department = await prisma.departments.create({
+    const department = await getPrisma().department.create({
       data: {
         code: `A8${suffix.slice(-4)}`,
         slug: `a8-dept-${suffix}`,
@@ -95,7 +105,7 @@ describeDb("users, managers, settings, audit (A8)", () => {
     });
     departmentId = department.id;
 
-    await prisma.sessions.create({
+    await getPrisma().session.create({
       data: {
         id: `a8-session-${suffix}`,
         userId: studentId,
@@ -105,14 +115,16 @@ describeDb("users, managers, settings, audit (A8)", () => {
   });
 
   afterAll(async () => {
-    await prisma.managerDepartments.deleteMany({
-      where: { userId: { in: [managerId, studentId, ...(createdManagerId ? [createdManagerId] : [])] } },
+    await getPrisma().managerDepartment.deleteMany({
+      where: {
+        userId: { in: [managerId, studentId, ...(createdManagerId ? [createdManagerId] : [])] },
+      },
     });
-    await prisma.auditLogs.deleteMany({ where: { actorId: adminId } });
-    await prisma.sessions.deleteMany({ where: { userId: studentId } });
-    await prisma.departments.deleteMany({ where: { id: departmentId } });
+    await getPrisma().auditLog.deleteMany({ where: { actorId: adminId } });
+    await getPrisma().session.deleteMany({ where: { userId: studentId } });
+    await getPrisma().department.deleteMany({ where: { id: departmentId } });
     const ids = [adminId, managerId, studentId, ...(createdManagerId ? [createdManagerId] : [])];
-    await prisma.users.deleteMany({ where: { id: { in: ids } } });
+    await getPrisma().user.deleteMany({ where: { id: { in: ids } } });
   });
 
   it("student/manager/guest cannot access users, managers, settings or audit", async () => {
@@ -148,7 +160,7 @@ describeDb("users, managers, settings, audit (A8)", () => {
     createdManagerId = BigInt(created.id);
     expect(created.role).toBe("content_manager");
 
-    const audit = await prisma.auditLogs.findFirst({
+    const audit = await getPrisma().auditLog.findFirst({
       where: { entityType: "user", entityId: created.id, action: "user.create_manager" },
     });
     expect(audit).not.toBeNull();
@@ -177,9 +189,9 @@ describeDb("users, managers, settings, audit (A8)", () => {
       changeUserRoleForAdmin(admin, studentId, { role: "super_admin" }),
     ).rejects.toBeInstanceOf(ValidationError);
 
-    await expect(
-      setUserActiveForAdmin(admin, adminId, { isActive: false }),
-    ).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(setUserActiveForAdmin(admin, adminId, { isActive: false })).rejects.toBeInstanceOf(
+      ForbiddenError,
+    );
     await expect(
       changeUserRoleForAdmin(admin, adminId, { role: "student" }),
     ).rejects.toBeInstanceOf(ForbiddenError);
@@ -195,8 +207,12 @@ describeDb("users, managers, settings, audit (A8)", () => {
     });
     expect(updated.questionPrice).toBe(10);
 
-    const audit = await prisma.auditLogs.findFirst({
-      where: { entityType: "site_setting", entityId: "download", action: "settings.download_update" },
+    const audit = await getPrisma().auditLog.findFirst({
+      where: {
+        entityType: "site_setting",
+        entityId: "download",
+        action: "settings.download_update",
+      },
       orderBy: { createdAt: "desc" },
     });
     expect(audit).not.toBeNull();
@@ -231,7 +247,7 @@ describeDb("users, managers, settings, audit (A8)", () => {
 
   it("blocking a user revokes all sessions", async () => {
     await setUserActiveForAdmin(admin, studentId, { isActive: false });
-    const active = await prisma.sessions.count({
+    const active = await getPrisma().session.count({
       where: { userId: studentId, revokedAt: null },
     });
     expect(active).toBe(0);
@@ -240,7 +256,9 @@ describeDb("users, managers, settings, audit (A8)", () => {
   });
 
   it("no impersonate endpoint exists in route policy", () => {
-    expect(canAccessRoute("super_admin", "POST", "/api/v1/admin/users/[id]/impersonate")).toBe(false);
+    expect(canAccessRoute("super_admin", "POST", "/api/v1/admin/users/[id]/impersonate")).toBe(
+      false,
+    );
     expect(canAccessRoute("super_admin", "GET", "/api/v1/admin/impersonate")).toBe(false);
   });
 });

@@ -15,7 +15,10 @@ async function PopularDepartments() {
   }
 
   return (
-    <nav aria-label={messages.system.popularDepartments} className="flex flex-col items-center gap-3">
+    <nav
+      aria-label={messages.system.popularDepartments}
+      className="flex flex-col items-center gap-3"
+    >
       <p className="text-small font-medium text-text-muted">{messages.system.popularDepartments}</p>
       <ul className="flex flex-wrap items-center justify-center gap-2">
         {departments.map((department) => (

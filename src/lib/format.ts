@@ -55,7 +55,8 @@ export function normalizeQuery(value: string): string {
   return collapsed
     .split(" ")
     .map((token) => {
-      const isCodeLike = /^[A-Za-z0-9\-_.]+$/.test(token) && /[A-Za-z]/.test(token) && /[0-9]/.test(token);
+      const isCodeLike =
+        /^[A-Za-z0-9\-_.]+$/.test(token) && /[A-Za-z]/.test(token) && /[0-9]/.test(token);
       return isCodeLike ? token.replace(/[-_.]+/g, "") : token;
     })
     .join(" ");
@@ -66,4 +67,29 @@ const bnDate = new Intl.DateTimeFormat("bn-BD", { dateStyle: "medium" });
 /** Bengali medium date, e.g. "১০ ডিসেম্বর, ২০২৬". */
 export function formatDateBn(date: Date): string {
   return bnDate.format(date);
+}
+
+const bnTime = new Intl.DateTimeFormat("bn-BD", {
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+});
+
+/** Bengali short time, e.g. "রাত ১২:০০" / "সকাল ৬:৩০". */
+export function formatTimeBn(date: Date): string {
+  return bnTime.format(date);
+}
+
+/** Start of the local day (midnight) for a Date. */
+export function startOfDay(date: Date): Date {
+  const copy = new Date(date);
+  copy.setHours(0, 0, 0, 0);
+  return copy;
+}
+
+/** Next local midnight — when the daily download limit resets. */
+export function nextMidnight(date: Date): Date {
+  const next = startOfDay(date);
+  next.setDate(next.getDate() + 1);
+  return next;
 }

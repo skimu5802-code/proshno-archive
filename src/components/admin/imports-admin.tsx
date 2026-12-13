@@ -1,22 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import {
-  AlertTriangle,
-  Check,
-  Download,
-  FileUp,
-  Plus,
-  UploadCloud,
-  X,
-} from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { AlertTriangle, Check, Download, FileUp, Plus, UploadCloud, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/shared/pagination";
 import { getJson, postJson } from "@/lib/api-client";
@@ -107,7 +97,6 @@ function statusVariant(status: string): "neutral" | "primary" | "success" | "dan
 }
 
 export function ImportsAdmin() {
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const page = Math.max(1, Number.parseInt(searchParams.get("page") ?? "1", 10) || 1);
@@ -154,7 +143,14 @@ export function ImportsAdmin() {
   }, [page]);
 
   useEffect(() => {
-    void load();
+    let cancelled = false;
+    void (async () => {
+      if (cancelled) return;
+      await load();
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [load]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -298,17 +294,32 @@ export function ImportsAdmin() {
             <table className="w-full text-left text-small">
               <thead>
                 <tr className="border-b border-border text-text-muted">
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminImports.date}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminImports.type}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminImports.file}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminImports.rows}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminImports.status}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminImports.who}</th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminImports.date}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminImports.type}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminImports.file}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminImports.rows}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminImports.status}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminImports.who}
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {jobs.map((job) => (
-                  <tr key={job.id} className="border-b border-border last:border-b-0 hover:bg-surface">
+                  <tr
+                    key={job.id}
+                    className="border-b border-border last:border-b-0 hover:bg-surface"
+                  >
                     <td className="px-4 py-3 text-text-muted">
                       {formatDateBn(new Date(job.createdAt))}
                     </td>
@@ -344,7 +355,10 @@ export function ImportsAdmin() {
                 <Card className="py-0">
                   <CardContent className="flex flex-col gap-1 px-4 py-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span lang="en" className="min-w-0 truncate font-latin text-small font-medium text-text">
+                      <span
+                        lang="en"
+                        className="min-w-0 truncate font-latin text-small font-medium text-text"
+                      >
                         {job.fileName}
                       </span>
                       <Badge variant={statusVariant(job.status)}>{statusLabel(job.status)}</Badge>
@@ -391,7 +405,10 @@ export function ImportsAdmin() {
               </button>
             </div>
 
-            <ol className="flex items-center gap-2 border-b border-border px-4 py-3" aria-label={messages.adminImports.stepType}>
+            <ol
+              className="flex items-center gap-2 border-b border-border px-4 py-3"
+              aria-label={messages.adminImports.stepType}
+            >
               {[
                 { n: 1 as Step, label: messages.adminImports.step1Title },
                 { n: 2 as Step, label: messages.adminImports.step2Title },
@@ -402,7 +419,11 @@ export function ImportsAdmin() {
                   aria-current={step === item.n ? "step" : undefined}
                   className={cn(
                     "flex items-center gap-2 text-small font-medium",
-                    step === item.n ? "text-primary" : step > item.n ? "text-success" : "text-text-muted",
+                    step === item.n
+                      ? "text-primary"
+                      : step > item.n
+                        ? "text-success"
+                        : "text-text-muted",
                   )}
                 >
                   <span
@@ -415,7 +436,11 @@ export function ImportsAdmin() {
                           : "border-border bg-surface text-text-muted",
                     )}
                   >
-                    {step > item.n ? <Check aria-hidden="true" className="size-4" /> : bn.format(item.n)}
+                    {step > item.n ? (
+                      <Check aria-hidden="true" className="size-4" />
+                    ) : (
+                      bn.format(item.n)
+                    )}
                   </span>
                   <span className="hidden sm:inline">{item.label}</span>
                 </li>
@@ -474,7 +499,9 @@ export function ImportsAdmin() {
                     variant="secondary"
                     onClick={() =>
                       downloadCsv(
-                        type === "departments" ? "departments-template.csv" : "course-offerings-template.csv",
+                        type === "departments"
+                          ? "departments-template.csv"
+                          : "course-offerings-template.csv",
                         type === "departments" ? DEPARTMENT_TEMPLATE : COURSE_OFFERING_TEMPLATE,
                       )
                     }
@@ -498,7 +525,11 @@ export function ImportsAdmin() {
                   >
                     <UploadCloud aria-hidden="true" className="size-8 text-text-muted" />
                     <p className="text-small text-text-muted">{messages.adminImports.dropHint}</p>
-                    <Button type="button" variant="secondary" onClick={() => fileInputRef.current?.click()}>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
                       <FileUp aria-hidden="true" />
                       {messages.adminImports.chooseFile}
                     </Button>
@@ -537,9 +568,15 @@ export function ImportsAdmin() {
                             className="flex items-start gap-2 rounded-control border border-border bg-surface px-3 py-2"
                           >
                             {row.ok ? (
-                              <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success" />
+                              <Check
+                                aria-hidden="true"
+                                className="mt-0.5 size-4 shrink-0 text-success"
+                              />
                             ) : (
-                              <X aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-danger" />
+                              <X
+                                aria-hidden="true"
+                                className="mt-0.5 size-4 shrink-0 text-danger"
+                              />
                             )}
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-caption text-text-muted tabular-nums">
@@ -585,7 +622,10 @@ export function ImportsAdmin() {
                                 key={err.row}
                                 className="flex items-start gap-2 rounded-control border border-border bg-surface px-3 py-2 text-small text-danger"
                               >
-                                <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                                <AlertTriangle
+                                  aria-hidden="true"
+                                  className="mt-0.5 size-4 shrink-0"
+                                />
                                 <span>
                                   {bn.format(err.row)}: {err.message}
                                 </span>
@@ -613,7 +653,11 @@ export function ImportsAdmin() {
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3">
               <div className="flex gap-2">
                 {step > 1 && !result ? (
-                  <Button type="button" variant="secondary" onClick={() => setStep((step - 1) as Step)}>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => setStep((step - 1) as Step)}
+                  >
                     {messages.adminImports.back}
                   </Button>
                 ) : null}
@@ -628,7 +672,12 @@ export function ImportsAdmin() {
                   </Button>
                 ) : null}
                 {step === 2 ? (
-                  <Button type="button" onClick={() => void onValidate()} loading={validating} disabled={!file}>
+                  <Button
+                    type="button"
+                    onClick={() => void onValidate()}
+                    loading={validating}
+                    disabled={!file}
+                  >
                     {messages.adminImports.validate}
                   </Button>
                 ) : null}

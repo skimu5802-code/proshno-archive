@@ -16,11 +16,7 @@ export async function GET(request: NextRequest) {
     return new Response(null, { status: 404 });
   }
   try {
-    await requireRouteAccess(
-      (await cookies()).get("session")?.value,
-      "GET",
-      "/api/v1/dev/mail",
-    );
+    await requireRouteAccess((await cookies()).get("session")?.value, "GET", "/api/v1/dev/mail");
     const parsed = querySchema.safeParse({
       to: request.nextUrl.searchParams.get("to") ?? undefined,
     });

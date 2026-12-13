@@ -8,7 +8,11 @@ export const signupSchema = z.object({
   email: z.string().trim().email().max(255),
   phone: z.preprocess(
     emptyToUndefined,
-    z.string().trim().regex(/^01[3-9][0-9]{8}$/).optional(),
+    z
+      .string()
+      .trim()
+      .regex(/^01[3-9][0-9]{8}$/)
+      .optional(),
   ),
   password: z.string().min(8).max(128),
 });

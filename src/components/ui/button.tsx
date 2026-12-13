@@ -1,8 +1,8 @@
-import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
-import { Loader2 } from "lucide-react"
-import { Slot } from "radix-ui"
-import { cn } from "@/lib/utils"
+import * as React from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { Loader2 } from "lucide-react";
+import { Slot } from "radix-ui";
+import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
   "inline-flex shrink-0 items-center justify-center gap-2 rounded-control text-body font-medium whitespace-nowrap transition-[opacity,background-color,transform] duration-[var(--dur-fast)] ease-[var(--ease-out-soft)] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg active:scale-[.98] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-danger aria-invalid:ring-danger/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -10,8 +10,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary: "bg-primary text-primary-contrast hover:opacity-90",
-        secondary:
-          "border border-border bg-bg text-text hover:bg-surface",
+        secondary: "border border-border bg-bg text-text hover:bg-surface",
         ghost: "text-text hover:bg-surface",
         destructive: "bg-danger text-bg hover:opacity-90",
         link: "text-primary underline-offset-4 hover:underline",
@@ -27,8 +26,8 @@ const buttonVariants = cva(
       variant: "primary",
       size: "lg",
     },
-  }
-)
+  },
+);
 
 function Button({
   className,
@@ -41,10 +40,10 @@ function Button({
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
-    asChild?: boolean
-    loading?: boolean
+    asChild?: boolean;
+    loading?: boolean;
   }) {
-  const Comp = asChild ? Slot.Root : "button"
+  const Comp = asChild ? Slot.Root : "button";
 
   return (
     <Comp
@@ -68,7 +67,7 @@ function Button({
         children
       )}
     </Comp>
-  )
+  );
 }
 
-export { Button, buttonVariants }
+export { Button, buttonVariants };

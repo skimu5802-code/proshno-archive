@@ -5,7 +5,6 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AccountTabs } from "@/components/account/account-tabs";
 import { LogoutButton } from "@/components/account/logout-button";
-import { messages } from "@/lib/messages";
 import { getSessionUser } from "@/server/services/auth-service";
 import { getAccountProfile } from "@/server/services/account-service";
 import { markRequestTime } from "@/lib/request-time";
@@ -32,7 +31,17 @@ export async function AccountContentWrapper() {
 
 export default async function AccountPageContent() {
   return (
-    <Suspense fallback={<div className="animate-pulse space-y-4"><div className="h-8 bg-muted rounded" /><div className="h-8 bg-muted rounded" /><div className="h-8 bg-muted rounded" /><div className="h-8 bg-muted rounded" /><div className="h-12 bg-muted rounded" /></div>}>
+    <Suspense
+      fallback={
+        <div className="animate-pulse space-y-4">
+          <div className="h-8 bg-muted rounded" />
+          <div className="h-8 bg-muted rounded" />
+          <div className="h-8 bg-muted rounded" />
+          <div className="h-8 bg-muted rounded" />
+          <div className="h-12 bg-muted rounded" />
+        </div>
+      }
+    >
       <AccountContentWrapper />
     </Suspense>
   );

@@ -23,6 +23,7 @@ const questionSelect = {
     select: {
       id: true,
       format: true,
+      storageKey: true,
       originalName: true,
       mimeType: true,
       sizeBytes: true,
@@ -62,7 +63,9 @@ export function findFileByHash(sha256: string) {
       id: true,
       questionId: true,
       format: true,
+      storageKey: true,
       originalName: true,
+      sha256: true,
       questions: { select: { slug: true } },
     },
   });
@@ -138,7 +141,11 @@ export function softDeleteQuestionFile(tx: Prisma.TransactionClient, id: bigint,
   return tx.questionFile.update({ where: { id }, data: { deletedAt: at } });
 }
 
-export function findExamByIdentity(examYear: number, sessionLabel: string | null, kind: "regular" | "improvement" | "special") {
+export function findExamByIdentity(
+  examYear: number,
+  sessionLabel: string | null,
+  kind: "regular" | "improvement" | "special",
+) {
   return getPrisma().exam.findFirst({
     where: { examYear, sessionLabel, kind, deletedAt: null },
     select: { id: true },
@@ -147,7 +154,11 @@ export function findExamByIdentity(examYear: number, sessionLabel: string | null
 
 export function createExam(
   tx: Prisma.TransactionClient,
-  data: { examYear: number; sessionLabel: string | null; kind: "regular" | "improvement" | "special" },
+  data: {
+    examYear: number;
+    sessionLabel: string | null;
+    kind: "regular" | "improvement" | "special";
+  },
 ) {
   return tx.exam.create({ data });
 }
@@ -439,7 +450,11 @@ export function listCoursesForUpload(input: {
           }
         : {}),
       ...(input.departmentIds
-        ? { courseOfferings: { some: { departmentId: { in: input.departmentIds }, deletedAt: null } } }
+        ? {
+            courseOfferings: {
+              some: { departmentId: { in: input.departmentIds }, deletedAt: null },
+            },
+          }
         : {}),
     },
     orderBy: [{ code: "asc" }],

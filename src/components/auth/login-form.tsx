@@ -16,7 +16,13 @@ import { messages } from "@/lib/messages";
 import { loginSchema, type LoginValues } from "@/lib/validators/auth";
 import { twoFactorCodeSchema, type CodeValues } from "@/lib/validators/two-factor";
 
-export function LoginForm({ next, googleEnabled }: { next: string | null; googleEnabled: boolean }) {
+export function LoginForm({
+  next,
+  googleEnabled,
+}: {
+  next: string | null;
+  googleEnabled: boolean;
+}) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const [needsCode, setNeedsCode] = useState(false);
@@ -67,7 +73,11 @@ export function LoginForm({ next, googleEnabled }: { next: string | null; google
 
   if (needsCode) {
     return (
-      <form onSubmit={codeForm.handleSubmit(onSubmitCode)} className="flex flex-col gap-4" noValidate>
+      <form
+        onSubmit={codeForm.handleSubmit(onSubmitCode)}
+        className="flex flex-col gap-4"
+        noValidate
+      >
         {formError ? (
           <Alert variant="destructive">
             <AlertCircle aria-hidden="true" />
@@ -88,7 +98,11 @@ export function LoginForm({ next, googleEnabled }: { next: string | null; google
             {...codeForm.register("code")}
           />
         </Field>
-        <Button type="submit" disabled={codeForm.formState.isSubmitting} className="min-h-12 w-full">
+        <Button
+          type="submit"
+          disabled={codeForm.formState.isSubmitting}
+          className="min-h-12 w-full"
+        >
           {codeForm.formState.isSubmitting ? messages.form.loading : messages.auth.twoFactorSubmit}
         </Button>
       </form>
@@ -129,7 +143,9 @@ export function LoginForm({ next, googleEnabled }: { next: string | null; google
             autoComplete="current-password"
             capsLockHintId="password-caps-lock"
             aria-invalid={Boolean(errors.password)}
-            aria-describedby={errors.password ? "password-error password-caps-lock" : "password-caps-lock"}
+            aria-describedby={
+              errors.password ? "password-error password-caps-lock" : "password-caps-lock"
+            }
             {...register("password")}
           />
         </Field>

@@ -20,7 +20,10 @@ async function makePdfBytes(): Promise<Uint8Array> {
   return doc.save();
 }
 
-function sessionFor(user: { id: bigint; role: "super_admin" | "content_manager" | "student" }): AdminAreaSession {
+function sessionFor(user: {
+  id: bigint;
+  role: "super_admin" | "content_manager" | "student";
+}): AdminAreaSession {
   return {
     user: {
       publicId: `test-${user.id.toString()}`,
@@ -29,6 +32,9 @@ function sessionFor(user: { id: bigint; role: "super_admin" | "content_manager" 
       phone: null,
       role: user.role,
       emailVerifiedAt: new Date(),
+      id: BigInt(1),
+      isActive: true,
+      deletedAt: null,
     },
     userId: user.id,
     sessionId: "test-session",
@@ -38,7 +44,6 @@ function sessionFor(user: { id: bigint; role: "super_admin" | "content_manager" 
 describe.skipIf(!isTestDatabase)("admin questions list + detail (C2)", () => {
   let adminSession: AdminAreaSession;
   let managerSession: AdminAreaSession;
-  let otherManagerSession: AdminAreaSession;
   let adminId: bigint;
   let managerId: bigint;
   let otherManagerId: bigint;
@@ -90,7 +95,6 @@ describe.skipIf(!isTestDatabase)("admin questions list + detail (C2)", () => {
     otherManagerId = otherManager.id;
     adminSession = sessionFor(admin);
     managerSession = sessionFor(manager);
-    otherManagerSession = sessionFor(otherManager);
 
     const faculty = await prisma.faculty.create({
       data: { slug: `c2-faculty-${suffix}`, nameBn: "পরীক্ষা অনুষদ", nameEn: "Test Faculty" },
@@ -125,7 +129,7 @@ describe.skipIf(!isTestDatabase)("admin questions list + detail (C2)", () => {
 
     const program = await prisma.program.create({
       data: {
-        level: "bachelor",
+        level: "honours",
         slug: `c2-program-${suffix}`,
         nameBn: "পরীক্ষা প্রোগ্রাম",
         nameEn: "Test Program",
@@ -267,7 +271,14 @@ describe.skipIf(!isTestDatabase)("admin questions list + detail (C2)", () => {
     await prisma.auditLog.deleteMany({
       where: {
         entityType: "question",
-        entityId: { in: [draftId.toString(), publishedId.toString(), inReviewId.toString(), otherManagerDraftId.toString()] },
+        entityId: {
+          in: [
+            draftId.toString(),
+            publishedId.toString(),
+            inReviewId.toString(),
+            otherManagerDraftId.toString(),
+          ],
+        },
       },
     });
     await prisma.courseOffering.deleteMany({
@@ -326,7 +337,9 @@ describe.skipIf(!isTestDatabase)("admin questions list + detail (C2)", () => {
     await expect(getQuestionForAdmin(adminSession, otherManagerDraftId)).resolves.toMatchObject({
       question: { id: otherManagerDraftId.toString() },
     });
-    await expect(getQuestionForAdmin(adminSession, 999999999n)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(getQuestionForAdmin(adminSession, 999999999n)).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
   });
 
   it("detail returns files and history", async () => {
@@ -368,7 +381,11 @@ describe.skipIf(!isTestDatabase)("admin questions list + detail (C2)", () => {
   });
 
   it("bulk submit moves own draft to review; bulk approve publishes", async () => {
-    const submitted = await bulkQuestionActionForAdmin(managerSession, [draftId], "submit_for_review");
+    const submitted = await bulkQuestionActionForAdmin(
+      managerSession,
+      [draftId],
+      "submit_for_review",
+    );
     expect(submitted.updated).toContain(draftId.toString());
     const afterSubmit = await getPrisma().question.findUnique({ where: { id: draftId } });
     expect(afterSubmit?.status).toBe("in_review");
@@ -380,7 +397,11 @@ describe.skipIf(!isTestDatabase)("admin questions list + detail (C2)", () => {
   });
 
   it("bulk unpublish only affects published questions", async () => {
-    const result = await bulkQuestionActionForAdmin(adminSession, [publishedId, draftId], "unpublish");
+    const result = await bulkQuestionActionForAdmin(
+      adminSession,
+      [publishedId, draftId],
+      "unpublish",
+    );
     expect(result.updated).toContain(publishedId.toString());
     expect(result.skipped).toContain(draftId.toString());
     const after = await getPrisma().question.findUnique({ where: { id: publishedId } });

@@ -13,7 +13,9 @@ export async function GET(request: NextRequest) {
       "GET",
       "/api/v1/auth/verify-email",
     );
-    const parsed = tokenSchema.safeParse({ token: request.nextUrl.searchParams.get("token") ?? "" });
+    const parsed = tokenSchema.safeParse({
+      token: request.nextUrl.searchParams.get("token") ?? "",
+    });
     if (!parsed.success) {
       throw new ValidationError(messages.errors.invalidToken);
     }

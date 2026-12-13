@@ -57,6 +57,7 @@ export const ModelName = {
   Course: 'Course',
   Department: 'Department',
   Download: 'Download',
+  DownloadToken: 'DownloadToken',
   Exam: 'Exam',
   Faculty: 'Faculty',
   ImportJob: 'ImportJob',
@@ -126,6 +127,7 @@ export const CourseOfferingScalarFieldEnum = {
   academicYear: 'academicYear',
   semester: 'semester',
   syllabusSession: 'syllabusSession',
+  courseType: 'courseType',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   deletedAt: 'deletedAt'
@@ -178,6 +180,20 @@ export const DownloadScalarFieldEnum = {
 } as const
 
 export type DownloadScalarFieldEnum = (typeof DownloadScalarFieldEnum)[keyof typeof DownloadScalarFieldEnum]
+
+
+export const DownloadTokenScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  userId: 'userId',
+  questionFileId: 'questionFileId',
+  format: 'format',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type DownloadTokenScalarFieldEnum = (typeof DownloadTokenScalarFieldEnum)[keyof typeof DownloadTokenScalarFieldEnum]
 
 
 export const ExamScalarFieldEnum = {

@@ -283,9 +283,7 @@ async function getProgramYearCached(
     totalPages: Math.max(1, Math.ceil(total / PROGRAM_YEAR_PAGE_SIZE)),
     semesters: [
       ...new Set(
-        semesterRows
-          .map((row) => row.semester)
-          .filter((value): value is number => value !== null),
+        semesterRows.map((row) => row.semester).filter((value): value is number => value !== null),
       ),
     ].sort((a, b) => a - b),
     query,

@@ -59,11 +59,7 @@ async function requirePendingAdmin(rawToken: string | undefined): Promise<Pendin
 async function requirePanelAdmin(rawToken: string | undefined): Promise<PendingAdmin> {
   const sessionId = rawToken ? hashToken(rawToken) : "";
   const session = await sessions.findActiveSessionForAdmin(sessionId);
-  if (
-    !session ||
-    !isAccountActive(session.users) ||
-    session.users.role !== "super_admin"
-  ) {
+  if (!session || !isAccountActive(session.users) || session.users.role !== "super_admin") {
     throw new ForbiddenError(messages.errors.forbidden);
   }
   return { userId: session.users.id, email: session.users.email, sessionId: session.id };
@@ -76,9 +72,7 @@ export interface TwoFactorStatus {
 }
 
 /** Current 2FA enrollment state for the settings panel. */
-export async function getTwoFactorStatus(
-  rawToken: string | undefined,
-): Promise<TwoFactorStatus> {
+export async function getTwoFactorStatus(rawToken: string | undefined): Promise<TwoFactorStatus> {
   const admin = await requirePanelAdmin(rawToken);
   const record = await twoFactors.findTwoFactor(admin.userId);
   return {
@@ -114,7 +108,11 @@ export async function setupTwoFactor(rawToken: string | undefined): Promise<{
     secretEncrypted: encryptSecret(secret, encryptionKey()),
     recoveryCodeHashes: recoveryCodes.map(recoveryCodeHash),
   });
-  const uri = buildTotpUri(secret, admin.email, getEnv().NEXT_PUBLIC_SITE_NAME ?? messages.site.name);
+  const uri = buildTotpUri(
+    secret,
+    admin.email,
+    getEnv().NEXT_PUBLIC_SITE_NAME ?? messages.site.name,
+  );
   const qrDataUrl = await QRCode.toDataURL(uri);
   return { secret, uri, qrDataUrl, recoveryCodes };
 }

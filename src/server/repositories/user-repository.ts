@@ -98,7 +98,12 @@ export function updateLastLogin(userId: bigint, at: Date) {
 }
 
 /** Consumes a reset token, sets the new password, and revokes every session in one transaction. */
-export function completePasswordReset(tokenId: bigint, userId: bigint, passwordHash: string, at: Date) {
+export function completePasswordReset(
+  tokenId: bigint,
+  userId: bigint,
+  passwordHash: string,
+  at: Date,
+) {
   const prisma = getPrisma();
   return prisma.$transaction([
     prisma.authToken.updateMany({ where: { id: tokenId, usedAt: null }, data: { usedAt: at } }),

@@ -38,7 +38,8 @@ async function createVerifiedUser(): Promise<bigint> {
 
 describe.skipIf(!isTestDatabase)("login security", () => {
   beforeEach(async () => {
-    await getPrisma().$executeRaw`TRUNCATE TABLE users, sessions, auth_tokens, oauth_accounts CASCADE`;
+    await getPrisma()
+      .$executeRaw`TRUNCATE TABLE users, sessions, auth_tokens, oauth_accounts CASCADE`;
     clearRateLimits();
     verifyMock.mockClear();
   });

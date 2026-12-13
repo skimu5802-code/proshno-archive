@@ -285,6 +285,7 @@ export type QuestionFileWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"QuestionFile"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"QuestionFile"> | Date | string | null
   downloads?: Prisma.DownloadListRelationFilter
+  downloadTokens?: Prisma.DownloadTokenListRelationFilter
   questions?: Prisma.XOR<Prisma.QuestionScalarRelationFilter, Prisma.QuestionWhereInput>
   users?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
@@ -303,6 +304,7 @@ export type QuestionFileOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   downloads?: Prisma.DownloadOrderByRelationAggregateInput
+  downloadTokens?: Prisma.DownloadTokenOrderByRelationAggregateInput
   questions?: Prisma.QuestionOrderByWithRelationInput
   users?: Prisma.UserOrderByWithRelationInput
 }
@@ -325,6 +327,7 @@ export type QuestionFileWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"QuestionFile"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"QuestionFile"> | Date | string | null
   downloads?: Prisma.DownloadListRelationFilter
+  downloadTokens?: Prisma.DownloadTokenListRelationFilter
   questions?: Prisma.XOR<Prisma.QuestionScalarRelationFilter, Prisma.QuestionWhereInput>
   users?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id" | "storageKey" | "questionId_format">
@@ -379,6 +382,7 @@ export type QuestionFileCreateInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   downloads?: Prisma.DownloadCreateNestedManyWithoutQuestionFilesInput
+  downloadTokens?: Prisma.DownloadTokenCreateNestedManyWithoutQuestionFilesInput
   questions: Prisma.QuestionCreateNestedOneWithoutQuestionFilesInput
   users: Prisma.UserCreateNestedOneWithoutQuestionFilesInput
 }
@@ -397,6 +401,7 @@ export type QuestionFileUncheckedCreateInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   downloads?: Prisma.DownloadUncheckedCreateNestedManyWithoutQuestionFilesInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedCreateNestedManyWithoutQuestionFilesInput
 }
 
 export type QuestionFileUpdateInput = {
@@ -411,6 +416,7 @@ export type QuestionFileUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   downloads?: Prisma.DownloadUpdateManyWithoutQuestionFilesNestedInput
+  downloadTokens?: Prisma.DownloadTokenUpdateManyWithoutQuestionFilesNestedInput
   questions?: Prisma.QuestionUpdateOneRequiredWithoutQuestionFilesNestedInput
   users?: Prisma.UserUpdateOneRequiredWithoutQuestionFilesNestedInput
 }
@@ -429,6 +435,7 @@ export type QuestionFileUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   downloads?: Prisma.DownloadUncheckedUpdateManyWithoutQuestionFilesNestedInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedUpdateManyWithoutQuestionFilesNestedInput
 }
 
 export type QuestionFileCreateManyInput = {
@@ -567,8 +574,18 @@ export type QuestionFileUpdateOneRequiredWithoutDownloadsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.QuestionFileUpdateToOneWithWhereWithoutDownloadsInput, Prisma.QuestionFileUpdateWithoutDownloadsInput>, Prisma.QuestionFileUncheckedUpdateWithoutDownloadsInput>
 }
 
-export type EnumFileFormatFieldUpdateOperationsInput = {
-  set?: $Enums.FileFormat
+export type QuestionFileCreateNestedOneWithoutDownloadTokensInput = {
+  create?: Prisma.XOR<Prisma.QuestionFileCreateWithoutDownloadTokensInput, Prisma.QuestionFileUncheckedCreateWithoutDownloadTokensInput>
+  connectOrCreate?: Prisma.QuestionFileCreateOrConnectWithoutDownloadTokensInput
+  connect?: Prisma.QuestionFileWhereUniqueInput
+}
+
+export type QuestionFileUpdateOneRequiredWithoutDownloadTokensNestedInput = {
+  create?: Prisma.XOR<Prisma.QuestionFileCreateWithoutDownloadTokensInput, Prisma.QuestionFileUncheckedCreateWithoutDownloadTokensInput>
+  connectOrCreate?: Prisma.QuestionFileCreateOrConnectWithoutDownloadTokensInput
+  upsert?: Prisma.QuestionFileUpsertWithoutDownloadTokensInput
+  connect?: Prisma.QuestionFileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.QuestionFileUpdateToOneWithWhereWithoutDownloadTokensInput, Prisma.QuestionFileUpdateWithoutDownloadTokensInput>, Prisma.QuestionFileUncheckedUpdateWithoutDownloadTokensInput>
 }
 
 export type QuestionFileCreateNestedManyWithoutQuestionsInput = {
@@ -666,6 +683,7 @@ export type QuestionFileCreateWithoutDownloadsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  downloadTokens?: Prisma.DownloadTokenCreateNestedManyWithoutQuestionFilesInput
   questions: Prisma.QuestionCreateNestedOneWithoutQuestionFilesInput
   users: Prisma.UserCreateNestedOneWithoutQuestionFilesInput
 }
@@ -683,6 +701,7 @@ export type QuestionFileUncheckedCreateWithoutDownloadsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  downloadTokens?: Prisma.DownloadTokenUncheckedCreateNestedManyWithoutQuestionFilesInput
 }
 
 export type QuestionFileCreateOrConnectWithoutDownloadsInput = {
@@ -712,6 +731,7 @@ export type QuestionFileUpdateWithoutDownloadsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  downloadTokens?: Prisma.DownloadTokenUpdateManyWithoutQuestionFilesNestedInput
   questions?: Prisma.QuestionUpdateOneRequiredWithoutQuestionFilesNestedInput
   users?: Prisma.UserUpdateOneRequiredWithoutQuestionFilesNestedInput
 }
@@ -729,6 +749,87 @@ export type QuestionFileUncheckedUpdateWithoutDownloadsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  downloadTokens?: Prisma.DownloadTokenUncheckedUpdateManyWithoutQuestionFilesNestedInput
+}
+
+export type QuestionFileCreateWithoutDownloadTokensInput = {
+  id?: bigint | number
+  format: $Enums.FileFormat
+  storageKey: string
+  originalName: string
+  mimeType: string
+  sizeBytes: bigint | number
+  sha256: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  downloads?: Prisma.DownloadCreateNestedManyWithoutQuestionFilesInput
+  questions: Prisma.QuestionCreateNestedOneWithoutQuestionFilesInput
+  users: Prisma.UserCreateNestedOneWithoutQuestionFilesInput
+}
+
+export type QuestionFileUncheckedCreateWithoutDownloadTokensInput = {
+  id?: bigint | number
+  questionId: bigint | number
+  format: $Enums.FileFormat
+  storageKey: string
+  originalName: string
+  mimeType: string
+  sizeBytes: bigint | number
+  sha256: string
+  uploadedBy: bigint | number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  downloads?: Prisma.DownloadUncheckedCreateNestedManyWithoutQuestionFilesInput
+}
+
+export type QuestionFileCreateOrConnectWithoutDownloadTokensInput = {
+  where: Prisma.QuestionFileWhereUniqueInput
+  create: Prisma.XOR<Prisma.QuestionFileCreateWithoutDownloadTokensInput, Prisma.QuestionFileUncheckedCreateWithoutDownloadTokensInput>
+}
+
+export type QuestionFileUpsertWithoutDownloadTokensInput = {
+  update: Prisma.XOR<Prisma.QuestionFileUpdateWithoutDownloadTokensInput, Prisma.QuestionFileUncheckedUpdateWithoutDownloadTokensInput>
+  create: Prisma.XOR<Prisma.QuestionFileCreateWithoutDownloadTokensInput, Prisma.QuestionFileUncheckedCreateWithoutDownloadTokensInput>
+  where?: Prisma.QuestionFileWhereInput
+}
+
+export type QuestionFileUpdateToOneWithWhereWithoutDownloadTokensInput = {
+  where?: Prisma.QuestionFileWhereInput
+  data: Prisma.XOR<Prisma.QuestionFileUpdateWithoutDownloadTokensInput, Prisma.QuestionFileUncheckedUpdateWithoutDownloadTokensInput>
+}
+
+export type QuestionFileUpdateWithoutDownloadTokensInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  format?: Prisma.EnumFileFormatFieldUpdateOperationsInput | $Enums.FileFormat
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  sha256?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  downloads?: Prisma.DownloadUpdateManyWithoutQuestionFilesNestedInput
+  questions?: Prisma.QuestionUpdateOneRequiredWithoutQuestionFilesNestedInput
+  users?: Prisma.UserUpdateOneRequiredWithoutQuestionFilesNestedInput
+}
+
+export type QuestionFileUncheckedUpdateWithoutDownloadTokensInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  questionId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  format?: Prisma.EnumFileFormatFieldUpdateOperationsInput | $Enums.FileFormat
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  sha256?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadedBy?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  downloads?: Prisma.DownloadUncheckedUpdateManyWithoutQuestionFilesNestedInput
 }
 
 export type QuestionFileCreateWithoutQuestionsInput = {
@@ -743,6 +844,7 @@ export type QuestionFileCreateWithoutQuestionsInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   downloads?: Prisma.DownloadCreateNestedManyWithoutQuestionFilesInput
+  downloadTokens?: Prisma.DownloadTokenCreateNestedManyWithoutQuestionFilesInput
   users: Prisma.UserCreateNestedOneWithoutQuestionFilesInput
 }
 
@@ -759,6 +861,7 @@ export type QuestionFileUncheckedCreateWithoutQuestionsInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   downloads?: Prisma.DownloadUncheckedCreateNestedManyWithoutQuestionFilesInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedCreateNestedManyWithoutQuestionFilesInput
 }
 
 export type QuestionFileCreateOrConnectWithoutQuestionsInput = {
@@ -817,6 +920,7 @@ export type QuestionFileCreateWithoutUsersInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   downloads?: Prisma.DownloadCreateNestedManyWithoutQuestionFilesInput
+  downloadTokens?: Prisma.DownloadTokenCreateNestedManyWithoutQuestionFilesInput
   questions: Prisma.QuestionCreateNestedOneWithoutQuestionFilesInput
 }
 
@@ -833,6 +937,7 @@ export type QuestionFileUncheckedCreateWithoutUsersInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   downloads?: Prisma.DownloadUncheckedCreateNestedManyWithoutQuestionFilesInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedCreateNestedManyWithoutQuestionFilesInput
 }
 
 export type QuestionFileCreateOrConnectWithoutUsersInput = {
@@ -887,6 +992,7 @@ export type QuestionFileUpdateWithoutQuestionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   downloads?: Prisma.DownloadUpdateManyWithoutQuestionFilesNestedInput
+  downloadTokens?: Prisma.DownloadTokenUpdateManyWithoutQuestionFilesNestedInput
   users?: Prisma.UserUpdateOneRequiredWithoutQuestionFilesNestedInput
 }
 
@@ -903,6 +1009,7 @@ export type QuestionFileUncheckedUpdateWithoutQuestionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   downloads?: Prisma.DownloadUncheckedUpdateManyWithoutQuestionFilesNestedInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedUpdateManyWithoutQuestionFilesNestedInput
 }
 
 export type QuestionFileUncheckedUpdateManyWithoutQuestionsInput = {
@@ -945,6 +1052,7 @@ export type QuestionFileUpdateWithoutUsersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   downloads?: Prisma.DownloadUpdateManyWithoutQuestionFilesNestedInput
+  downloadTokens?: Prisma.DownloadTokenUpdateManyWithoutQuestionFilesNestedInput
   questions?: Prisma.QuestionUpdateOneRequiredWithoutQuestionFilesNestedInput
 }
 
@@ -961,6 +1069,7 @@ export type QuestionFileUncheckedUpdateWithoutUsersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   downloads?: Prisma.DownloadUncheckedUpdateManyWithoutQuestionFilesNestedInput
+  downloadTokens?: Prisma.DownloadTokenUncheckedUpdateManyWithoutQuestionFilesNestedInput
 }
 
 export type QuestionFileUncheckedUpdateManyWithoutUsersInput = {
@@ -984,10 +1093,12 @@ export type QuestionFileUncheckedUpdateManyWithoutUsersInput = {
 
 export type QuestionFileCountOutputType = {
   downloads: number
+  downloadTokens: number
 }
 
 export type QuestionFileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   downloads?: boolean | QuestionFileCountOutputTypeCountDownloadsArgs
+  downloadTokens?: boolean | QuestionFileCountOutputTypeCountDownloadTokensArgs
 }
 
 /**
@@ -1007,6 +1118,13 @@ export type QuestionFileCountOutputTypeCountDownloadsArgs<ExtArgs extends runtim
   where?: Prisma.DownloadWhereInput
 }
 
+/**
+ * QuestionFileCountOutputType without action
+ */
+export type QuestionFileCountOutputTypeCountDownloadTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DownloadTokenWhereInput
+}
+
 
 export type QuestionFileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1022,6 +1140,7 @@ export type QuestionFileSelect<ExtArgs extends runtime.Types.Extensions.Internal
   updatedAt?: boolean
   deletedAt?: boolean
   downloads?: boolean | Prisma.QuestionFile$downloadsArgs<ExtArgs>
+  downloadTokens?: boolean | Prisma.QuestionFile$downloadTokensArgs<ExtArgs>
   questions?: boolean | Prisma.QuestionDefaultArgs<ExtArgs>
   users?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.QuestionFileCountOutputTypeDefaultArgs<ExtArgs>
@@ -1079,6 +1198,7 @@ export type QuestionFileSelectScalar = {
 export type QuestionFileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "questionId" | "format" | "storageKey" | "originalName" | "mimeType" | "sizeBytes" | "sha256" | "uploadedBy" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["questionFile"]>
 export type QuestionFileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   downloads?: boolean | Prisma.QuestionFile$downloadsArgs<ExtArgs>
+  downloadTokens?: boolean | Prisma.QuestionFile$downloadTokensArgs<ExtArgs>
   questions?: boolean | Prisma.QuestionDefaultArgs<ExtArgs>
   users?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.QuestionFileCountOutputTypeDefaultArgs<ExtArgs>
@@ -1096,6 +1216,7 @@ export type $QuestionFilePayload<ExtArgs extends runtime.Types.Extensions.Intern
   name: "QuestionFile"
   objects: {
     downloads: Prisma.$DownloadPayload<ExtArgs>[]
+    downloadTokens: Prisma.$DownloadTokenPayload<ExtArgs>[]
     questions: Prisma.$QuestionPayload<ExtArgs>
     users: Prisma.$UserPayload<ExtArgs>
   }
@@ -1507,6 +1628,7 @@ readonly fields: QuestionFileFieldRefs;
 export interface Prisma__QuestionFileClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   downloads<T extends Prisma.QuestionFile$downloadsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.QuestionFile$downloadsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DownloadPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  downloadTokens<T extends Prisma.QuestionFile$downloadTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.QuestionFile$downloadTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DownloadTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   questions<T extends Prisma.QuestionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.QuestionDefaultArgs<ExtArgs>>): Prisma.Prisma__QuestionClient<runtime.Types.Result.GetResult<Prisma.$QuestionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   users<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
@@ -1972,6 +2094,30 @@ export type QuestionFile$downloadsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.DownloadScalarFieldEnum | Prisma.DownloadScalarFieldEnum[]
+}
+
+/**
+ * QuestionFile.downloadTokens
+ */
+export type QuestionFile$downloadTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DownloadToken
+   */
+  select?: Prisma.DownloadTokenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DownloadToken
+   */
+  omit?: Prisma.DownloadTokenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DownloadTokenInclude<ExtArgs> | null
+  where?: Prisma.DownloadTokenWhereInput
+  orderBy?: Prisma.DownloadTokenOrderByWithRelationInput | Prisma.DownloadTokenOrderByWithRelationInput[]
+  cursor?: Prisma.DownloadTokenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DownloadTokenScalarFieldEnum | Prisma.DownloadTokenScalarFieldEnum[]
 }
 
 /**

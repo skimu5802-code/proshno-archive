@@ -6,10 +6,7 @@ import {
   listOfferingsForCourseForAdmin,
 } from "@/server/services/offering-service";
 
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const token = (await cookies()).get("session")?.value;
     await requireRouteAccess(token, "GET", "/api/v1/admin/courses/[id]/offerings");
@@ -21,10 +18,7 @@ export async function GET(
   }
 }
 
-export async function POST(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const token = (await cookies()).get("session")?.value;
     await requireRouteAccess(token, "POST", "/api/v1/admin/courses/[id]/offerings");

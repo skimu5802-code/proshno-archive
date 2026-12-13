@@ -13,7 +13,15 @@ export default async function ResetPasswordPage({
   searchParams: Promise<{ token?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={<div className="animate-pulse space-y-4"><div className="h-8 bg-muted rounded" /><div className="h-8 bg-muted rounded" /><div className="h-12 bg-muted rounded" /></div>}>
+    <Suspense
+      fallback={
+        <div className="animate-pulse space-y-4">
+          <div className="h-8 bg-muted rounded" />
+          <div className="h-8 bg-muted rounded" />
+          <div className="h-12 bg-muted rounded" />
+        </div>
+      }
+    >
       <ResetPasswordPageContent searchParams={searchParams} />
     </Suspense>
   );

@@ -118,7 +118,12 @@ export function findCourseByNormalizedCode(codeNormalized: string) {
 
 export function createCourseRecord(
   tx: Prisma.TransactionClient,
-  data: { code: string; nameBn: string | null; nameEn: string | null; credit: Prisma.Decimal | null },
+  data: {
+    code: string;
+    nameBn: string | null;
+    nameEn: string | null;
+    credit: Prisma.Decimal | null;
+  },
 ) {
   return tx.course.create({ data });
 }
@@ -126,7 +131,12 @@ export function createCourseRecord(
 export function updateCourseRecord(
   tx: Prisma.TransactionClient,
   id: bigint,
-  data: { code: string; nameBn: string | null; nameEn: string | null; credit: Prisma.Decimal | null },
+  data: {
+    code: string;
+    nameBn: string | null;
+    nameEn: string | null;
+    credit: Prisma.Decimal | null;
+  },
 ) {
   return tx.course.update({ where: { id }, data });
 }

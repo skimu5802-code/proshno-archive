@@ -55,7 +55,10 @@ export function SettingsAdmin() {
   const [error, setError] = useState<string | null>(null);
 
   const [general, setGeneral] = useState({ registrationOpen: true, googleLoginEnabled: false });
-  const [savedGeneral, setSavedGeneral] = useState({ registrationOpen: true, googleLoginEnabled: false });
+  const [savedGeneral, setSavedGeneral] = useState({
+    registrationOpen: true,
+    googleLoginEnabled: false,
+  });
   const [generalBusy, setGeneralBusy] = useState(false);
 
   const [download, setDownload] = useState({
@@ -100,7 +103,14 @@ export function SettingsAdmin() {
   }, []);
 
   useEffect(() => {
-    void load();
+    let cancelled = false;
+    void (async () => {
+      if (cancelled) return;
+      await load();
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [load]);
 
   const generalDirty =
@@ -165,8 +175,12 @@ export function SettingsAdmin() {
         <CardContent className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-small font-medium text-text">{messages.adminSettings.registrationOpen}</p>
-              <p className="text-caption text-text-muted">{messages.adminSettings.registrationOpenHint}</p>
+              <p className="text-small font-medium text-text">
+                {messages.adminSettings.registrationOpen}
+              </p>
+              <p className="text-caption text-text-muted">
+                {messages.adminSettings.registrationOpenHint}
+              </p>
             </div>
             <Switch
               checked={general.registrationOpen}
@@ -178,10 +192,16 @@ export function SettingsAdmin() {
           </div>
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-small font-medium text-text">{messages.adminSettings.googleLogin}</p>
-              <p className="text-caption text-text-muted">{messages.adminSettings.googleLoginHint}</p>
+              <p className="text-small font-medium text-text">
+                {messages.adminSettings.googleLogin}
+              </p>
+              <p className="text-caption text-text-muted">
+                {messages.adminSettings.googleLoginHint}
+              </p>
               {!view.general.googleCredentialsConfigured ? (
-                <p className="mt-1 text-caption text-warning">{messages.adminSettings.googleNotConfigured}</p>
+                <p className="mt-1 text-caption text-warning">
+                  {messages.adminSettings.googleNotConfigured}
+                </p>
               ) : null}
             </div>
             <Switch
@@ -195,7 +215,12 @@ export function SettingsAdmin() {
           </div>
           <UpdatedText value={view.general.updatedAt} />
           {generalDirty ? (
-            <Button type="button" onClick={() => void saveGeneral()} loading={generalBusy} className="self-start">
+            <Button
+              type="button"
+              onClick={() => void saveGeneral()}
+              loading={generalBusy}
+              className="self-start"
+            >
               {messages.adminSettings.save}
             </Button>
           ) : null}
@@ -217,9 +242,13 @@ export function SettingsAdmin() {
                 step="0.01"
                 lang="en"
                 value={download.questionPrice}
-                onChange={(e) => setDownload((prev) => ({ ...prev, questionPrice: e.target.value }))}
+                onChange={(e) =>
+                  setDownload((prev) => ({ ...prev, questionPrice: e.target.value }))
+                }
               />
-              <p className="text-caption text-text-muted">{messages.adminSettings.questionPriceHint}</p>
+              <p className="text-caption text-text-muted">
+                {messages.adminSettings.questionPriceHint}
+              </p>
             </div>
             <div className="flex flex-col gap-1">
               <Label htmlFor="setting-limit">{messages.adminSettings.dailyLimit}</Label>
@@ -229,7 +258,9 @@ export function SettingsAdmin() {
                 min={0}
                 lang="en"
                 value={download.dailyDownloadLimit}
-                onChange={(e) => setDownload((prev) => ({ ...prev, dailyDownloadLimit: e.target.value }))}
+                onChange={(e) =>
+                  setDownload((prev) => ({ ...prev, dailyDownloadLimit: e.target.value }))
+                }
               />
             </div>
             <div className="flex flex-col gap-1">
@@ -248,7 +279,9 @@ export function SettingsAdmin() {
               <Input
                 id="setting-watermark"
                 value={download.watermarkText}
-                onChange={(e) => setDownload((prev) => ({ ...prev, watermarkText: e.target.value }))}
+                onChange={(e) =>
+                  setDownload((prev) => ({ ...prev, watermarkText: e.target.value }))
+                }
               />
             </div>
           </div>
@@ -293,7 +326,8 @@ export function SettingsAdmin() {
             <div className="flex justify-between gap-3">
               <dt className="text-text-muted">{messages.adminSettings.questionPrice}</dt>
               <dd className="tabular-nums">
-                {formatNumberBn(Number(savedDownload.questionPrice))} → {formatNumberBn(Number(download.questionPrice))}
+                {formatNumberBn(Number(savedDownload.questionPrice))} →{" "}
+                {formatNumberBn(Number(download.questionPrice))}
               </dd>
             </div>
             <div className="flex justify-between gap-3">
@@ -306,7 +340,8 @@ export function SettingsAdmin() {
             <div className="flex justify-between gap-3">
               <dt className="text-text-muted">{messages.adminSettings.maxUploadMb}</dt>
               <dd className="tabular-nums">
-                {formatNumberBn(Number(savedDownload.maxUploadMb))} → {formatNumberBn(Number(download.maxUploadMb))}
+                {formatNumberBn(Number(savedDownload.maxUploadMb))} →{" "}
+                {formatNumberBn(Number(download.maxUploadMb))}
               </dd>
             </div>
             <div className="flex justify-between gap-3">
@@ -317,7 +352,12 @@ export function SettingsAdmin() {
             </div>
           </dl>
           <DialogFooter>
-            <Button type="button" variant="secondary" onClick={() => setConfirmOpen(false)} disabled={downloadBusy}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setConfirmOpen(false)}
+              disabled={downloadBusy}
+            >
               {messages.adminSettings.cancel}
             </Button>
             <Button type="button" onClick={() => void saveDownload()} loading={downloadBusy}>

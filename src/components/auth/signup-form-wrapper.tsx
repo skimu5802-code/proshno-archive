@@ -16,14 +16,21 @@ export async function SignupFormWrapper() {
   }
   const googleEnabled = await isGoogleLoginEnabled();
 
-  return (
-    <SignupForm googleEnabled={googleEnabled} />
-  );
+  return <SignupForm googleEnabled={googleEnabled} />;
 }
 
 export default async function SignupPageContent() {
   return (
-    <Suspense fallback={<div className="animate-pulse space-y-4"><div className="h-8 bg-muted rounded" /><div className="h-8 bg-muted rounded" /><div className="h-8 bg-muted rounded" /><div className="h-12 bg-muted rounded" /></div>}>
+    <Suspense
+      fallback={
+        <div className="animate-pulse space-y-4">
+          <div className="h-8 bg-muted rounded" />
+          <div className="h-8 bg-muted rounded" />
+          <div className="h-8 bg-muted rounded" />
+          <div className="h-12 bg-muted rounded" />
+        </div>
+      }
+    >
       <SignupFormWrapper />
     </Suspense>
   );

@@ -19,8 +19,7 @@ export function Meter({
   }
 
   const percent = Math.min(100, Math.round((todayCount / dailyLimit) * 100));
-  const toneClass =
-    percent >= 100 ? "bg-danger" : percent >= 80 ? "bg-warning" : "bg-primary";
+  const toneClass = percent >= 100 ? "bg-danger" : percent >= 80 ? "bg-warning" : "bg-primary";
 
   return (
     <div className="flex flex-col gap-1">

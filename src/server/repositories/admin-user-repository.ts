@@ -76,7 +76,14 @@ export function findUserForAdmin(id: bigint) {
 export function findUserRole(id: bigint) {
   return getPrisma().user.findFirst({
     where: { id, deletedAt: null },
-    select: { id: true, role: true, isActive: true, name: true, email: true },
+    select: {
+      id: true,
+      role: true,
+      isActive: true,
+      name: true,
+      email: true,
+      emailVerifiedAt: true,
+    },
   });
 }
 

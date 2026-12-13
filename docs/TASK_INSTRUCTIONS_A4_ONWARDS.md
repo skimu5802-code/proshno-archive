@@ -5,6 +5,7 @@
 > প্রতিটি টাস্ক শুরুতে পড়ুন: `docs/PROJECT.md`, `docs/CONVENTIONS.md`, `docs/DATABASE.md`, `docs/DESIGN.md`, `docs/UI_PLAN.md` §3.3 ও §6 (শুধু ব্যবহৃত কম্পোনেন্ট), সংশ্লিষ্ট `docs/UI_SCREENS.md` অংশ, এবং প্রয়োজন হলে `DATABASE.md` §6।
 >
 > **সাধারণ নিয়ম (সব টাস্কে প্রযোজ্য):**
+>
 > - Permissions সার্ভারে enforce করুন (service + API route + `route-access-policy.ts`), শুধু UI-তে নয়। প্রতিটি protected route/action-এ `requireUser()`/`requireRole(...)` + pure policy check।
 > - প্রতিটি admin/manager mutation-এ `audit_logs` row (actor, action, entity, before/after) একই transaction-এ লিখুন। Soft delete only।
 > - Layer flow: `src/app` → `src/server/services` → `src/server/repositories` → `src/server/db`। Route handler ও component শুধু Zod validate + service call + render। Repository শুধু parameterized Prisma query, `deleted_at IS NULL` helper দিয়ে।
@@ -26,6 +27,7 @@ Read: `UI_PLAN.md` §3.3 and §6 (only components you use); `UI_SCREENS.md` Part
 Permissions (decision): only `super_admin` can create/edit/delete offerings. Content managers get **no** offerings page (nav-এ দেখানো হবে না, API-তেও 403)। Enforce on the server in every service/API, not only in the UI. Every mutation writes an `audit_logs` row (actor, action, entity, before/after). Soft delete only.
 
 Build:
+
 1. `/admin/offerings`: **Large (≥1024) only** matrix — rows = courses, columns = departments, cells = year badges per program; sticky first column and header; filter by faculty/program/year; server-side pagination or virtualization যাতে 36 departments × শত শত course-এ page hang না করে। Click a cell → popover to add/edit/remove (A3-এর OfferingService reuse করুন, নতুন service নয়)।
 2. **Medium/Small (<1024):** per-course accordion listing offerings with the same edit dialog; banner "পূর্ণ ম্যাট্রিক্স দেখতে বড় স্ক্রিন ব্যবহার করুন" (`messages.ts` থেকে)।
 3. Bulk: select rows + columns → "অফারিং যোগ করুন" dialog (program, academic year 1–4, optional semester 1–2, optional syllabus session `YYYY-YY`); এক transaction-এ সব cell-এ create, existing row skip (idempotent, `uq_course_offerings` identity: course × department × program × `COALESCE(syllabus_session,'')`)।
@@ -46,6 +48,7 @@ Read: `UI_PLAN.md` §3.3 and §6 (only components you use); `UI_SCREENS.md` Part
 Permissions (decision): only `super_admin` can upload/import CSV। Content managers ও students-এর জন্য API 403, UI-তে nav item দেখানো হবে না। Enforce on the server in every service/API। Every import (সফল row-ও) `import_jobs` + `audit_logs`-এ record করুন। Soft delete only (import কখনো hard delete করে না)।
 
 Build:
+
 1. `/admin/imports`: history table (date, type, file, rows ok/failed, status, who) + "নতুন আমদানি" primary action। Server-side pagination (shared `Pagination`, real links, URL state)।
 2. **Wizard (3 steps):** ১ ধরন ও টেমপ্লেট (cards: বিভাগ, কোর্স অফারিং; "টেমপ্লেট ডাউনলোড" — `DATABASE.md` §6 header অনুযায়ী CSV generate করুন) → ২ ফাইল ও যাচাই (Dropzone, encoding/header checks, **preview first 20 rows** with per-row ✓/✗ and error text; summary "৪৮০ বৈধ, ১২ ত্রুটি"; "ত্রুটির তালিকা CSV ডাউনলোড") → ৩ আমদানি (progress, result summary; valid rows import, invalid skipped)। Small: same wizard, preview as cards।
 3. Import formats exactly as `DATABASE.md` §6:
@@ -73,6 +76,7 @@ Read: `UI_PLAN.md` §3.3 and §6 (only components you use); `UI_SCREENS.md` Part
 Permissions (decision): `content_manager` ও `super_admin` upload করতে পারবে। Manager শুধু তাঁর assigned departments-এর course-এর জন্য draft তৈরি/সম্পাদনা/জমা দিতে পারবে; অন্যের draft সম্পাদনা করতে পারবে না। শুধু `super_admin` সরাসরি publish করতে পারবে। Enforce on the server in every service/API (`canManageQuestion` policy + manager scope check), not only in the UI. Every mutation writes an `audit_logs` row। Soft delete only; published question-এর PDF কখনো delete নয় — replace in place এক transaction-এ।
 
 Build:
+
 1. `/admin/questions/new`: focus mode (bottom nav hidden, `?focus=1`)। Stepper 1-based, `aria-current="step"`।
    - **Large:** vertical `Stepper` rail (240) · form (max 640) · sticky "সারাংশ" card (320)।
    - **Medium:** horizontal stepper on top, form full width, summary collapses under form।
@@ -97,6 +101,7 @@ Read: `UI_PLAN.md` §3.3 and §6 (only components you use); `UI_SCREENS.md` Part
 Permissions (decision): only `super_admin` can view review queue/screen এবং approve/reject করতে পারবে। Content managers ও students-এর জন্য page ও API দুটোতেই 403। Enforce on the server in every service/API, not only in the UI. Every review action writes an `audit_logs` row (actor, action, entity, before/after)। Soft delete only।
 
 Build:
+
 1. `/admin/review` queue: oldest first (`ix_questions_status_created`)। **Large:** table (course, exam, uploader + dept, submitted time ago, wait-time badge turning warning after 3 days, actions)। **Small:** cards। Keyboard: Enter opens। Server-side pagination (shared `Pagination`, real links, URL state)।
 2. `/admin/review/[id]` screen:
    - **Large:** split view। Left 60%: `PdfViewer` (admin-only preview route — no watermark, no download count, `Cache-Control: private, no-store`; toolbar: নতুন ট্যাবে খুলুন, আসল ফাইল ডাউনলোড [logged])। Right 40% (scrolls): metadata card, **review checklist** (কোর্স ও সাল মিলছে · পড়া যায় · সম্পূর্ণ · ডুপ্লিকেট নয়; checking all is not mandatory but is recorded), other formats, uploader note, history। Sticky bottom of right panel: **অনুমোদন (A)** primary · **ফেরত দিন (R)** destructive-outline → dialog requiring reason (10–500 chars) with quick-reason chips ("ফাইল অস্পষ্ট", "ভুল কোর্স/সাল", "অসম্পূর্ণ")।
@@ -120,6 +125,7 @@ Read: `UI_PLAN.md` §3.3 and §6 (only components you use); `UI_SCREENS.md` Part
 Permissions (decision): only `super_admin` — users, managers, settings, audit সবকিছু। Content managers ও students-এর জন্য page ও API দুটোতেই 403 (settings-এর 2FA card ছাড়া, যা ইতিমধ্যে আছে)। Enforce on the server in every service/API, not only in the UI. Every mutation writes an `audit_logs` row (actor, action, entity, before/after)। Soft delete only; `audit_logs` append-only (কখনো update/delete নয়)। **Impersonate নেই — কখনো যোগ করবেন না।**
 
 Build:
+
 1. **`/admin/users` (C9):** filters (search name/email, role, verified, active — URL state)। **Large** table: নাম/ইমেইল, ভূমিকা (badge), ইমেইল যাচাই ✓/✗, 2FA (admin only), শেষ লগইন, আজকের ডাউনলোড/লিমিট, ⋯ (বিস্তারিত, ব্লক/আনব্লক, ম্যানেজার করুন/শিক্ষার্থী করুন [confirm], সেশন বাতিল)। Super admin row read-only। **Small:** cards। Server-side pagination (shared `Pagination`, real links)।
 2. **"নতুন ম্যানেজার" dialog:** name, email, temp password or invite link; email sent; role assignment recorded in audit। Public sign-up সবসময় `student` — manager শুধু super admin তৈরি করতে পারবে। Exactly one `super_admin` enforce করুন (service check + DB partial unique index সম্মান)।
 3. **`/admin/managers` (C10):** **Large** master–detail: left manager list (search), right selected manager's panel with department checklist (searchable, grouped by faculty, "সব নির্বাচন"), activity summary (uploads, approvals, returns), save bar appears when dirty। **Small:** list → tap → full-screen detail with sticky save bar। `manager_departments`-এ শুধু `content_manager` role-এর user-ই assign করা যাবে (DB trigger `ensure_manager_role` + service check)।
@@ -141,6 +147,7 @@ Read: `UI_PLAN.md` §3.3 and §6 (only components you use); `UI_SCREENS.md` Part
 Permissions (decision): public pages সবার জন্য (guest browse/search করতে পারবে); download-এর জন্য login লাগবে (B3)। কোনো protected data public page-এ leak করবেন না — শুধু published, non-deleted data (`v_public_questions` / published-only repository query)।
 
 Build:
+
 1. **Public shell (A0):** `SiteHeader` (sticky, 64px Large / 56px Small, `bg-bg/85` + backdrop blur, bottom border after scroll) + `SiteFooter` + `<main>`। Large: logo ("প্রশ্ন আর্কাইভ" + paper icon) · `SearchField header` (max 480, `/` hint) · links (বিভাগ, সাম্প্রতিক) · theme toggle · `লগইন` (secondary) + `সাইন-আপ` (primary) or Avatar menu। Medium: logo · inline search · theme · login/avatar। Small: logo · search icon (full-screen overlay) · theme · menu icon → right sheet। Unverified-email user-এর জন্য header-এর নিচে slim `Alert` banner: "ইমেইল যাচাই করুন, নইলে ডাউনলোড করা যাবে না" + "আবার পাঠান"।
 2. **Footer:** Large: brand block (one-line description) + columns (ব্রাউজ: বিভাগ/সাম্প্রতিক; সাহায্য: about/contact; আইনি: privacy/terms) + bottom line "© ২০২৬ প্রশ্ন আর্কাইভ. জাতীয় বিশ্ববিদ্যালয়ের সাথে সম্পর্কিত নয়"। Small: stacked, links in 2 columns।
 3. **Home `/` (A1):** Large reference layout — Hero (gradient top: primary-soft → bg) with Display H1 "কোন প্রশ্ন খুঁজছেন?", sub, `SearchField hero` (56px) + hint "যেমন: ECO 101", popular chips (real data থেকে, fabricated নয়), decorative "stacked papers" SVG (aria-hidden) · Program shortcuts: 4 cards (অনার্স | ডিগ্রি | মাস্টার্স প্রিলি | ফাইনাল) · আপনার বিভাগ / সব বিভাগ: filter box + `DepartmentTile` grid (4 cols) · সাম্প্রতিক প্রশ্ন: `QuestionCard` grid (3 cols) + "সব দেখুন →" · কীভাবে কাজ করে: 3 steps (খুঁজুন → লগইন করুন → ডাউনলোড করুন) · Footer। Medium/Small-এর responsive rules `UI_SCREENS.md` A1 অনুযায়ী।
@@ -162,6 +169,7 @@ Read: `UI_PLAN.md` §3.3 and §6 (only components you use); `UI_SCREENS.md` Part
 Permissions (decision): public, guest-accessible; শুধু published, non-deleted questions/courses/departments দেখানো হবে। Unpublished/soft-deleted কখনো public page-এ নয় (repository-তে `status = 'published'` + `deleted_at IS NULL` filter, service-এ enforce)।
 
 Build:
+
 1. **Department `/department/[slug]` (A3):** header block (large monogram tile 64px — faculty tint `var(--tint-n-*)`, `faculty.sort_order % 6`, no faculty → #6; BN name H1, EN name muted, faculty badge, counts কোর্স/প্রশ্ন) · **Program tabs** (অনার্স | ডিগ্রি | মাস্টার্স …; only programs that have offerings, URL-synced `?program=`) · **Year grid** (selected program-এর জন্য: "১ম বর্ষ", "২য় বর্ষ"… cards with course count + question count, link to program-year page; Large 4 cols, Medium 2 cols, Small 1 col) · "জনপ্রিয় কোর্স": top 6 by downloads compact rows। Empty program: "এই প্রোগ্রামে এখনো কোর্স যুক্ত হয়নি"।
 2. **Program-year `/department/[slug]/[program]/[year]` (A4):** Breadcrumb + context header "অর্থনীতি › অনার্স › ১ম বর্ষ" · controls row: in-page search ("কোর্স খুঁজুন"), semester chips (সব / ১ম / ২য়) if semesters exist, sort (কোড / বেশি প্রশ্ন) — state URL-এ · **CourseCard grid** (Large 3 cols, Medium 2 cols, Small 1 col): course name BN (2 lines), EN name muted, code badge (Latin, tabular), credit badge, "১২টি প্রশ্ন" with latest year, chevron · Pagination when > 24 courses (shared `Pagination`, real links)।
 3. **Course `/course/[code]` (A5):** Breadcrumb · course header (name BN/EN, code, credit; "যেসব বিভাগে আছে": department chips links) · main (8 cols): year selector pills সব|২০২৪|২০২৩… (URL `?year=`, "সব" হলে grouped by year with sticky year headings) + question rows · aside (4 cols, sticky): course info card + "একই বর্ষের অন্য কোর্স"। **Question row:** year (large), session, kind badge (regular/improvement/special), variant, FormatChips, size, compact DownloadButton (B3 পর্যন্ত placeholder state — guest label "লগইন করে ডাউনলোড করুন" link to `/login?next=...`)। Whole row links to question page; download button separate target (stretched-link pattern)। Medium: aside below list। Small: aside accordion "কোর্সের তথ্য"। Empty: "এই কোর্সের প্রশ্ন এখনো যুক্ত হয়নি"।
@@ -183,6 +191,7 @@ Read: `UI_PLAN.md` §3.3, §6 and §6.2 (only components you use); `UI_SCREENS.m
 Permissions (decision): question page public (published only); **download শুধু logged-in, email-verified, active student-এর জন্য** — guest/manager/admin-ও `canDownload()` policy ছাড়া download করতে পারবে না (admin preview আলাদা route, A7)। Enforce on the server in every service/API, not only in the UI. Every download writes a `downloads` row with `price_at_download`।
 
 Build:
+
 1. **Question `/question/[slug]` (A6):** Breadcrumb · Large: main (8 cols) — H1: course name + "২০২২ প্রশ্ন", badges (code · session · kind), info list (প্রোগ্রাম, বর্ষ, বিভাগ…), preview area (soft placeholder with icon — page-1 image Phase 6, এখন নয়), Related: অন্য সালের প্রশ্ন (chips), Related: একই বর্ষের অন্য কোর্স (cards) · aside (4 cols, sticky) DownloadCard: [PDF ডাউনলোড (২.১ MB)] primary, Word/Markdown links (যদি থাকে), Meter "আজ ১২/৫০", watermark note। Medium: DownloadCard inline below header। Small: content stacked; **sticky bottom bar** primary DownloadButton (+ "অন্যান্য ফরম্যাট" sheet for Word/MD), safe-area padding, soft keyboard open হলে hide।
 2. **DownloadButton — all states exactly** (`DESIGN.md` §6 + `UI_PLAN.md` §6.2): Guest → "লগইন করে ডাউনলোড করুন" → `/login?next=<current path>` (login-এর পর exact page-এ return, button focused, one-time hint "এখন ডাউনলোড করতে পারবেন") · Email unverified → "ডাউনলোডের আগে ইমেইল যাচাই করুন" + resend offer · Ready → "PDF ডাউনলোড (2.1 MB)" · In progress → width locked, indeterminate progress bar inside, label "ফাইল তৈরি হচ্ছে…", 60s timeout → error state · Done → label "আবার ডাউনলোড", toast "ডাউনলোড শুরু হয়েছে", daily meter optimistic update · Daily limit → "আজকের সীমা শেষ। কাল আবার চেষ্টা করুন" + reset time · Error → "ডাউনলোড করা যায়নি। আবার চেষ্টা করুন" + Retry · Paid (future) → "৳XX দিয়ে ডাউনলোড করুন" (v1-এ price 0, state code-এ রাখুন কিন্তু UI-তে দেখাবেন না যতক্ষণ price > 0 নয়)।
 3. **Delivery mechanism** (`UI_PLAN.md` §6.2 recommended, `CONVENTIONS.md`-এ document করুন): POST returns a **single-use, 30-second URL**; browser navigates to it; server authenticates → `canDownload()` → watermark (PDF) → stream with `Cache-Control: private, no-store` + `Content-Disposition: attachment` → insert `downloads` row (`price_at_download` from settings at that moment)। Avoid blob-download (iOS Safari quirks)।
@@ -205,6 +214,7 @@ Read: `UI_PLAN.md` §3.3, §6 and §6.1 (only components you use); `UI_SCREENS.m
 Permissions (decision): search public (guest-ও করতে পারবে); শুধু published, non-deleted questions/courses/departments result-এ আসবে। কোনো unpublished/soft-deleted data leak নয়।
 
 Build:
+
 1. **SearchField** (`UI_PLAN.md` §6.1 exactly — B1-এ তৈরি থাকলে reuse করুন, নতুন করে বানাবেন না): variants `hero` (56px), `header` (40px), `overlay` (full-screen Small)। Debounce 200ms; query ≥1 char; cancel in-flight; inline spinner after 300ms। Normalize before searching: trim, collapse spaces, Bengali digits → Latin, strip `-_.` in code-like tokens (`eco-101`, `ECO101` → match `ECO 101`) — `normalizeQuery` (`src/lib/format.ts`) unit-tested হতে হবে। Dropdown groups (max 3 each): **কোর্স**, **বিভাগ**, **প্রশ্ন**; row-তে highlighted match, code badge, context (department/year)। Empty query on focus: recent searches (localStorage, max 5, per-item remove, "সব মুছুন") + popular departments। No results: friendly message + suggestion chips (popular codes) + "বিভাগ ব্রাউজ করুন"। Keyboard: `/` focuses (when not typing), ↑/↓ move, Enter opens highlighted or goes to `/search?q=`, Esc closes/clears, Tab leaves। ARIA combobox pattern with `aria-activedescendant`। Small: header search icon → full-screen overlay with autofocus, results below, cancel button।
 2. **Suggestions API** (`/api/v1/search/suggestions` বা CONVENTIONS অনুযায়ী versioned route): Zod validate query (max length, min 1 char), শুধু published data, limit per group (3), response shape `{ data: { courses, departments, questions } }`। PostgreSQL full text (`simple` config, `search_vector`) + `pg_trgm` indexes ব্যবহার করুন (`ix_courses_search`, `ix_courses_code_trgm` ইত্যাদি); প্রতি query-তে `EXPLAIN`-friendly query লিখুন, N+1 নয়।
 3. **Results page `/search?q=&dept=&program=&year=&exam=&page=` (A2):** Large: left filter sidebar (280px: বিভাগ combobox, প্রোগ্রাম radio, বর্ষ chips, পরীক্ষার সাল range/select, ফরম্যাট checkboxes) + results column (count + sort select: প্রাসঙ্গিকতা / নতুন / বেশি ডাউনলোড) + `QuestionCard` list। Medium: filters "ফিল্টার" popover-এর পেছনে; results 2-col grid। Small: sticky bar with search field + "ফিল্টার (২)" button → bottom sheet (apply/clear); active filters removable chips row; results 1 col; pagination compact numbered links + "আরও দেখুন"। Query course-এর সাথে exact match হলে top-এ "কোর্স" card with link to course page, তারপর questions। Empty: message + suggestion chips + department browse। URL holds all state; `q` থাকলে page `noindex`।
@@ -228,6 +238,7 @@ Read: `UI_PLAN.md` §3.3 and §6 (only components you use); `UI_SCREENS.md` Part
 Permissions (decision): auth pages public; account area শুধু logged-in user-এর (নিজের data-ই দেখতে/বদলাতে পারবে — অন্যের profile/session কখনো নয়, server-side `userId` session থেকে)। Enforce on the server in every service/API (`requireUser()`), not only in the UI।
 
 Build:
+
 1. **Auth layout (B1):** Large split screen — Left (45%): brand panel with primary gradient, logo, headline "আপনার পরীক্ষার প্রশ্ন, এক জায়গায়", 3 benefits with check icons (free, all departments, mobile friendly), decorative SVG। Right: form card (max 420) vertically centered, "← হোমে ফিরুন" link top-left। Medium: centered card (max 440) on `surface` background, small brand header। Small: no card border, full-width form on `bg`, logo top, primary button full width at bottom of form (not fixed)।
 2. **Common form behavior:** labels above; inline validation on blur, then on change; submit button pending state; server errors `Alert` at top of form (`role="alert"`) + field errors under fields; first invalid field focused; correct `autocomplete`; password show/hide toggle; caps-lock warning। Forms: React Hook Form + shared Zod schema (`src/server/validators/` থেকে, client ও server একই schema)।
 3. **Signup:** name, email, mobile (hint "যাচাই করা হয় না"), password (+ strength meter, 8+ chars), terms microcopy, Google button (only if `google_login_enabled`) with "অথবা" divider। Optional profile fields এখানে নয়। Success → "ইমেইল পাঠানো হয়েছে" screen with resend (60s countdown) and "ইমেইল বদলান"।
@@ -251,6 +262,7 @@ Read: `UI_PLAN.md` §3.3 and §6 (only components you use); `UI_SCREENS.md` Part
 Permissions (decision): সব static/system page public; কোনো protected data নয়। Contact form-এর POST rate-limited ও Zod validated হবে।
 
 Build:
+
 1. **Static pages `/about`, `/privacy`, `/terms`, `/contact` (A8):** 720px prose layout, H1, readable typography (body ≥16px, line-height 1.7), last-updated date (`messages.ts` থেকে)। **Contact:** simple form (name, email, message, optional question link) with rate limit and success state; field-level Bengali errors; submit pending state; success-এ একই message (account existence leak নয় — contact-এ প্রযোজ্য নয়, তবু generic success রাখুন)।
 2. **404 (A9):** big code-like "৪০৪", message, `SearchField`, links to home and popular departments (real data থেকে; data না থাকলে links hide করুন, fabricated নয়)।
 3. **500/error:** friendly message, retry button, support link; **no technical details** (stack trace, SQL, file path কখনো নয়)। Per-segment `error.tsx` + root `global-error.tsx` ঠিক আছে কিনা যাচাই করুন।
@@ -272,20 +284,25 @@ End with: files changed, what I must review manually, commands I should run.
 > Phase 6-এর detailed task পরে লেখা হবে (PROJECT.md §7 অনুযায়ী "Detailed tasks are written when the previous phase is accepted")। নিচে শুধু scope ও fixed rules — implementation-এর আগে owner-এর সাথে প্রতিটি item-এর জন্য আলাদা task session-এ নির্দেশনা নিন।
 
 ### P6-1: Bulk question importer (CSV manifest + files)
+
 - Read: `UI_PLAN.md` §3.3/§6, `UI_SCREENS.md` Part C8 (wizard pattern reuse), `DATABASE.md` §6।
 - Permissions: only `super_admin`। Every import `import_jobs` + `audit_logs`-এ record।
 - Manifest CSV + files একসাথে upload; per-row validation (course normalized code, exam identity, file magic bytes/`pdf-lib`, size settings থেকে); valid rows import, invalid skipped with `error_report`; idempotent re-run (duplicate identity/hash skip বা warn — A6-এর rules অনুযায়ী); progress + result summary; preview first 20 rows before import।
 
 ### P6-2: Preview image of page 1
+
 - Question page-এ PDF page-1 preview image (server-side render, `StorageAdapter` দিয়ে original access, image public cache-এ শুধু published question-এর জন্য)। Unpublished question-এর preview কখনো public নয়।
 
 ### P6-3: Takedown form
+
 - Public takedown request form (`takedown_requests` table ইতিমধ্যে আছে): reporter name/email, reason, optional question link; rate-limit + Zod; super admin `/admin`-এ review করে resolve/reject (audit logged)। Reporter email কখনো public page-এ নয়।
 
 ### P6-4: Manager performance report
+
 - Super admin only: per-manager uploads, approvals, returns, downloads (audit + questions data থেকে); date-range filter; কোনো chart library নয় — hand-written SVG বা table।
 
 ### P6-5: Request-a-question form
+
 - Public form (student/guest): course code/name, exam year, note; rate-limit + Zod; super admin-এর কাছে list; spam protection owner-এর সাথে ঠিক করুন।
 
 ---
@@ -295,6 +312,7 @@ End with: files changed, what I must review manually, commands I should run.
 > PROJECT.md §6 অনুযায়ী optional। Payment-ready design ইতিমধ্যে আছে (`site_settings.question_price` default 0, `PaymentAdapter` empty interface, `orders`/`payments` tables)। এই phase শুরু করার আগে owner-এর সাথে gateway (bKash/Nagad/SSLCommerz), webhook verification, refund policy নিয়ে সিদ্ধান্ত নিন — কোনো payment code অনুমান করে লিখবেন না।
 
 ### P7-1: PaymentAdapter + order flow
+
 - `PaymentAdapter` interface implement করুন (initiate, verify callback, refund); `canDownload()`-এ payment check যোগ করুন (price > 0 হলে paid order ছাড়া download নয়); প্রতিটি download-এ `price_at_download` + currency record করুন; webhook signature verify করুন server-side; সব mutation audit logged। Tests: permission (unpaid cannot download), webhook tamper rejected, idempotent callback (duplicate callback → single order/payment)।
 
 ---

@@ -13,19 +13,10 @@ const STATUS_CONFIG = {
   unpublished: { variant: "neutral", Icon: CircleSlash },
 } as const;
 
-export function StatusBadge({
-  status,
-  className,
-}: {
-  status: QuestionStatus;
-  className?: string;
-}) {
+export function StatusBadge({ status, className }: { status: QuestionStatus; className?: string }) {
   const { variant, Icon } = STATUS_CONFIG[status];
   return (
-    <Badge
-      variant={variant}
-      className={cn(status === "unpublished" && "border-dashed", className)}
-    >
+    <Badge variant={variant} className={cn(status === "unpublished" && "border-dashed", className)}>
       <Icon aria-hidden="true" />
       {messages.status[status]}
     </Badge>

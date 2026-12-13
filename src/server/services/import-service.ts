@@ -42,7 +42,8 @@ function parseImportType(value: unknown): ImportType {
 
 async function maxImportBytes(): Promise<number> {
   const settings = await getSettings();
-  const mb = typeof settings.max_upload_mb === "number" ? settings.max_upload_mb : DEFAULT_MAX_IMPORT_MB;
+  const mb =
+    typeof settings.max_upload_mb === "number" ? settings.max_upload_mb : DEFAULT_MAX_IMPORT_MB;
   return mb * 1024 * 1024;
 }
 
@@ -67,13 +68,8 @@ function headerMatches(header: string[] | undefined, expected: readonly string[]
   return Boolean(header && header.map((cell) => cell.trim()).join(",") === expected.join(","));
 }
 
-function rowValues(
-  headers: readonly string[],
-  cells: string[],
-): Record<string, string> {
-  return Object.fromEntries(
-    headers.map((name, column) => [name, (cells[column] ?? "").trim()]),
-  );
+function rowValues(headers: readonly string[], cells: string[]): Record<string, string> {
+  return Object.fromEntries(headers.map((name, column) => [name, (cells[column] ?? "").trim()]));
 }
 
 function validateDepartmentRow(values: Record<string, string>): { ok: boolean; errors: string[] } {
@@ -206,10 +202,7 @@ interface RowError {
   message: string;
 }
 
-async function importDepartmentRow(
-  session: AdminAreaSession,
-  row: DepartmentRow,
-): Promise<void> {
+async function importDepartmentRow(session: AdminAreaSession, row: DepartmentRow): Promise<void> {
   const facultyMeta = FACULTY_META[row.facultySlug];
   if (!facultyMeta) {
     throw new ValidationError(messages.adminImports.unknownFaculty);
@@ -314,8 +307,7 @@ async function importCourseOfferingRow(
   }
 
   const normalized = normalizeCourseCode(row.courseCode);
-  const credit =
-    row.credit != null ? new Prisma.Decimal(row.credit) : null;
+  const credit = row.credit != null ? new Prisma.Decimal(row.credit) : null;
   const nameBn = row.courseNameBn.trim() ? row.courseNameBn.trim() : null;
   const nameEn = row.courseNameEn.trim() ? row.courseNameEn.trim() : null;
 
@@ -455,9 +447,7 @@ export async function runImportForAdmin(
         okRows++;
       } catch (error) {
         const message =
-          error instanceof ValidationError
-            ? error.message
-            : messages.adminImports.rowSaveFailed;
+          error instanceof ValidationError ? error.message : messages.adminImports.rowSaveFailed;
         errors.push({ row: rowNumber, message });
       }
     }

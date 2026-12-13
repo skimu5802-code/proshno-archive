@@ -1,115 +1,181 @@
 import { cacheLife, cacheTag } from "next/cache";
+import { courseSlugFromCode } from "@/lib/course-code";
 import { messages } from "@/lib/messages";
-import { ValidationError } from "@/server/errors/app-error";
-import * as courses from "@/server/repositories/course-repository";
-import * as questions from "@/server/repositories/question-repository";
-import {
-  RECENT_PAGE_SIZE,
-  recentQuestionsQuerySchema,
-  type RecentQuestionsQuery,
-} from "@/server/validators/public-question";
+import { NotFoundError } from "@/server/errors/app-error";
+import * as publicQuestions from "@/server/repositories/public-question-repository";
 
-export interface RecentQuestionItem {
-  id: string;
-  slug: string;
-  variant: string;
-  courseCode: string;
-  courseNameBn: string | null;
-  courseNameEn: string | null;
-  examYear: number;
-  sessionLabel: string | null;
-  examKind: "regular" | "improvement" | "special";
-  publishedAt: string | null;
-  formats: ("pdf" | "docx" | "md")[];
-  pdfSizeBytes: string | null;
-  programNameBn: string | null;
+export type ExamKind = "regular" | "improvement" | "special";
+export type QuestionFormat = "pdf" | "docx" | "md";
+
+export interface QuestionFileInfo {
+  format: QuestionFormat;
+  sizeBytes: string | null;
 }
 
-export interface RecentQuestionsResult {
-  items: RecentQuestionItem[];
-  total: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
-  program: { slug: string; nameBn: string } | null;
-  programs: { slug: string; nameBn: string }[];
+export interface QuestionPageResult {
+  question: {
+    id: string;
+    slug: string;
+    variant: string;
+    publishedAt: string | null;
+    downloadCount: number;
+    examYear: number;
+    sessionLabel: string | null;
+    examKind: ExamKind;
+    files: QuestionFileInfo[];
+    pdfSizeBytes: string | null;
+  };
+  course: {
+    id: string;
+    code: string;
+    slug: string;
+    nameBn: string | null;
+    nameEn: string | null;
+    credit: string | null;
+  };
+  context: {
+    departmentSlug: string;
+    departmentNameBn: string;
+    departmentNameEn: string;
+    programSlug: string;
+    programNameBn: string;
+    programNameEn: string;
+    academicYear: number;
+    semester: number | null;
+    syllabusSession: string | null;
+  } | null;
+  departments: { slug: string; nameBn: string; nameEn: string }[];
+  sameCourseQuestions: {
+    slug: string;
+    examYear: number;
+    sessionLabel: string | null;
+    examKind: ExamKind;
+    variant: string;
+    formats: QuestionFormat[];
+    pdfSizeBytes: string | null;
+  }[];
+  sameYearCourses: {
+    slug: string;
+    code: string;
+    nameBn: string | null;
+    nameEn: string | null;
+  }[];
+  currentSlug: string;
 }
 
-export function parseRecentQuestionsQuery(input: unknown): RecentQuestionsQuery {
-  const parsed = recentQuestionsQuerySchema.safeParse(input);
-  if (!parsed.success) {
-    throw new ValidationError(messages.errors.invalidInput, parsed.error.issues);
-  }
-  return parsed.data;
-}
-
-async function getRecentQuestionsCached(
-  programSlug: string | undefined,
-  page: number,
-): Promise<RecentQuestionsResult> {
+async function getQuestionPageCached(slug: string): Promise<QuestionPageResult> {
   "use cache";
   cacheLife("hours");
+  cacheTag(`question:${slug}`);
   cacheTag("questions");
 
-  const programRows = await courses.listPrograms();
-  const programs = programRows.map((row) => ({ slug: row.slug, nameBn: row.nameBn }));
-
-  let programId: bigint | undefined;
-  let program: RecentQuestionsResult["program"] = null;
-  if (programSlug) {
-    const found = await questions.findProgramIdBySlug(programSlug);
-    if (!found) {
-      return {
-        items: [],
-        total: 0,
-        page,
-        pageSize: RECENT_PAGE_SIZE,
-        totalPages: 1,
-        program: null,
-        programs,
-      };
-    }
-    programId = found.id;
-    program = { slug: found.slug, nameBn: found.nameBn };
+  const row = await publicQuestions.findPublishedQuestionBySlug(slug);
+  if (!row) {
+    throw new NotFoundError(messages.questionPage.notFoundTitle);
   }
 
-  const [rows, total] = await Promise.all([
-    questions.listRecentPublishedQuestions({ programId, page, pageSize: RECENT_PAGE_SIZE }),
-    questions.countRecentPublishedQuestions(programId),
+  const courseSlug = courseSlugFromCode(row.courses.code);
+  cacheTag(`course:${row.courses.codeNormalized ?? courseSlug}`);
+
+  const primaryOffering = row.courses.courseOfferings[0] ?? null;
+  const context: QuestionPageResult["context"] = primaryOffering
+    ? {
+        departmentSlug: primaryOffering.departments.slug,
+        departmentNameBn: primaryOffering.departments.nameBn,
+        departmentNameEn: primaryOffering.departments.nameEn,
+        programSlug: primaryOffering.programs.slug,
+        programNameBn: primaryOffering.programs.nameBn,
+        programNameEn: primaryOffering.programs.nameEn,
+        academicYear: primaryOffering.academicYear,
+        semester: primaryOffering.semester,
+        syllabusSession: primaryOffering.syllabusSession,
+      }
+    : null;
+
+  const seenDepartments = new Set<string>();
+  const departments: QuestionPageResult["departments"] = [];
+  for (const offering of row.courses.courseOfferings) {
+    const department = offering.departments;
+    if (!seenDepartments.has(department.slug)) {
+      seenDepartments.add(department.slug);
+      departments.push({
+        slug: department.slug,
+        nameBn: department.nameBn,
+        nameEn: department.nameEn,
+      });
+    }
+  }
+
+  const [sameCourseRows, sameYearRows] = await Promise.all([
+    publicQuestions.listSameCourseQuestions({
+      courseId: row.courses.id,
+      excludeQuestionId: row.id,
+    }),
+    primaryOffering
+      ? publicQuestions.listSameYearCourses({
+          departmentId: primaryOffering.departments.id,
+          academicYear: primaryOffering.academicYear,
+          excludeCourseId: row.courses.id,
+          limit: 6,
+        })
+      : Promise.resolve([]),
   ]);
 
-  const items: RecentQuestionItem[] = rows.map((row) => {
-    const pdfFile = row.questionFiles.find((file) => file.format === "pdf");
-    return {
+  const files: QuestionFileInfo[] = row.questionFiles.map((file) => ({
+    format: file.format,
+    sizeBytes: file.sizeBytes.toString(),
+  }));
+  const pdf = files.find((file) => file.format === "pdf");
+
+  return {
+    question: {
       id: row.id.toString(),
       slug: row.slug,
       variant: row.variant,
-      courseCode: row.courses.code,
-      courseNameBn: row.courses.nameBn,
-      courseNameEn: row.courses.nameEn,
+      publishedAt: row.publishedAt?.toISOString() ?? null,
+      downloadCount: row.downloadCount,
       examYear: row.exams.examYear,
       sessionLabel: row.exams.sessionLabel,
       examKind: row.exams.kind,
-      publishedAt: row.publishedAt?.toISOString() ?? null,
-      formats: row.questionFiles.map((file) => file.format),
-      pdfSizeBytes: pdfFile ? pdfFile.sizeBytes.toString() : null,
-      programNameBn: row.courses.courseOfferings[0]?.programs.nameBn ?? null,
-    };
-  });
-
-  return {
-    items,
-    total,
-    page,
-    pageSize: RECENT_PAGE_SIZE,
-    totalPages: Math.max(1, Math.ceil(total / RECENT_PAGE_SIZE)),
-    program,
-    programs,
+      files,
+      pdfSizeBytes: pdf ? pdf.sizeBytes : null,
+    },
+    course: {
+      id: row.courses.id.toString(),
+      code: row.courses.code,
+      slug: courseSlug,
+      nameBn: row.courses.nameBn,
+      nameEn: row.courses.nameEn,
+      credit: row.courses.credit !== null ? row.courses.credit.toString() : null,
+    },
+    context,
+    departments,
+    sameCourseQuestions: sameCourseRows.map((entry) => {
+      const pdfFile = entry.questionFiles.find((file) => file.format === "pdf");
+      return {
+        slug: entry.slug,
+        examYear: entry.exams.examYear,
+        sessionLabel: entry.exams.sessionLabel,
+        examKind: entry.exams.kind,
+        variant: entry.variant,
+        formats: entry.questionFiles.map((file) => file.format),
+        pdfSizeBytes: pdfFile ? pdfFile.sizeBytes.toString() : null,
+      };
+    }),
+    sameYearCourses: sameYearRows.map((entry) => ({
+      slug: courseSlugFromCode(entry.code),
+      code: entry.code,
+      nameBn: entry.nameBn,
+      nameEn: entry.nameEn,
+    })),
+    currentSlug: row.slug,
   };
 }
 
-/** A7 /recent: published questions sorted by published_at, optional program filter. */
-export async function getRecentQuestions(input: unknown): Promise<RecentQuestionsResult> {
-  const query = parseRecentQuestionsQuery(input);
-  return getRecentQuestionsCached(query.program, query.page);
+/**
+ * A6 /question/[slug]: published question only. Unpublished, soft-deleted
+ * or missing questions throw NotFoundError and render the friendly 404.
+ */
+export async function getQuestionPage(slug: string): Promise<QuestionPageResult> {
+  return getQuestionPageCached(slug);
 }

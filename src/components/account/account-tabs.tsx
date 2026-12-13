@@ -13,9 +13,9 @@ import { Pagination } from "@/components/shared/pagination";
 import { getJson, patchJson, postJson } from "@/lib/api-client";
 import { formatDateBn, formatNumberBn } from "@/lib/format";
 import { messages } from "@/lib/messages";
-import { profileUpdateSchema, type ProfileValues } from "@/lib/validators/account";
+import { profileUpdateSchema, type ProfileUpdateOutput } from "@/lib/validators/account";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Field } from "@/components/auth/field";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Input } from "@/components/ui/input";
@@ -126,9 +126,10 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
+    getValues,
     formState: { errors, isSubmitting, isDirty },
-  } = useForm<ProfileValues>({
+  } = useForm({
     resolver: zodResolver(profileUpdateSchema),
     mode: "onBlur",
     reValidateMode: "onChange",
@@ -145,7 +146,7 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
     register: registerPassword,
     handleSubmit: handlePasswordSubmit,
     reset: resetPasswordForm,
-    watch: watchPassword,
+    control: passwordControl,
     setFocus: setPasswordFocus,
     formState: { errors: passwordErrors, isSubmitting: passwordSubmitting },
   } = useForm<{
@@ -158,8 +159,9 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
     defaultValues: { currentPassword: "", newPassword: "", confirmPassword: "" },
   });
 
-  const newPasswordValue = watchPassword("newPassword") ?? "";
-  const confirmPasswordValue = watchPassword("confirmPassword") ?? "";
+  const newPasswordValue = useWatch({ control: passwordControl, name: "newPassword" }) ?? "";
+  const confirmPasswordValue =
+    useWatch({ control: passwordControl, name: "confirmPassword" }) ?? "";
   const passwordsMismatch = Boolean(
     newPasswordValue && confirmPasswordValue && newPasswordValue !== confirmPasswordValue,
   );
@@ -186,16 +188,30 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
   }, []);
 
   useEffect(() => {
-    void loadDepartments();
+    let cancelled = false;
+    void (async () => {
+      if (cancelled) return;
+      await loadDepartments();
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [loadDepartments]);
 
   useEffect(() => {
-    if (activeTab === "security") {
-      void loadSessions();
-    }
-    if (activeTab === "history") {
-      void loadHistory(historyPage);
-    }
+    let cancelled = false;
+    void (async () => {
+      if (cancelled) return;
+      if (activeTab === "security") {
+        await loadSessions();
+      }
+      if (activeTab === "history") {
+        await loadHistory(historyPage);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [activeTab, historyPage, loadHistory, loadSessions]);
 
   const onTabChange = (value: string): void => {
@@ -220,7 +236,7 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
     }
   };
 
-  const onSaveProfile = async (values: ProfileValues): Promise<void> => {
+  const onSaveProfile = async (values: ProfileUpdateOutput): Promise<void> => {
     const payload = {
       name: values.name,
       phone: values.phone?.trim() ? values.phone : null,
@@ -292,8 +308,8 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
   };
 
   const isVerified = Boolean(profile.emailVerifiedAt);
-  const departmentValue = watch("departmentId") ?? "";
-  const yearValue = watch("academicYear");
+  const departmentValue = useWatch({ control, name: "departmentId" }) ?? "";
+  const yearValue = useWatch({ control, name: "academicYear" });
 
   return (
     <div className="flex flex-col gap-6">
@@ -334,13 +350,24 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
             <MailWarning aria-hidden="true" className="size-4 shrink-0" />
             {messages.accountTabs.unverifiedBanner}
           </span>
-          <Button type="button" size="sm" variant="secondary" disabled={resendBusy} onClick={() => void onResend()}>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            disabled={resendBusy}
+            onClick={() => void onResend()}
+          >
             {resendBusy ? messages.form.loading : messages.accountTabs.resend}
           </Button>
         </div>
       ) : null}
 
-      <Tabs value={activeTab} onValueChange={onTabChange} orientation="vertical" className="flex flex-col gap-4 lg:flex-row lg:gap-6">
+      <Tabs
+        value={activeTab}
+        onValueChange={onTabChange}
+        orientation="vertical"
+        className="flex flex-col gap-4 lg:flex-row lg:gap-6"
+      >
         <TabsList
           aria-label={messages.account.title}
           className="flex w-full gap-1 overflow-x-auto rounded-card bg-surface-2 p-1 lg:w-56 lg:shrink-0 lg:flex-col lg:items-stretch lg:overflow-visible"
@@ -360,7 +387,11 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
           <TabsContent value="profile">
             <div className="rounded-card border border-border bg-bg">
               <div className="px-5 py-5">
-                <form onSubmit={handleSubmit(onSaveProfile)} className="flex flex-col gap-4" noValidate>
+                <form
+                  onSubmit={handleSubmit(onSaveProfile)}
+                  className="flex flex-col gap-4"
+                  noValidate
+                >
                   <Field
                     id="profile-name"
                     label={messages.form.name}
@@ -403,11 +434,11 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
                       onValueChange={(value) => {
                         reset(
                           {
-                            name: watch("name"),
-                            phone: watch("phone"),
+                            name: getValues("name"),
+                            phone: getValues("phone"),
                             departmentId: value,
-                            academicYear: watch("academicYear"),
-                            collegeName: watch("collegeName"),
+                            academicYear: getValues("academicYear"),
+                            collegeName: getValues("collegeName"),
                           },
                           { keepDirty: true },
                         );
@@ -434,11 +465,11 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
                       onValueChange={(value) => {
                         reset(
                           {
-                            name: watch("name"),
-                            phone: watch("phone"),
-                            departmentId: watch("departmentId"),
+                            name: getValues("name"),
+                            phone: getValues("phone"),
+                            departmentId: getValues("departmentId"),
                             academicYear: Number(value),
-                            collegeName: watch("collegeName"),
+                            collegeName: getValues("collegeName"),
                           },
                           { keepDirty: true },
                         );
@@ -463,7 +494,11 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
                       {...register("collegeName")}
                     />
                   </Field>
-                  <Button type="submit" disabled={!isDirty || isSubmitting} className="min-h-12 w-full sm:w-auto">
+                  <Button
+                    type="submit"
+                    disabled={!isDirty || isSubmitting}
+                    className="min-h-12 w-full sm:w-auto"
+                  >
                     {isSubmitting ? messages.accountTabs.saving : messages.accountTabs.save}
                   </Button>
                 </form>
@@ -474,7 +509,9 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
           <TabsContent value="history">
             <div className="rounded-card border border-border bg-bg">
               <div className="flex flex-col gap-4 px-5 py-5">
-                {history ? <Meter todayCount={history.todayCount} dailyLimit={history.dailyLimit} /> : null}
+                {history ? (
+                  <Meter todayCount={history.todayCount} dailyLimit={history.dailyLimit} />
+                ) : null}
                 {!history || history.items.length === 0 ? (
                   <EmptyState
                     icon={<Download aria-hidden="true" />}
@@ -501,7 +538,10 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
                               <span lang="en">{item.format.toUpperCase()}</span>
                             </p>
                           </div>
-                          <time dateTime={item.createdAt} className="shrink-0 text-small text-text-muted">
+                          <time
+                            dateTime={item.createdAt}
+                            className="shrink-0 text-small text-text-muted"
+                          >
                             {formatDateBn(new Date(item.createdAt))}
                           </time>
                         </li>
@@ -536,7 +576,9 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
                     <Field
                       id="current-password"
                       label={messages.accountTabs.currentPassword}
-                      error={passwordErrors.currentPassword ? messages.validation.password : undefined}
+                      error={
+                        passwordErrors.currentPassword ? messages.validation.password : undefined
+                      }
                     >
                       <PasswordInput
                         id="current-password"
@@ -575,8 +617,14 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
                         {...registerPassword("confirmPassword")}
                       />
                     </Field>
-                    <Button type="submit" disabled={passwordSubmitting} className="min-h-12 w-full sm:w-auto">
-                      {passwordSubmitting ? messages.form.loading : messages.accountTabs.changePasswordTitle}
+                    <Button
+                      type="submit"
+                      disabled={passwordSubmitting}
+                      className="min-h-12 w-full sm:w-auto"
+                    >
+                      {passwordSubmitting
+                        ? messages.form.loading
+                        : messages.accountTabs.changePasswordTitle}
                     </Button>
                   </form>
                 </div>
@@ -584,16 +632,23 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
 
               <div className="rounded-card border border-border bg-bg">
                 <div className="flex flex-col gap-4 px-5 py-5">
-                  <h2 className="text-h3 font-semibold text-text">{messages.accountTabs.sessionsTitle}</h2>
+                  <h2 className="text-h3 font-semibold text-text">
+                    {messages.accountTabs.sessionsTitle}
+                  </h2>
                   {sessions.length === 0 ? (
                     <p className="text-small text-text-muted">{messages.errors.internal}</p>
                   ) : (
                     <ul className="flex flex-col divide-y divide-border">
                       {sessions.map((session) => (
-                        <li key={session.id} className="flex items-center justify-between gap-3 py-3">
+                        <li
+                          key={session.id}
+                          className="flex items-center justify-between gap-3 py-3"
+                        >
                           <div className="min-w-0">
                             <p className="flex flex-wrap items-center gap-2 text-body font-medium text-text">
-                              {session.isCurrent ? messages.accountTabs.thisDevice : messages.accountTabs.lastSeen}
+                              {session.isCurrent
+                                ? messages.accountTabs.thisDevice
+                                : messages.accountTabs.lastSeen}
                               {session.isCurrent ? (
                                 <Badge variant="primary">{messages.accountTabs.thisDevice}</Badge>
                               ) : null}
@@ -621,7 +676,9 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
                   <div className="flex flex-col gap-3 border-t border-border pt-4">
                     {confirmLogoutAll ? (
                       <>
-                        <p className="text-small text-text-muted">{messages.accountTabs.logoutAllConfirm}</p>
+                        <p className="text-small text-text-muted">
+                          {messages.accountTabs.logoutAllConfirm}
+                        </p>
                         <div className="flex flex-wrap gap-2">
                           <Button
                             type="button"
@@ -631,7 +688,11 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
                           >
                             {messages.accountTabs.confirm}
                           </Button>
-                          <Button type="button" variant="secondary" onClick={() => setConfirmLogoutAll(false)}>
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            onClick={() => setConfirmLogoutAll(false)}
+                          >
                             {messages.accountTabs.cancel}
                           </Button>
                         </div>
@@ -653,10 +714,11 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
               {profile.role === "super_admin" ? (
                 <div className="rounded-card border border-border bg-bg">
                   <div className="flex flex-col gap-2 px-5 py-5">
-                    <h2 className="text-h3 font-semibold text-text">{messages.accountTabs.twoFactorTitle}</h2>
+                    <h2 className="text-h3 font-semibold text-text">
+                      {messages.accountTabs.twoFactorTitle}
+                    </h2>
                     <p className="text-small text-text-muted">
-                      {messages.adminSettings.twoFactorTitle}:{" "}
-                      {messages.accountTabs.twoFactorOff}
+                      {messages.adminSettings.twoFactorTitle}: {messages.accountTabs.twoFactorOff}
                     </p>
                   </div>
                 </div>
@@ -667,8 +729,14 @@ export function AccountTabs({ profile }: { profile: ProfileData }) {
           <TabsContent value="preferences">
             <div className="rounded-card border border-border bg-bg">
               <div className="flex flex-col gap-4 px-5 py-5">
-                <h2 className="text-h3 font-semibold text-text">{messages.accountTabs.themeTitle}</h2>
-                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={messages.accountTabs.themeTitle}>
+                <h2 className="text-h3 font-semibold text-text">
+                  {messages.accountTabs.themeTitle}
+                </h2>
+                <div
+                  className="flex flex-wrap gap-2"
+                  role="radiogroup"
+                  aria-label={messages.accountTabs.themeTitle}
+                >
                   {(
                     [
                       { value: "light", label: messages.accountTabs.themeLight },

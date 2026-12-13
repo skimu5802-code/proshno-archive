@@ -60,7 +60,9 @@ export async function importDepartments(csv: string): Promise<DepartmentImportRe
     });
     if (!parsed.success) {
       result.failedRows++;
-      result.errors.push(`row ${index + 2}: ${parsed.error.issues.map((issue) => issue.message).join("; ")}`);
+      result.errors.push(
+        `row ${index + 2}: ${parsed.error.issues.map((issue) => issue.message).join("; ")}`,
+      );
       continue;
     }
 

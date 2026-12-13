@@ -169,10 +169,7 @@ describe.skipIf(!isTestDatabase)("auth flows", () => {
     const vResult = await auth.signup({ ...signupInput, email: loginEmail });
     await auth.verifyEmail(vResult.token);
     for (let i = 0; i < 10; i++) {
-      await expectAppCode(
-        auth.login({ email: loginEmail, password: "wrong" }),
-        "UNAUTHORIZED",
-      );
+      await expectAppCode(auth.login({ email: loginEmail, password: "wrong" }), "UNAUTHORIZED");
     }
     await expectAppCode(auth.login({ email: loginEmail, password: "wrong" }), "RATE_LIMIT");
 

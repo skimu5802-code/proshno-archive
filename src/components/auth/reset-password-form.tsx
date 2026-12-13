@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { Field } from "@/components/auth/field";
 import { PasswordInput } from "@/components/auth/password-input";
@@ -18,8 +18,8 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
   const [done, setDone] = useState(false);
   const {
     register,
+    control,
     handleSubmit,
-    watch,
     setFocus,
     formState: { errors, isSubmitting },
   } = useForm<ResetValues>({
@@ -29,9 +29,11 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
     defaultValues: { token: token ?? "", password: "" },
   });
 
-  const passwordValue = watch("password") ?? "";
-  const confirmValue = watch("confirmPassword") ?? "";
-  const passwordsMismatch = Boolean(passwordValue && confirmValue && passwordValue !== confirmValue);
+  const passwordValue = useWatch({ control, name: "password" }) ?? "";
+  const confirmValue = useWatch({ control, name: "confirmPassword" }) ?? "";
+  const passwordsMismatch = Boolean(
+    passwordValue && confirmValue && passwordValue !== confirmValue,
+  );
 
   const onSubmit = async (values: ResetValues): Promise<void> => {
     setResultMessage(null);
@@ -109,7 +111,9 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
           autoComplete="new-password"
           capsLockHintId="new-password-caps-lock"
           aria-invalid={Boolean(errors.password)}
-          aria-describedby={errors.password ? "new-password-error new-password-caps-lock" : "new-password-caps-lock"}
+          aria-describedby={
+            errors.password ? "new-password-error new-password-caps-lock" : "new-password-caps-lock"
+          }
           {...register("password")}
         />
       </Field>
@@ -123,7 +127,11 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
           autoComplete="new-password"
           capsLockHintId="confirm-password-caps-lock"
           aria-invalid={passwordsMismatch}
-          aria-describedby={passwordsMismatch ? "confirm-password-error confirm-password-caps-lock" : "confirm-password-caps-lock"}
+          aria-describedby={
+            passwordsMismatch
+              ? "confirm-password-error confirm-password-caps-lock"
+              : "confirm-password-caps-lock"
+          }
           {...register("confirmPassword")}
         />
       </Field>

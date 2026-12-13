@@ -195,11 +195,25 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
   }, [search, page, departmentId, programId, academicYear, noOfferings]);
 
   useEffect(() => {
-    void load();
+    let cancelled = false;
+    void (async () => {
+      if (cancelled) return;
+      await load();
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [load]);
 
   useEffect(() => {
-    setSearchInput(search);
+    let cancelled = false;
+    void (async () => {
+      if (cancelled) return;
+      setSearchInput(search);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [search]);
 
   useEffect(() => {
@@ -223,8 +237,14 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
     if (readOnly || !sheetOpen) return;
     const code = form.code.trim();
     if (code.length < 2) {
-      setDuplicate(null);
-      return;
+      let cancelledShort = false;
+      void (async () => {
+        if (cancelledShort) return;
+        setDuplicate(null);
+      })();
+      return () => {
+        cancelledShort = true;
+      };
     }
     let cancelled = false;
     const timer = window.setTimeout(() => {
@@ -310,13 +330,12 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
       credit: form.credit.trim() ? Number(form.credit) : null,
     };
     const result = editing
-      ? await patchJson(`/api/v1/admin/courses/${editing.id}`, payload)
-      : await postJson<{ id: string } & CourseRow>("/api/v1/admin/courses", payload);
+      ? await patchJson<CourseRow>(`/api/v1/admin/courses/${editing.id}`, payload)
+      : await postJson<CourseRow>("/api/v1/admin/courses", payload);
     setSaving(false);
     if (!result.ok) {
       const details = result.error?.details as
-        | { existingCourseId?: string; existingCode?: string }
-        | undefined;
+        { existingCourseId?: string; existingCode?: string } | undefined;
       if (details?.existingCourseId && details.existingCode) {
         setDuplicate({ id: details.existingCourseId, code: details.existingCode });
       }
@@ -364,7 +383,10 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
         ...base,
       });
     } else if (offeringForm.allDepartments) {
-      result = await postJson(`/api/v1/admin/courses/${editing.id}/offerings/all-departments`, base);
+      result = await postJson(
+        `/api/v1/admin/courses/${editing.id}/offerings/all-departments`,
+        base,
+      );
     } else {
       result = await postJson(`/api/v1/admin/courses/${editing.id}/offerings`, {
         departmentId: offeringForm.departmentId,
@@ -458,7 +480,12 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
   };
 
   const yearLabel = (year: number): string =>
-    [messages.adminOfferings.year1, messages.adminOfferings.year2, messages.adminOfferings.year3, messages.adminOfferings.year4][year - 1] ?? String(year);
+    [
+      messages.adminOfferings.year1,
+      messages.adminOfferings.year2,
+      messages.adminOfferings.year3,
+      messages.adminOfferings.year4,
+    ][year - 1] ?? String(year);
 
   return (
     <div className="flex flex-col gap-4">
@@ -548,7 +575,7 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
           />
           {messages.adminCourses.filterNoOfferings}
         </label>
-        {(search || departmentId || programId || academicYear || noOfferings) ? (
+        {search || departmentId || programId || academicYear || noOfferings ? (
           <button
             type="button"
             onClick={() => {
@@ -580,8 +607,16 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
       ) : rows.length === 0 ? (
         <EmptyState
           icon={<BookOpen aria-hidden="true" />}
-          title={search || departmentId || programId || academicYear || noOfferings ? messages.adminCourses.searchEmptyTitle : messages.adminCourses.emptyTitle}
-          description={search || departmentId || programId || academicYear || noOfferings ? messages.adminCourses.searchEmptyHint : messages.adminCourses.emptyHint}
+          title={
+            search || departmentId || programId || academicYear || noOfferings
+              ? messages.adminCourses.searchEmptyTitle
+              : messages.adminCourses.emptyTitle
+          }
+          description={
+            search || departmentId || programId || academicYear || noOfferings
+              ? messages.adminCourses.searchEmptyHint
+              : messages.adminCourses.emptyHint
+          }
         />
       ) : (
         <>
@@ -589,11 +624,21 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
             <table className="w-full text-left text-small">
               <thead>
                 <tr className="border-b border-border text-text-muted">
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminCourses.code}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminCourses.nameBn}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminCourses.credit}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminCourses.departments}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{messages.adminCourses.questions}</th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminCourses.code}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminCourses.nameBn}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminCourses.credit}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminCourses.departments}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {messages.adminCourses.questions}
+                  </th>
                   {!readOnly ? (
                     <th scope="col" className="px-4 py-3 font-medium">
                       <span className="sr-only">{messages.adminCourses.actions}</span>
@@ -605,7 +650,10 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
                 {rows.map((row) => {
                   const depts = uniqueDepartments(row);
                   return (
-                    <tr key={row.id} className="border-b border-border last:border-b-0 hover:bg-surface">
+                    <tr
+                      key={row.id}
+                      className="border-b border-border last:border-b-0 hover:bg-surface"
+                    >
                       <td className="px-4 py-3">
                         <span lang="en" className="font-latin font-medium tabular-nums">
                           {row.code}
@@ -617,7 +665,9 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
                           {row.nameEn ?? ""}
                         </span>
                       </td>
-                      <td className="px-4 py-3 tabular-nums">{row.credit ? bn.format(Number(row.credit)) : "—"}</td>
+                      <td className="px-4 py-3 tabular-nums">
+                        {row.credit ? bn.format(Number(row.credit)) : "—"}
+                      </td>
                       <td className="px-4 py-3">
                         <span className="flex flex-wrap gap-1">
                           {depts.slice(0, 3).map((dept) => (
@@ -626,9 +676,7 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
                             </Badge>
                           ))}
                           {depts.length > 3 ? (
-                            <Badge variant="primary">
-                              +{bn.format(depts.length - 3)}
-                            </Badge>
+                            <Badge variant="primary">+{bn.format(depts.length - 3)}</Badge>
                           ) : null}
                         </span>
                       </td>
@@ -691,7 +739,9 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
                               {dept.nameBn}
                             </Badge>
                           ))}
-                          {depts.length > 3 ? <Badge variant="primary">+{bn.format(depts.length - 3)}</Badge> : null}
+                          {depts.length > 3 ? (
+                            <Badge variant="primary">+{bn.format(depts.length - 3)}</Badge>
+                          ) : null}
                         </p>
                         <p className="mt-1 text-caption text-text-muted">
                           {messages.adminCourses.questions}: {bn.format(row._count.questions)}
@@ -713,7 +763,10 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
                               <Pencil aria-hidden="true" className="size-4" />
                               {messages.adminCourses.edit}
                             </DropdownMenuItem>
-                            <DropdownMenuItem variant="destructive" onSelect={() => setConfirmDeleteCourse(row)}>
+                            <DropdownMenuItem
+                              variant="destructive"
+                              onSelect={() => setConfirmDeleteCourse(row)}
+                            >
                               <Trash2 aria-hidden="true" className="size-4" />
                               {messages.adminCourses.delete}
                             </DropdownMenuItem>
@@ -733,7 +786,10 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
 
       {!readOnly ? (
         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-          <SheetContent side="right" className="max-sm:inset-0 max-sm:h-full max-sm:w-full max-sm:max-w-none">
+          <SheetContent
+            side="right"
+            className="max-sm:inset-0 max-sm:h-full max-sm:w-full max-sm:max-w-none"
+          >
             <SheetHeader>
               <SheetTitle>
                 {editing ? messages.adminCourses.editCourse : messages.adminCourses.createCourse}
@@ -752,7 +808,10 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
                 </TabsTrigger>
               </TabsList>
 
-              <TabsContent value="info" className="flex flex-col gap-4 overflow-y-auto px-1 pt-2 pb-4">
+              <TabsContent
+                value="info"
+                className="flex flex-col gap-4 overflow-y-auto px-1 pt-2 pb-4"
+              >
                 {formError ? (
                   <p role="alert" className="text-small text-danger">
                     {formError}
@@ -822,7 +881,10 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
                 </div>
               </TabsContent>
 
-              <TabsContent value="offerings" className="flex flex-col gap-4 overflow-y-auto px-1 pt-2 pb-4">
+              <TabsContent
+                value="offerings"
+                className="flex flex-col gap-4 overflow-y-auto px-1 pt-2 pb-4"
+              >
                 {offeringError ? (
                   <p role="alert" className="text-small text-danger">
                     {offeringError}
@@ -861,7 +923,12 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
                             ) : null}
                           </p>
                         </div>
-                        <Button type="button" variant="ghost" size="sm" onClick={() => startEditOffering(offering)}>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => startEditOffering(offering)}
+                        >
                           {messages.adminOfferings.edit}
                         </Button>
                         <Button
@@ -882,11 +949,16 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
                     {editingOfferingId ? messages.adminOfferings.edit : messages.adminOfferings.add}
                   </p>
                   <div className="flex flex-col gap-1">
-                    <Label htmlFor="offering-department">{messages.adminOfferings.department}</Label>
+                    <Label htmlFor="offering-department">
+                      {messages.adminOfferings.department}
+                    </Label>
                     <Select
                       value={offeringForm.departmentId || "none"}
                       onValueChange={(value) =>
-                        setOfferingForm((p) => ({ ...p, departmentId: value === "none" ? "" : value }))
+                        setOfferingForm((p) => ({
+                          ...p,
+                          departmentId: value === "none" ? "" : value,
+                        }))
                       }
                       disabled={offeringForm.allDepartments && !editingOfferingId}
                     >
@@ -945,7 +1017,9 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
                       <Label htmlFor="offering-year">{messages.adminOfferings.academicYear}</Label>
                       <Select
                         value={offeringForm.academicYear}
-                        onValueChange={(value) => setOfferingForm((p) => ({ ...p, academicYear: value }))}
+                        onValueChange={(value) =>
+                          setOfferingForm((p) => ({ ...p, academicYear: value }))
+                        }
                       >
                         <SelectTrigger id="offering-year" className="w-full">
                           <SelectValue />
@@ -964,7 +1038,10 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
                       <Select
                         value={offeringForm.semester || "none"}
                         onValueChange={(value) =>
-                          setOfferingForm((p) => ({ ...p, semester: value === "none" ? "" : value }))
+                          setOfferingForm((p) => ({
+                            ...p,
+                            semester: value === "none" ? "" : value,
+                          }))
                         }
                       >
                         <SelectTrigger id="offering-semester" className="w-full">
@@ -979,19 +1056,27 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
                     </div>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <Label htmlFor="offering-session">{messages.adminOfferings.syllabusSession}</Label>
+                    <Label htmlFor="offering-session">
+                      {messages.adminOfferings.syllabusSession}
+                    </Label>
                     <Input
                       id="offering-session"
                       lang="en"
                       placeholder="2023-24"
                       value={offeringForm.syllabusSession}
-                      onChange={(e) => setOfferingForm((p) => ({ ...p, syllabusSession: e.target.value }))}
+                      onChange={(e) =>
+                        setOfferingForm((p) => ({ ...p, syllabusSession: e.target.value }))
+                      }
                       className="font-latin tabular-nums"
                     />
-                    <p className="text-caption text-text-muted">{messages.adminOfferings.syllabusHint}</p>
+                    <p className="text-caption text-text-muted">
+                      {messages.adminOfferings.syllabusHint}
+                    </p>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <Label htmlFor="offering-course-type">{messages.adminOfferings.courseType}</Label>
+                    <Label htmlFor="offering-course-type">
+                      {messages.adminOfferings.courseType}
+                    </Label>
                     <Select
                       value={offeringForm.courseType}
                       onValueChange={(value) =>
@@ -1002,13 +1087,21 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="core">{messages.adminOfferings.courseTypeCore}</SelectItem>
-                        <SelectItem value="optional">{messages.adminOfferings.courseTypeOptional}</SelectItem>
+                        <SelectItem value="core">
+                          {messages.adminOfferings.courseTypeCore}
+                        </SelectItem>
+                        <SelectItem value="optional">
+                          {messages.adminOfferings.courseTypeOptional}
+                        </SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="flex gap-2">
-                    <Button type="button" onClick={() => void onSaveOffering()} loading={offeringBusy}>
+                    <Button
+                      type="button"
+                      onClick={() => void onSaveOffering()}
+                      loading={offeringBusy}
+                    >
                       {messages.adminOfferings.save}
                     </Button>
                     {editingOfferingId ? (
@@ -1054,10 +1147,20 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
             </Tabs>
 
             <SheetFooter>
-              <Button type="button" variant="secondary" onClick={() => setSheetOpen(false)} disabled={saving}>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setSheetOpen(false)}
+                disabled={saving}
+              >
                 {messages.adminCourses.cancel}
               </Button>
-              <Button type="button" onClick={() => void onSaveCourse()} loading={saving} disabled={duplicate !== null}>
+              <Button
+                type="button"
+                onClick={() => void onSaveCourse()}
+                loading={saving}
+                disabled={duplicate !== null}
+              >
                 {messages.adminCourses.save}
               </Button>
             </SheetFooter>

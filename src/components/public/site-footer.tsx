@@ -21,7 +21,10 @@ export function SiteFooter() {
             <p className="text-small text-text-muted">{messages.footer.description}</p>
           </div>
 
-          <nav aria-label={messages.footer.browseTitle} className="grid grid-cols-2 gap-x-10 gap-y-6 lg:grid-cols-3">
+          <nav
+            aria-label={messages.footer.browseTitle}
+            className="grid grid-cols-2 gap-x-10 gap-y-6 lg:grid-cols-3"
+          >
             <div className="flex flex-col gap-1">
               <h2 className="text-small font-semibold text-text">{messages.footer.browseTitle}</h2>
               <Link href="/" className={linkClass}>
@@ -52,7 +55,9 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <p className="border-t border-border pt-4 text-caption text-text-muted">{messages.footer.copyright}</p>
+        <p className="border-t border-border pt-4 text-caption text-text-muted">
+          {messages.footer.copyright}
+        </p>
       </div>
     </footer>
   );

@@ -29,7 +29,15 @@ export async function AdminContentWrapper() {
 
 export default async function AdminPageContent() {
   return (
-    <Suspense fallback={<div className="animate-pulse space-y-4"><div className="h-8 bg-muted rounded" /><div className="h-6 bg-muted rounded" /><div className="h-6 bg-muted rounded" /></div>}>
+    <Suspense
+      fallback={
+        <div className="animate-pulse space-y-4">
+          <div className="h-8 bg-muted rounded" />
+          <div className="h-6 bg-muted rounded" />
+          <div className="h-6 bg-muted rounded" />
+        </div>
+      }
+    >
       <AdminContentWrapper />
     </Suspense>
   );

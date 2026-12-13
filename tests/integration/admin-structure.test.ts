@@ -50,6 +50,9 @@ async function sessionFor(userId: bigint, role: "student" | "content_manager" | 
       phone: null,
       role,
       emailVerifiedAt: new Date(),
+      id: BigInt(1),
+      isActive: true,
+      deletedAt: null,
     },
     userId,
     sessionId: hashToken(token),
@@ -80,19 +83,19 @@ describe.skipIf(!isTestDatabase)("A3 departments/courses/offerings permissions",
     const { session: studentSession } = await sessionFor(student.id, "student");
     const { session: managerSession } = await sessionFor(manager.id, "content_manager");
 
-    await expect(createDepartmentForAdmin(studentSession, departmentPayload("S1"))).rejects.toBeInstanceOf(
-      ForbiddenError,
-    );
-    await expect(createDepartmentForAdmin(managerSession, departmentPayload("M1"))).rejects.toBeInstanceOf(
-      ForbiddenError,
-    );
+    await expect(
+      createDepartmentForAdmin(studentSession, departmentPayload("S1")),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(
+      createDepartmentForAdmin(managerSession, departmentPayload("M1")),
+    ).rejects.toBeInstanceOf(ForbiddenError);
     await expect(
       createCourseForAdmin(managerSession, { code: "ECO 101", nameBn: "অর্থনীতি", credit: 3 }),
     ).rejects.toBeInstanceOf(ForbiddenError);
     await expect(deleteCourseForAdmin(managerSession, 1n)).rejects.toBeInstanceOf(ForbiddenError);
-    await expect(setDepartmentActiveForAdmin(managerSession, 1n, { isActive: false })).rejects.toBeInstanceOf(
-      ForbiddenError,
-    );
+    await expect(
+      setDepartmentActiveForAdmin(managerSession, 1n, { isActive: false }),
+    ).rejects.toBeInstanceOf(ForbiddenError);
     await expect(
       createOfferingForAdmin(managerSession, 1n, {
         departmentId: "1",

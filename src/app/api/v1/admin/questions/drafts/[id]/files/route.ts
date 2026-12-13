@@ -8,10 +8,7 @@ import type { FileFormat } from "@/generated/prisma/client";
 
 const FORMATS: readonly FileFormat[] = ["pdf", "docx", "md"];
 
-export async function POST(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const token = (await cookies()).get("session")?.value;
     await requireRouteAccess(token, "POST", "/api/v1/admin/questions/drafts/[id]/files");
@@ -24,7 +21,9 @@ export async function POST(
     if (!(file instanceof File)) {
       throw new ValidationError(messages.adminUpload.fileInvalid);
     }
-    const format = (typeof formatValue === "string" ? formatValue : file.type.includes("pdf") ? "pdf" : "md") as FileFormat;
+    const format = (
+      typeof formatValue === "string" ? formatValue : file.type.includes("pdf") ? "pdf" : "md"
+    ) as FileFormat;
     if (!FORMATS.includes(format)) {
       throw new ValidationError(messages.adminUpload.wrongType);
     }

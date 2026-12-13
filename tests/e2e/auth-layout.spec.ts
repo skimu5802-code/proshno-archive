@@ -14,7 +14,9 @@ for (const authPage of AUTH_PAGES) {
     await page.goto(authPage.path);
 
     await expect(page.getByRole("heading", { level: 1, name: authPage.title })).toBeVisible();
-    await expect(page.getByRole("link", { name: new RegExp(messages.authLayout.backHome) })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: new RegExp(messages.authLayout.backHome) }),
+    ).toBeVisible();
 
     const hasHorizontalOverflow = await page.evaluate(() => {
       return document.documentElement.scrollWidth > document.documentElement.clientWidth;

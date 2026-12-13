@@ -15,7 +15,11 @@ import { resetEnvCache } from "@/server/env";
 import { createSuperAdmin } from "@/server/services/admin-service";
 import { login, requireAdminSession } from "@/server/services/auth-service";
 import { clearRateLimits } from "@/server/services/rate-limit-service";
-import { confirmTwoFactor, setupTwoFactor, verifyTwoFactor } from "@/server/services/two-factor-service";
+import {
+  confirmTwoFactor,
+  setupTwoFactor,
+  verifyTwoFactor,
+} from "@/server/services/two-factor-service";
 
 const databaseUrl = process.env.DATABASE_URL;
 const isTestDatabase = databaseUrl ? new URL(databaseUrl).pathname.endsWith("_test") : false;
@@ -46,7 +50,8 @@ describe.skipIf(!isTestDatabase)("P1-7 super admin and 2FA", () => {
     // These tests exercise the enforced-2FA path.
     process.env.ADMIN_2FA_REQUIRED = "true";
     resetEnvCache();
-    await getPrisma().$executeRaw`TRUNCATE TABLE users, sessions, auth_tokens, oauth_accounts, two_factor CASCADE`;
+    await getPrisma()
+      .$executeRaw`TRUNCATE TABLE users, sessions, auth_tokens, oauth_accounts, two_factor CASCADE`;
     clearRateLimits();
   });
 
@@ -61,7 +66,9 @@ describe.skipIf(!isTestDatabase)("P1-7 super admin and 2FA", () => {
     await expect(
       createSuperAdmin({ name: "Other", email: "other@test.local", password: "password123" }),
     ).rejects.toBeInstanceOf(ConflictError);
-    expect(await getPrisma().user.count({ where: { role: "super_admin", deletedAt: null } })).toBe(1);
+    expect(await getPrisma().user.count({ where: { role: "super_admin", deletedAt: null } })).toBe(
+      1,
+    );
 
     await expect(
       getPrisma().user.create({
@@ -101,9 +108,9 @@ describe.skipIf(!isTestDatabase)("P1-7 super admin and 2FA", () => {
       await expect(confirmTwoFactor(token, "000000")).rejects.toBeInstanceOf(ValidationError);
     }
     await expect(confirmTwoFactor(token, "000000")).rejects.toBeInstanceOf(RateLimitError);
-    await expect(confirmTwoFactor(token, generateTotpCode(setup.secret, Date.now()))).rejects.toBeInstanceOf(
-      RateLimitError,
-    );
+    await expect(
+      confirmTwoFactor(token, generateTotpCode(setup.secret, Date.now())),
+    ).rejects.toBeInstanceOf(RateLimitError);
   });
 
   it("completes admin access only after a correct confirmation code", async () => {

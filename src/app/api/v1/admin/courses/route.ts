@@ -1,10 +1,7 @@
 import { cookies } from "next/headers";
 import { apiError, apiSuccess } from "@/server/api-response";
 import { requireAdminAreaSession, requireRouteAccess } from "@/server/services/auth-service";
-import {
-  createCourseForAdmin,
-  listCoursesForAdmin,
-} from "@/server/services/course-service";
+import { createCourseForAdmin, listCoursesForAdmin } from "@/server/services/course-service";
 
 function parsePositiveInt(value: string | null, fallback: number): number {
   const parsed = Number.parseInt(value ?? "", 10);

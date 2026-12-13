@@ -3,10 +3,7 @@ import { courseSlugFromCode, courseSlugToNormalizedCode } from "@/lib/course-cod
 import { messages } from "@/lib/messages";
 import { NotFoundError, ValidationError } from "@/server/errors/app-error";
 import * as catalog from "@/server/repositories/public-catalog-repository";
-import {
-  coursePageQuerySchema,
-  type CoursePageQuery,
-} from "@/server/validators/public-catalog";
+import { coursePageQuerySchema, type CoursePageQuery } from "@/server/validators/public-catalog";
 
 export type ExamKind = "regular" | "improvement" | "special";
 export type QuestionFormat = "pdf" | "docx" | "md";
@@ -175,10 +172,7 @@ async function getCoursePageCached(
  * year (optionally filtered with ?year=) and links to the departments that
  * offer the course. Unpublished or soft-deleted questions never appear.
  */
-export async function getCoursePage(
-  slug: string,
-  input?: unknown,
-): Promise<CoursePageResult> {
+export async function getCoursePage(slug: string, input?: unknown): Promise<CoursePageResult> {
   const query = input === undefined ? {} : parseCoursePageQuery(input);
   const codeNormalized = courseSlugToNormalizedCode(slug);
   if (!codeNormalized) {

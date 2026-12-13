@@ -1,7 +1,10 @@
 import { z } from "zod";
 
 export const totpCodeSchema = z.object({
-  code: z.string().trim().regex(/^\d{6}$/),
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/),
 });
 
 /** Accepts either a six-digit TOTP or a recovery code. */

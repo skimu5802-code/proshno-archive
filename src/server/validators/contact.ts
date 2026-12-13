@@ -1,5 +1,1 @@
-export {
-  contactSchema,
-  type ContactInput,
-  type ContactOutput,
-} from "@/lib/validators/contact";
+export { contactSchema, type ContactInput, type ContactOutput } from "@/lib/validators/contact";

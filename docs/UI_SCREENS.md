@@ -11,6 +11,7 @@ Legend: `[C]` = component from UI_PLAN §6. Strings shown are examples; real tex
 ## A0. Public shell
 
 **SiteHeader** (sticky, 64 px L / 56 px S, `bg-bg/85` + backdrop blur, bottom border appears after scroll)
+
 - L: logo (wordmark "প্রশ্ন আর্কাইভ" + small paper icon) · `SearchField header` (max 480, shows `/` hint) · links: বিভাগ, সাম্প্রতিক · theme toggle · `লগইন` (secondary) + `সাইন-আপ` (primary) or Avatar menu.
 - M: logo · inline search (flex) · theme · login (icon+text) / avatar.
 - S: logo · search icon (opens overlay) · theme · menu icon → right sheet (বিভাগ, সাম্প্রতিক, লগইন/সাইন-আপ or account links, about/contact).
@@ -115,12 +116,15 @@ L:
 - SEO: H1 contains course name + year; JSON-LD LearningResource + Breadcrumb; canonical.
 
 ## A7. Recent `/recent`
+
 Paginated QuestionCard grid sorted by `published_at`, filter by program. Same card/grid rules as search.
 
 ## A8. Static pages (`/about`, `/privacy`, `/terms`, `/contact`)
+
 720 px prose layout, H1, readable typography, last-updated date. Contact: simple form (name, email, message, optional question link) with rate limit and success state.
 
 ## A9. System pages
+
 - **404:** big code-like "৪০৪", message, SearchField, links to home and popular departments.
 - **500/error:** friendly message, retry button, support link; no technical details.
 - **Offline (PWA):** "ইন্টারনেট নেই" with retry; previously visited pages remain if cached.
@@ -138,7 +142,7 @@ Paginated QuestionCard grid sorted by `published_at`, filter by program. Same ca
 
 Common form behavior: labels above; inline validation on blur; submit button shows pending; server errors in an `Alert` at top of form (`role="alert"`) and field errors under fields; first invalid field focused; `autocomplete` attributes correct; password toggle; caps-lock warning.
 
-**Signup:** name, email, mobile (hint "যাচাই করা হয় না"), password (+ strength meter, 8+ chars), terms microcopy, Google button (only if enabled) with "অথবা" divider. Optional profile fields are *not* here. After success → "ইমেইল পাঠানো হয়েছে" screen with resend (60 s countdown) and "ইমেইল বদলান".
+**Signup:** name, email, mobile (hint "যাচাই করা হয় না"), password (+ strength meter, 8+ chars), terms microcopy, Google button (only if enabled) with "অথবা" divider. Optional profile fields are _not_ here. After success → "ইমেইল পাঠানো হয়েছে" screen with resend (60 s countdown) and "ইমেইল বদলান".
 **Login:** email, password, "পাসওয়ার্ড ভুলে গেছেন?", Google button, signup link; preserves `next`.
 **Forgot password:** email → same success message regardless of account existence.
 **Reset password:** new password + confirm, token problems show "লিংকের মেয়াদ শেষ" with request-new action.

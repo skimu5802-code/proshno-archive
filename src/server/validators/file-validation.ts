@@ -31,7 +31,9 @@ function hasPrefix(bytes: Uint8Array, prefix: string): boolean {
 /** DOCX is a ZIP archive; the Office Open XML marker lives in the first entries. */
 function looksLikeDocx(bytes: Uint8Array): boolean {
   if (bytes.length < 4 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) return false;
-  const head = new TextDecoder("latin1").decode(bytes.subarray(0, Math.min(bytes.length, 64 * 1024)));
+  const head = new TextDecoder("latin1").decode(
+    bytes.subarray(0, Math.min(bytes.length, 64 * 1024)),
+  );
   return head.includes("[Content_Types].xml") || head.includes("word/document.xml");
 }
 
@@ -75,8 +77,7 @@ export async function validateUploadFile(input: {
 
   const detected = detectFormat(input.bytes);
   const formatOk =
-    detected !== null &&
-    (input.declaredFormat == null || detected === input.declaredFormat);
+    detected !== null && (input.declaredFormat == null || detected === input.declaredFormat);
   checks.push({
     id: "type",
     ok: formatOk,

@@ -7,7 +7,10 @@ export const slugSchema = z
 
 export const departmentInputSchema = z.object({
   facultyId: z.string().regex(/^\d+$/).nullable(),
-  code: z.string().trim().regex(/^[A-Z0-9]{2,10}$/),
+  code: z
+    .string()
+    .trim()
+    .regex(/^[A-Z0-9]{2,10}$/),
   slug: slugSchema,
   nameBn: z.string().trim().min(1).max(200),
   nameEn: z.string().trim().min(1).max(200),

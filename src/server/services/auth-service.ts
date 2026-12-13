@@ -43,12 +43,15 @@ function getMailAdapter(): MailAdapter {
 }
 
 export interface SessionUser {
+  id: bigint;
   publicId: string;
   name: string;
   email: string;
   phone: string | null;
   role: User["role"];
   emailVerifiedAt: Date | null;
+  isActive: boolean;
+  deletedAt: Date | null;
 }
 
 export interface SignupResult {
@@ -72,12 +75,15 @@ export interface PasswordResetRequestResult {
 
 function toSessionUser(user: User): SessionUser {
   return {
+    id: user.id,
     publicId: user.publicId,
     name: user.name,
     email: user.email,
     phone: user.phone,
     role: user.role,
     emailVerifiedAt: user.emailVerifiedAt,
+    isActive: user.isActive,
+    deletedAt: user.deletedAt,
   };
 }
 
@@ -170,8 +176,7 @@ export async function login(input: LoginInput): Promise<LoginResult> {
     token,
     expiresAt,
     user: toSessionUser(user),
-    requiresTwoFactor:
-      user.role === "super_admin" && getEnv().ADMIN_2FA_REQUIRED,
+    requiresTwoFactor: user.role === "super_admin" && getEnv().ADMIN_2FA_REQUIRED,
   };
 }
 
@@ -186,7 +191,23 @@ export async function getSessionUser(rawToken: string | undefined): Promise<Sess
   return toSessionUser(session.users);
 }
 
-export async function requestPasswordReset(email: string): Promise<PasswordResetRequestResult | null> {
+/** Banner-safe session read for the question page: returns the user or null without throwing. */
+export async function getSessionUserForBanner(
+  rawToken: string | undefined,
+): Promise<SessionUser | null> {
+  return getSessionUser(rawToken);
+}
+
+/** Download gate user: full account status, server-side only. */
+export async function getSessionUserForDownload(
+  rawToken: string | undefined,
+): Promise<SessionUser | null> {
+  return getSessionUser(rawToken);
+}
+
+export async function requestPasswordReset(
+  email: string,
+): Promise<PasswordResetRequestResult | null> {
   enforceRateLimit("passwordReset", email.toLowerCase());
   const user = await users.findUserByEmail(email);
   if (!user || !isAccountActive(user)) {
@@ -205,7 +226,10 @@ export async function requestPasswordReset(email: string): Promise<PasswordReset
   return { token, resetUrl };
 }
 
-export async function resetPassword(rawToken: string, newPassword: string): Promise<{ userId: bigint }> {
+export async function resetPassword(
+  rawToken: string,
+  newPassword: string,
+): Promise<{ userId: bigint }> {
   const record = await authTokens.findAuthTokenByHash(hashToken(rawToken));
   if (!record || record.type !== "password_reset") {
     throw new ValidationError(messages.errors.invalidToken);
@@ -281,8 +305,7 @@ export async function loginWithGoogle(input: GoogleLoginInput): Promise<LoginRes
     token,
     expiresAt,
     user: toSessionUser(user),
-    requiresTwoFactor:
-      user.role === "super_admin" && getEnv().ADMIN_2FA_REQUIRED,
+    requiresTwoFactor: user.role === "super_admin" && getEnv().ADMIN_2FA_REQUIRED,
   };
 }
 

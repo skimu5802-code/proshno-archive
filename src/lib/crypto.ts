@@ -15,7 +15,10 @@ export function generateToken(): string {
 /** Non-sequential public identifier shown in watermarks. */
 export function generatePublicId(): string {
   const bytes = randomBytes(10);
-  return Array.from(bytes, (byte) => PUBLIC_ID_ALPHABET[byte % PUBLIC_ID_ALPHABET.length] ?? "A").join("");
+  return Array.from(
+    bytes,
+    (byte) => PUBLIC_ID_ALPHABET[byte % PUBLIC_ID_ALPHABET.length] ?? "A",
+  ).join("");
 }
 
 function encryptionKey(secret: string): Buffer {

@@ -118,7 +118,7 @@ export async function updateAccountProfile(
   const updated = await users.updateUserProfile(user.id, {
     name: data.name,
     phone: data.phone,
-    departmentId: data.departmentId ? BigInt(data.departmentId) : data.departmentId,
+    departmentId: data.departmentId ? BigInt(data.departmentId as string) : null,
     academicYear: data.academicYear,
     collegeName: data.collegeName,
   });
@@ -154,9 +154,7 @@ export async function changeAccountPassword(
   await users.updateUserPassword(user.id, passwordHash);
 }
 
-export async function listAccountSessions(
-  rawToken: string | undefined,
-): Promise<AccountSession[]> {
+export async function listAccountSessions(rawToken: string | undefined): Promise<AccountSession[]> {
   const { user, sessionId } = await requireAccountUser(rawToken);
   const rows = await sessions.listActiveSessions(user.id, new Date());
   return rows.map((row) => ({
@@ -207,8 +205,7 @@ export async function getDownloadHistory(
   ]);
 
   const rawLimit = settings.daily_download_limit;
-  const dailyLimit =
-    typeof rawLimit === "number" && rawLimit > 0 ? rawLimit : null;
+  const dailyLimit = typeof rawLimit === "number" && rawLimit > 0 ? rawLimit : null;
 
   return {
     items: rows.map((row) => ({

@@ -1,15 +1,9 @@
 import { cookies } from "next/headers";
 import { apiError, apiSuccess } from "@/server/api-response";
 import { requireAdminAreaSession, requireRouteAccess } from "@/server/services/auth-service";
-import {
-  deleteOfferingForAdmin,
-  updateOfferingForAdmin,
-} from "@/server/services/offering-service";
+import { deleteOfferingForAdmin, updateOfferingForAdmin } from "@/server/services/offering-service";
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const token = (await cookies()).get("session")?.value;
     await requireRouteAccess(token, "PATCH", "/api/v1/admin/offerings/[id]");
@@ -22,10 +16,7 @@ export async function PATCH(
   }
 }
 
-export async function DELETE(
-  _request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const token = (await cookies()).get("session")?.value;
     await requireRouteAccess(token, "DELETE", "/api/v1/admin/offerings/[id]");

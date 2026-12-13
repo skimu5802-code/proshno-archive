@@ -1,6 +1,11 @@
 import { messages } from "@/lib/messages";
 import { getPrisma } from "@/server/db/client";
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "@/server/errors/app-error";
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+} from "@/server/errors/app-error";
 import { writeAudit } from "@/server/repositories/audit-repository";
 import * as departments from "@/server/repositories/department-repository";
 import type { AdminAreaSession } from "@/server/services/auth-service";

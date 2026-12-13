@@ -78,21 +78,20 @@ export async function getSettingsForAdmin(session: AdminAreaSession): Promise<Se
   const googleConfigured = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
   const emailConfigured = Boolean(env.RESEND_API_KEY || env.SMTP_HOST);
 
-  const price =
-    typeof settings.question_price === "number" ? settings.question_price : 0;
+  const price = typeof settings.question_price === "number" ? settings.question_price : 0;
   const dailyLimit =
     typeof settings.daily_download_limit === "number" ? settings.daily_download_limit : 20;
-  const maxUploadMb =
-    typeof settings.max_upload_mb === "number" ? settings.max_upload_mb : 10;
-  const watermarkText =
-    typeof settings.watermark_text === "string" ? settings.watermark_text : "";
+  const maxUploadMb = typeof settings.max_upload_mb === "number" ? settings.max_upload_mb : 10;
+  const watermarkText = typeof settings.watermark_text === "string" ? settings.watermark_text : "";
 
   return {
     general: {
       registrationOpen: settings.registration_open !== false,
       googleLoginEnabled: settings.google_login_enabled === true && googleConfigured,
       googleCredentialsConfigured: googleConfigured,
-      updatedAt: settingUpdatedAt(rows, "registration_open") ?? settingUpdatedAt(rows, "google_login_enabled"),
+      updatedAt:
+        settingUpdatedAt(rows, "registration_open") ??
+        settingUpdatedAt(rows, "google_login_enabled"),
     },
     download: {
       questionPrice: price,
@@ -129,7 +128,12 @@ export async function updateGeneralSettingsForAdmin(
 
   const before = await getSettings();
   await getPrisma().$transaction(async (tx) => {
-    await settingsRepo.upsertSetting(tx, "registration_open", data.registrationOpen, session.userId);
+    await settingsRepo.upsertSetting(
+      tx,
+      "registration_open",
+      data.registrationOpen,
+      session.userId,
+    );
     await settingsRepo.upsertSetting(tx, "google_login_enabled", googleEnabled, session.userId);
     await writeAudit(tx, {
       actorId: session.userId,

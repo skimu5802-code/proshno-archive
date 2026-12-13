@@ -15,27 +15,27 @@ Stack facts the AI must respect: Next.js 16 with `cacheComponents: true`, React 
 
 ## 1. Corrections to `UI_GUIDE.md` (already decided, do not repeat the mistakes)
 
-| # | Problem in the old guide | Decision |
-|---|---|---|
-| 1 | `revalidate`, `dynamic` route exports | Incompatible with `cacheComponents`. Public data uses `"use cache"` + `cacheLife()` + `cacheTag()`; user/session/settings reads run at request time inside `<Suspense>`. Never `export const dynamic/revalidate`. |
-| 2 | "Impersonate" in user management | **Removed.** Too dangerous; not in scope. |
-| 3 | Email API key in the settings form | **Removed.** Secrets live only in `.env`. Settings may show a read-only "Email: configured ✓/✗". |
-| 4 | Route names differed from `PROJECT.md` | Final public routes: `/`, `/search`, `/recent`, `/department/[slug]`, `/department/[slug]/[program]/[year]`, `/course/[code]`, `/question/[slug]`, `/about`, `/privacy`, `/terms`, `/contact`. Update `PROJECT.md`. |
-| 5 | Build order public → admin | **Admin first** (Phase 2), public second (Phase 4). Public pages need content. |
-| 6 | `{year}তম বছর` | Use ordinals: **১ম, ২য়, ৩য়, ৪র্থ বর্ষ** via `formatYearBn(n)`. |
-| 7 | Pagination with `onClick` buttons and `isMobile` JS | Real `<a href="?page=n">` links (crawlable). Mobile/desktop difference by CSS only. |
-| 8 | Hand-written ThemeProvider (flash of wrong theme, context crash) | Use `next-themes` with `attribute="data-theme"`, `defaultTheme="system"`, no flash. |
-| 9 | `tailwind.config.ts`, `mobile:` variant, `text-display`, `rounded-control`, `card`, `bg-muted` | Tailwind 4: define in `@theme` (§4). Only classes defined there or standard Tailwind exist. |
-| 10 | `text-blue-600`, `text-green-600` in dropzone | Tokens only (`text-primary`, `text-success`, …). |
-| 11 | Pseudo-API components (`<Combobox>`, `<Toast>`, `<Textarea label>`) | Real building blocks: shadcn `Popover` + `Command` (combobox), `Sonner` (toasts), `Label` + `Textarea`. Code in old guide is a sketch only. |
-| 12 | PDF preview via `iframe` only | Admin-only preview route (no watermark, no download count, `no-store`) + "open in new tab" fallback (iOS Safari). |
-| 13 | Search input without label | Every input has a label or `aria-label`. |
-| 14 | Stepper index confusion (0/1-based) | Steps are 1-based everywhere; `aria-current="step"`. |
-| 15 | Offerings matrix on phones | Matrix is large-screen only; small screens use per-course accordion. |
+| #   | Problem in the old guide                                                                       | Decision                                                                                                                                                                                                            |
+| --- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `revalidate`, `dynamic` route exports                                                          | Incompatible with `cacheComponents`. Public data uses `"use cache"` + `cacheLife()` + `cacheTag()`; user/session/settings reads run at request time inside `<Suspense>`. Never `export const dynamic/revalidate`.   |
+| 2   | "Impersonate" in user management                                                               | **Removed.** Too dangerous; not in scope.                                                                                                                                                                           |
+| 3   | Email API key in the settings form                                                             | **Removed.** Secrets live only in `.env`. Settings may show a read-only "Email: configured ✓/✗".                                                                                                                    |
+| 4   | Route names differed from `PROJECT.md`                                                         | Final public routes: `/`, `/search`, `/recent`, `/department/[slug]`, `/department/[slug]/[program]/[year]`, `/course/[code]`, `/question/[slug]`, `/about`, `/privacy`, `/terms`, `/contact`. Update `PROJECT.md`. |
+| 5   | Build order public → admin                                                                     | **Admin first** (Phase 2), public second (Phase 4). Public pages need content.                                                                                                                                      |
+| 6   | `{year}তম বছর`                                                                                 | Use ordinals: **১ম, ২য়, ৩য়, ৪র্থ বর্ষ** via `formatYearBn(n)`.                                                                                                                                                        |
+| 7   | Pagination with `onClick` buttons and `isMobile` JS                                            | Real `<a href="?page=n">` links (crawlable). Mobile/desktop difference by CSS only.                                                                                                                                 |
+| 8   | Hand-written ThemeProvider (flash of wrong theme, context crash)                               | Use `next-themes` with `attribute="data-theme"`, `defaultTheme="system"`, no flash.                                                                                                                                 |
+| 9   | `tailwind.config.ts`, `mobile:` variant, `text-display`, `rounded-control`, `card`, `bg-muted` | Tailwind 4: define in `@theme` (§4). Only classes defined there or standard Tailwind exist.                                                                                                                         |
+| 10  | `text-blue-600`, `text-green-600` in dropzone                                                  | Tokens only (`text-primary`, `text-success`, …).                                                                                                                                                                    |
+| 11  | Pseudo-API components (`<Combobox>`, `<Toast>`, `<Textarea label>`)                            | Real building blocks: shadcn `Popover` + `Command` (combobox), `Sonner` (toasts), `Label` + `Textarea`. Code in old guide is a sketch only.                                                                         |
+| 12  | PDF preview via `iframe` only                                                                  | Admin-only preview route (no watermark, no download count, `no-store`) + "open in new tab" fallback (iOS Safari).                                                                                                   |
+| 13  | Search input without label                                                                     | Every input has a label or `aria-label`.                                                                                                                                                                            |
+| 14  | Stepper index confusion (0/1-based)                                                            | Steps are 1-based everywhere; `aria-current="step"`.                                                                                                                                                                |
+| 15  | Offerings matrix on phones                                                                     | Matrix is large-screen only; small screens use per-course accordion.                                                                                                                                                |
 
 ## 2. Design direction
 
-**Name: "Calm Paper."** A student under exam stress should feel: *this is organized, fast and trustworthy.* Modern, not flashy.
+**Name: "Calm Paper."** A student under exam stress should feel: _this is organized, fast and trustworthy._ Modern, not flashy.
 
 What makes it modern and pleasant (all of these are required, not optional polish):
 
@@ -54,12 +54,12 @@ Never: stock photos, auto-playing motion, gradients on buttons, emoji as icons, 
 
 ### 3.1 Layout tiers
 
-| Tier | Width | Tailwind | Columns | Page padding | Gutter |
-|---|---|---|---|---|---|
-| Small | 320–767 | base, `sm` (640) | 4 | 16 (24 at ≥640) | 16 |
-| Medium | 768–1023 | `md` | 8 | 24 | 20 |
-| Large | 1024–1535 | `lg`, `xl` | 12 | 32 | 24 |
-| Extra-large | ≥1536 | `2xl` | 12 (content capped) | 32 | 24 |
+| Tier        | Width     | Tailwind         | Columns             | Page padding    | Gutter |
+| ----------- | --------- | ---------------- | ------------------- | --------------- | ------ |
+| Small       | 320–767   | base, `sm` (640) | 4                   | 16 (24 at ≥640) | 16     |
+| Medium      | 768–1023  | `md`             | 8                   | 24              | 20     |
+| Large       | 1024–1535 | `lg`, `xl`       | 12                  | 32              | 24     |
+| Extra-large | ≥1536     | `2xl`            | 12 (content capped) | 32              | 24     |
 
 - Containers: public `max-w-[1200px]`, text pages `max-w-[720px]`, admin content `max-w-[1440px]`; always centered. Ultra-wide screens never stretch lines past ~75 characters of body text.
 - Design reference widths: **1440, 1024, 768, 390, 360**. Must also work at **320** and **1920+**.
@@ -74,16 +74,16 @@ Never: stock photos, auto-playing motion, gradients on buttons, emoji as icons, 
 
 ### 3.3 Responsive behavior rules (apply everywhere)
 
-| Element | Small | Medium | Large |
-|---|---|---|---|
-| Public nav | logo, search icon, theme, menu sheet | logo, inline search, login | logo, inline search (`/` hint), links, theme, login/avatar |
-| Admin nav | top bar + **bottom nav (5)** | **icon rail (72px)** + top bar | **sidebar (264, collapsible to 72)** + top bar |
-| Lists of records | cards | cards (2 col) or table | `DataTable` |
-| Filters | button → bottom sheet, chips row | chips + popovers | sidebar or inline bar |
-| Forms | single column, sticky action bar | single column, wider | form + sticky summary aside where useful |
-| Dialogs | bottom sheet (drag handle) | centered dialog | centered dialog or right drawer (admin) |
-| Pagination | numbered links (compact) + "আরও দেখুন" | numbered | numbered + page size |
-| Download action | sticky bottom bar | inline card | sticky aside card |
+| Element          | Small                                 | Medium                         | Large                                                      |
+| ---------------- | ------------------------------------- | ------------------------------ | ---------------------------------------------------------- |
+| Public nav       | logo, search icon, theme, menu sheet  | logo, inline search, login     | logo, inline search (`/` hint), links, theme, login/avatar |
+| Admin nav        | top bar + **bottom nav (5)**          | **icon rail (72px)** + top bar | **sidebar (264, collapsible to 72)** + top bar             |
+| Lists of records | cards                                 | cards (2 col) or table         | `DataTable`                                                |
+| Filters          | button → bottom sheet, chips row      | chips + popovers               | sidebar or inline bar                                      |
+| Forms            | single column, sticky action bar      | single column, wider           | form + sticky summary aside where useful                   |
+| Dialogs          | bottom sheet (drag handle)            | centered dialog                | centered dialog or right drawer (admin)                    |
+| Pagination       | numbered links (compact) + "আরও দেখুন" | numbered                       | numbered + page size                                       |
+| Download action  | sticky bottom bar                     | inline card                    | sticky aside card                                          |
 
 ## 4. Design tokens (Tailwind 4)
 
@@ -96,28 +96,48 @@ Single source: `src/styles/globals.css`. Components use **only** these.
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --bg:#ffffff; --surface:#f6f8fb; --surface-2:#eef2f7; --border:#e2e8f0;
-  --text:#0f172a; --text-muted:#475569;
-  --primary:#2554c7; --primary-contrast:#ffffff; --primary-soft:#e8eefc;
-  --accent:#f5a524; --accent-soft:#fef1d6;
-  --success:#15803d; --success-soft:#e3f4e8;
-  --warning:#b45309; --warning-soft:#fcefd9;
-  --danger:#b91c1c;  --danger-soft:#fbe4e4;
-  --overlay:rgb(15 23 42 / .5);
-  --shadow-1:0 1px 2px rgb(15 23 42/.06),0 6px 16px rgb(15 23 42/.07);
-  --shadow-2:0 12px 32px rgb(15 23 42/.16);
+  --bg: #ffffff;
+  --surface: #f6f8fb;
+  --surface-2: #eef2f7;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --primary: #2554c7;
+  --primary-contrast: #ffffff;
+  --primary-soft: #e8eefc;
+  --accent: #f5a524;
+  --accent-soft: #fef1d6;
+  --success: #15803d;
+  --success-soft: #e3f4e8;
+  --warning: #b45309;
+  --warning-soft: #fcefd9;
+  --danger: #b91c1c;
+  --danger-soft: #fbe4e4;
+  --overlay: rgb(15 23 42 / 0.5);
+  --shadow-1: 0 1px 2px rgb(15 23 42/0.06), 0 6px 16px rgb(15 23 42/0.07);
+  --shadow-2: 0 12px 32px rgb(15 23 42/0.16);
 }
 [data-theme="dark"] {
-  --bg:#0b1220; --surface:#131c2e; --surface-2:#1a2438; --border:#26324a;
-  --text:#e8edf7; --text-muted:#9aa7bf;
-  --primary:#7c9cf5; --primary-contrast:#0b1220; --primary-soft:#1a2850;
-  --accent:#f5b84b; --accent-soft:#3a2c0c;
-  --success:#4ade80; --success-soft:#12301f;
-  --warning:#fbbf24; --warning-soft:#3a2a0c;
-  --danger:#f87171;  --danger-soft:#3c1717;
-  --overlay:rgb(0 0 0 / .6);
-  --shadow-1:0 1px 2px rgb(0 0 0/.4),0 6px 16px rgb(0 0 0/.35);
-  --shadow-2:0 12px 32px rgb(0 0 0/.55);
+  --bg: #0b1220;
+  --surface: #131c2e;
+  --surface-2: #1a2438;
+  --border: #26324a;
+  --text: #e8edf7;
+  --text-muted: #9aa7bf;
+  --primary: #7c9cf5;
+  --primary-contrast: #0b1220;
+  --primary-soft: #1a2850;
+  --accent: #f5b84b;
+  --accent-soft: #3a2c0c;
+  --success: #4ade80;
+  --success-soft: #12301f;
+  --warning: #fbbf24;
+  --warning-soft: #3a2a0c;
+  --danger: #f87171;
+  --danger-soft: #3c1717;
+  --overlay: rgb(0 0 0 / 0.6);
+  --shadow-1: 0 1px 2px rgb(0 0 0/0.4), 0 6px 16px rgb(0 0 0/0.35);
+  --shadow-2: 0 12px 32px rgb(0 0 0/0.55);
 }
 ```
 
@@ -127,29 +147,49 @@ Verify every text/background pair with a contrast checker (4.5:1; 3:1 for ≥24 
 
 ```css
 @theme inline {
-  --color-bg:var(--bg); --color-surface:var(--surface); --color-surface-2:var(--surface-2);
-  --color-border:var(--border); --color-text:var(--text); --color-text-muted:var(--text-muted);
-  --color-primary:var(--primary); --color-primary-contrast:var(--primary-contrast); --color-primary-soft:var(--primary-soft);
-  --color-accent:var(--accent); --color-accent-soft:var(--accent-soft);
-  --color-success:var(--success); --color-success-soft:var(--success-soft);
-  --color-warning:var(--warning); --color-warning-soft:var(--warning-soft);
-  --color-danger:var(--danger);   --color-danger-soft:var(--danger-soft);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-primary: var(--primary);
+  --color-primary-contrast: var(--primary-contrast);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
 
-  --radius-control:8px; --radius-card:12px; --radius-panel:16px;
-  --shadow-1:var(--shadow-1); --shadow-2:var(--shadow-2);
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
+  --shadow-1: var(--shadow-1);
+  --shadow-2: var(--shadow-2);
 
-  --font-sans:var(--font-bn), var(--font-en), system-ui, sans-serif;
-  --font-latin:var(--font-en), system-ui, sans-serif;
+  --font-sans: var(--font-bn), var(--font-en), system-ui, sans-serif;
+  --font-latin: var(--font-en), system-ui, sans-serif;
 
-  --text-display:clamp(1.75rem, 1.1rem + 2.6vw, 3rem);   --text-display--line-height:1.25;
-  --text-h1:clamp(1.5rem, 1.2rem + 1.2vw, 2rem);          --text-h1--line-height:1.3;
-  --text-h2:clamp(1.25rem, 1.1rem + .6vw, 1.5rem);        --text-h2--line-height:1.4;
-  --text-h3:1.125rem;  --text-h3--line-height:1.5;
-  --text-body:1rem;    --text-body--line-height:1.7;
-  --text-small:.875rem;--text-small--line-height:1.55;
-  --text-caption:.75rem;--text-caption--line-height:1.5;
+  --text-display: clamp(1.75rem, 1.1rem + 2.6vw, 3rem);
+  --text-display--line-height: 1.25;
+  --text-h1: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  --text-h1--line-height: 1.3;
+  --text-h2: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --text-h2--line-height: 1.4;
+  --text-h3: 1.125rem;
+  --text-h3--line-height: 1.5;
+  --text-body: 1rem;
+  --text-body--line-height: 1.7;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.55;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.5;
 
-  --ease-out-soft:cubic-bezier(.2,.8,.2,1);
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 ```
 
@@ -163,14 +203,14 @@ Fonts: Noto Sans Bengali (via `next/font`, subset `bengali`+`latin`, weights 400
 
 Six pairs, assigned by `faculty.sort_order % 6` (departments with no faculty use #6).
 
-| # | Light bg / fg | Dark bg / fg |
-|---|---|---|
-| 1 | #e8eefc / #2554c7 | #1a2850 / #7c9cf5 |
-| 2 | #ddf3f0 / #0f766e | #0f3430 / #5eead4 |
-| 3 | #ede9fd / #5b3fd1 | #2a2250 / #b4a4f8 |
-| 4 | #fbe6ee / #be2a5b | #3e1a29 / #f59bb8 |
-| 5 | #fcefd9 / #b45309 | #3a2a0c / #fbbf24 |
-| 6 | #e9edf2 / #475569 | #1e2738 / #9aa7bf |
+| #   | Light bg / fg     | Dark bg / fg      |
+| --- | ----------------- | ----------------- |
+| 1   | #e8eefc / #2554c7 | #1a2850 / #7c9cf5 |
+| 2   | #ddf3f0 / #0f766e | #0f3430 / #5eead4 |
+| 3   | #ede9fd / #5b3fd1 | #2a2250 / #b4a4f8 |
+| 4   | #fbe6ee / #be2a5b | #3e1a29 / #f59bb8 |
+| 5   | #fcefd9 / #b45309 | #3a2a0c / #fbbf24 |
+| 6   | #e9edf2 / #475569 | #1e2738 / #9aa7bf |
 
 Expose as `--tint-1-bg/--tint-1-fg` … in CSS; component picks `style={{background:"var(--tint-n-bg)"}}`.
 
@@ -200,37 +240,37 @@ content 0 · sticky bars 30 · header 40 · dropdowns/popovers 50 · dialogs/she
 
 Build in `src/components/ui` (primitives, shadcn-based) and `src/components/shared`. Each component ships with all listed states, keyboard behavior and a Vitest/Playwright check.
 
-| Component | Spec | States and interaction |
-|---|---|---|
-| **Button** | Variants: primary, secondary (border), ghost, destructive, link. Sizes: `lg` 48 (Small default), `md` 40, `sm` 32 (admin tables only, ≥44 touch area via padding). Radius `control`. Icon left/right slot. | hover: primary → 92% opacity, secondary → `surface`; active: `scale(.98)`; focus ring; **loading** (spinner replaces icon, label becomes pending text, `aria-busy`, width locked); disabled (50%, reason text/tooltip). |
-| **IconButton** | 44×44 min, `aria-label` required (lint rule). | same as button. |
-| **Input / Textarea / Select** | Label above, optional hint under label, error under field with icon, 48 px (Small) / 44 px (Large), font 16 px. Leading/trailing icon slots. | focus: border `primary` + 4 px `primary-soft` glow; error: border `danger`; valid-after-blur: subtle check (only for email/phone); password field: show/hide toggle, caps-lock warning. Errors validate on blur, then on change. |
-| **SearchField** | Variants: `hero` (56 px, radius `panel`, shadow-1), `header` (40 px), `overlay` (full-screen on Small). Behavior in §6.1. | keyboard `/`, ↑/↓, Enter, Esc; clear button; recent searches. |
-| **Combobox** | shadcn `Popover` + `Command`. Large: popover (max-h 320). Small: bottom sheet with sticky search. | type-ahead, highlight matches, async loading row, empty row with "create new" action when allowed, multi-select variant with chips. |
-| **Switch / Checkbox / Radio-card** | 44 px hit area. Radio-card used for exam kind / program choice (selected = `primary-soft` bg + primary border + check). | space/enter toggles; group arrow-keys. |
-| **Tabs** | Underline style; active underline slides (`transform`, 180 ms). Small: horizontal scroll with edge fade, active tab scrolls into view. | arrow keys; URL-synced (`?tab=`) where content is shareable. |
-| **Chip (filter)** | 36 px pill; selected = `primary-soft` bg, primary text, ✓; removable chip has `×`. | toggles with `aria-pressed`; "Clear all" appears when ≥1 active. |
-| **Badge** | 24 px pill, 12 px text. Tones: neutral, primary, success, warning, danger (all `*-soft` bg + full-strength text + border at 30%). Status badges always icon + label. | static. |
-| **StatusBadge** | draft (neutral, Circle) · in_review (warning, Clock) · published (success, CheckCircle) · rejected (danger, XCircle) · unpublished (neutral dashed, CircleSlash). Lives in `shared/`. | — |
-| **FormatChip** | PDF (danger-soft), Word (primary-soft), Markdown (success-soft) with file icon; shows only existing formats. | — |
-| **Card** | Rest: `bg-bg`, 1 px border, radius `card`. Interactive card: hover/focus-visible (pointer devices) → `shadow-1`, border `primary/40`, title color primary, `translateY(-2px)`; press → back down. Whole card is a link; inner buttons are separate targets (stretched-link pattern). | — |
-| **QuestionCard** | Title (course name, 2 lines), code badge (latin), year + session badges, FormatChips, size, **DownloadButton compact**. | Skeleton variant. |
-| **DepartmentTile** | Monogram well 48×48 (tint), name (BN, 1–2 lines), EN name small muted, question count, chevron. | hover as Card. |
-| **StatCard (admin)** | Icon in `primary-soft` well, label, big number (count-up 600 ms once, none if reduced motion), optional link. | Skeleton variant; zero state shows "০" not a dash. |
-| **DataTable** | Sticky header, row hover, density toggle (comfortable 56 / compact 44), column visibility, sortable headers (`aria-sort`), row checkbox + bulk bar (slides up), row actions in `⋯` menu, empty state, loading skeleton rows, horizontally scrollable inside its container only. Based on `@tanstack/react-table` **[owner approval]**. | URL-synced sort/filter/page. |
-| **Pagination** | `<nav>` with real links: prev, first, window of 5, last, next; page-size select (Large). Small: compact "‹ ৩ / ১২ ›" + "আরও দেখুন" link-button that loads next page appended. | focus-visible rings; `rel=prev/next`. |
-| **Breadcrumb** | Large: full path. Small: `… › parent › current`, current truncated with ellipsis. `aria-current="page"`. Matches JSON-LD. | — |
-| **Dialog / Sheet / Drawer** | Large: centered dialog (max-w 512) or right drawer 480 (admin forms). Small: bottom sheet (max-h 90dvh, drag handle, drag-down to close, backdrop tap closes unless form dirty → confirm). | focus trap, Esc, scroll lock, return focus; entry 280 ms translateY. |
-| **Toast** | Sonner. Bottom-center Small, bottom-right Large. Success 3 s; error persistent with close; action button ("পূর্বাবস্থায়") for undoable actions. | `aria-live`. |
-| **Alert / Banner** | Inline banner tones (info/warning/danger/success) with icon, title, action. Used for: unverified email, maintenance, import errors. | dismissible where safe. |
-| **Skeleton** | Same size/radius as target, `surface-2` base, shimmer 1.4 s (disabled for reduced motion). | — |
-| **EmptyState** | Soft icon well (64 px), title, one-line reason, primary action. Illustrations optional, SVG <5 KB. | — |
-| **Stepper** | Large: vertical rail with numbered/checked nodes + step titles + summary under completed steps. Small: compact horizontal (circles + current label), `aria-current="step"`; completed steps tappable to go back. | — |
-| **Dropzone / FileRow** | Dashed `panel` zone, drag-over state (`primary-soft` bg + border primary), "ফাইল বাছুন" button, camera/files picker on mobile. `FileRow`: icon, name (truncate middle), size, **progress bar**, validation checklist (type, size, readable, not duplicate) each with ✓/✗/spinner, remove, replace. | errors announced `role="alert"`. |
-| **PdfViewer (admin)** | `<iframe>` of the admin-only preview route with toolbar: open in new tab, download original (admin only, logged), page count if known. iOS/Safari fallback: show first-page image + "নতুন ট্যাবে খুলুন". Lazy-loaded. | — |
-| **Avatar + Menu** | 36 px circle (initial on `primary`), menu: নাম/ইমেইল, প্রোফাইল, ডাউনলোড ইতিহাস, থিম, লগআউট. | roving focus. |
-| **Meter (download limit)** | Thin progress bar "আজ ১২/৫০", turns `warning` at 80%, `danger` at 100%. | `role="meter"`. |
-| **Footer** | Large: brand + 3 link columns + small print. Small: brand, links stacked in 2 cols. Links: about, privacy, terms, contact. | — |
+| Component                          | Spec                                                                                                                                                                                                                                                                                                                                   | States and interaction                                                                                                                                                                                                           |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Button**                         | Variants: primary, secondary (border), ghost, destructive, link. Sizes: `lg` 48 (Small default), `md` 40, `sm` 32 (admin tables only, ≥44 touch area via padding). Radius `control`. Icon left/right slot.                                                                                                                             | hover: primary → 92% opacity, secondary → `surface`; active: `scale(.98)`; focus ring; **loading** (spinner replaces icon, label becomes pending text, `aria-busy`, width locked); disabled (50%, reason text/tooltip).          |
+| **IconButton**                     | 44×44 min, `aria-label` required (lint rule).                                                                                                                                                                                                                                                                                          | same as button.                                                                                                                                                                                                                  |
+| **Input / Textarea / Select**      | Label above, optional hint under label, error under field with icon, 48 px (Small) / 44 px (Large), font 16 px. Leading/trailing icon slots.                                                                                                                                                                                           | focus: border `primary` + 4 px `primary-soft` glow; error: border `danger`; valid-after-blur: subtle check (only for email/phone); password field: show/hide toggle, caps-lock warning. Errors validate on blur, then on change. |
+| **SearchField**                    | Variants: `hero` (56 px, radius `panel`, shadow-1), `header` (40 px), `overlay` (full-screen on Small). Behavior in §6.1.                                                                                                                                                                                                              | keyboard `/`, ↑/↓, Enter, Esc; clear button; recent searches.                                                                                                                                                                    |
+| **Combobox**                       | shadcn `Popover` + `Command`. Large: popover (max-h 320). Small: bottom sheet with sticky search.                                                                                                                                                                                                                                      | type-ahead, highlight matches, async loading row, empty row with "create new" action when allowed, multi-select variant with chips.                                                                                              |
+| **Switch / Checkbox / Radio-card** | 44 px hit area. Radio-card used for exam kind / program choice (selected = `primary-soft` bg + primary border + check).                                                                                                                                                                                                                | space/enter toggles; group arrow-keys.                                                                                                                                                                                           |
+| **Tabs**                           | Underline style; active underline slides (`transform`, 180 ms). Small: horizontal scroll with edge fade, active tab scrolls into view.                                                                                                                                                                                                 | arrow keys; URL-synced (`?tab=`) where content is shareable.                                                                                                                                                                     |
+| **Chip (filter)**                  | 36 px pill; selected = `primary-soft` bg, primary text, ✓; removable chip has `×`.                                                                                                                                                                                                                                                     | toggles with `aria-pressed`; "Clear all" appears when ≥1 active.                                                                                                                                                                 |
+| **Badge**                          | 24 px pill, 12 px text. Tones: neutral, primary, success, warning, danger (all `*-soft` bg + full-strength text + border at 30%). Status badges always icon + label.                                                                                                                                                                   | static.                                                                                                                                                                                                                          |
+| **StatusBadge**                    | draft (neutral, Circle) · in_review (warning, Clock) · published (success, CheckCircle) · rejected (danger, XCircle) · unpublished (neutral dashed, CircleSlash). Lives in `shared/`.                                                                                                                                                  | —                                                                                                                                                                                                                                |
+| **FormatChip**                     | PDF (danger-soft), Word (primary-soft), Markdown (success-soft) with file icon; shows only existing formats.                                                                                                                                                                                                                           | —                                                                                                                                                                                                                                |
+| **Card**                           | Rest: `bg-bg`, 1 px border, radius `card`. Interactive card: hover/focus-visible (pointer devices) → `shadow-1`, border `primary/40`, title color primary, `translateY(-2px)`; press → back down. Whole card is a link; inner buttons are separate targets (stretched-link pattern).                                                   | —                                                                                                                                                                                                                                |
+| **QuestionCard**                   | Title (course name, 2 lines), code badge (latin), year + session badges, FormatChips, size, **DownloadButton compact**.                                                                                                                                                                                                                | Skeleton variant.                                                                                                                                                                                                                |
+| **DepartmentTile**                 | Monogram well 48×48 (tint), name (BN, 1–2 lines), EN name small muted, question count, chevron.                                                                                                                                                                                                                                        | hover as Card.                                                                                                                                                                                                                   |
+| **StatCard (admin)**               | Icon in `primary-soft` well, label, big number (count-up 600 ms once, none if reduced motion), optional link.                                                                                                                                                                                                                          | Skeleton variant; zero state shows "০" not a dash.                                                                                                                                                                               |
+| **DataTable**                      | Sticky header, row hover, density toggle (comfortable 56 / compact 44), column visibility, sortable headers (`aria-sort`), row checkbox + bulk bar (slides up), row actions in `⋯` menu, empty state, loading skeleton rows, horizontally scrollable inside its container only. Based on `@tanstack/react-table` **[owner approval]**. | URL-synced sort/filter/page.                                                                                                                                                                                                     |
+| **Pagination**                     | `<nav>` with real links: prev, first, window of 5, last, next; page-size select (Large). Small: compact "‹ ৩ / ১২ ›" + "আরও দেখুন" link-button that loads next page appended.                                                                                                                                                           | focus-visible rings; `rel=prev/next`.                                                                                                                                                                                            |
+| **Breadcrumb**                     | Large: full path. Small: `… › parent › current`, current truncated with ellipsis. `aria-current="page"`. Matches JSON-LD.                                                                                                                                                                                                              | —                                                                                                                                                                                                                                |
+| **Dialog / Sheet / Drawer**        | Large: centered dialog (max-w 512) or right drawer 480 (admin forms). Small: bottom sheet (max-h 90dvh, drag handle, drag-down to close, backdrop tap closes unless form dirty → confirm).                                                                                                                                             | focus trap, Esc, scroll lock, return focus; entry 280 ms translateY.                                                                                                                                                             |
+| **Toast**                          | Sonner. Bottom-center Small, bottom-right Large. Success 3 s; error persistent with close; action button ("পূর্বাবস্থায়") for undoable actions.                                                                                                                                                                                           | `aria-live`.                                                                                                                                                                                                                     |
+| **Alert / Banner**                 | Inline banner tones (info/warning/danger/success) with icon, title, action. Used for: unverified email, maintenance, import errors.                                                                                                                                                                                                    | dismissible where safe.                                                                                                                                                                                                          |
+| **Skeleton**                       | Same size/radius as target, `surface-2` base, shimmer 1.4 s (disabled for reduced motion).                                                                                                                                                                                                                                             | —                                                                                                                                                                                                                                |
+| **EmptyState**                     | Soft icon well (64 px), title, one-line reason, primary action. Illustrations optional, SVG <5 KB.                                                                                                                                                                                                                                     | —                                                                                                                                                                                                                                |
+| **Stepper**                        | Large: vertical rail with numbered/checked nodes + step titles + summary under completed steps. Small: compact horizontal (circles + current label), `aria-current="step"`; completed steps tappable to go back.                                                                                                                       | —                                                                                                                                                                                                                                |
+| **Dropzone / FileRow**             | Dashed `panel` zone, drag-over state (`primary-soft` bg + border primary), "ফাইল বাছুন" button, camera/files picker on mobile. `FileRow`: icon, name (truncate middle), size, **progress bar**, validation checklist (type, size, readable, not duplicate) each with ✓/✗/spinner, remove, replace.                                      | errors announced `role="alert"`.                                                                                                                                                                                                 |
+| **PdfViewer (admin)**              | `<iframe>` of the admin-only preview route with toolbar: open in new tab, download original (admin only, logged), page count if known. iOS/Safari fallback: show first-page image + "নতুন ট্যাবে খুলুন". Lazy-loaded.                                                                                                                      | —                                                                                                                                                                                                                                |
+| **Avatar + Menu**                  | 36 px circle (initial on `primary`), menu: নাম/ইমেইল, প্রোফাইল, ডাউনলোড ইতিহাস, থিম, লগআউট.                                                                                                                                                                                                                                             | roving focus.                                                                                                                                                                                                                    |
+| **Meter (download limit)**         | Thin progress bar "আজ ১২/৫০", turns `warning` at 80%, `danger` at 100%.                                                                                                                                                                                                                                                                | `role="meter"`.                                                                                                                                                                                                                  |
+| **Footer**                         | Large: brand + 3 link columns + small print. Small: brand, links stacked in 2 cols. Links: about, privacy, terms, contact.                                                                                                                                                                                                             | —                                                                                                                                                                                                                                |
 
 ### 6.1 Search behavior (build exactly)
 
@@ -245,6 +285,7 @@ Build in `src/components/ui` (primitives, shadcn-based) and `src/components/shar
 ### 6.2 Download button behavior
 
 States exactly as in `DESIGN.md` §6 (guest, unverified, ready, in progress, done, daily limit, error, future paid). Additional rules:
+
 - In progress: button width locked, indeterminate progress bar inside, label "ফাইল তৈরি হচ্ছে…", 60 s timeout → error state.
 - After success: label stays "আবার ডাউনলোড", toast "ডাউনলোড শুরু হয়েছে", the daily meter updates optimistically.
 - Guest click goes to `/login?next=<current path>`; after login the page opens with the button focused and a one-time hint "এখন ডাউনলোড করতে পারবেন".
@@ -295,13 +336,15 @@ src/lib/messages.ts       all UI strings
 Each task: tests first where logic exists; end with the summary required by `CONVENTIONS.md`. Commit to `main`.
 
 ### Foundation (do once, before Phase 2 pages)
-- **UI-0 Tokens and fonts.** `globals.css` per §4, `next/font`, `next-themes`, theme toggle. *Done:* a `/dev/tokens` page (dev-only) shows every color, type size, radius, shadow in light and dark; no layout shift on theme toggle; build passes.
-- **UI-1 Primitives.** Button, IconButton, Input family, Label, Badge, Chip, Card, Skeleton, Alert, Tooltip, Switch/Checkbox/Radio-card, Tabs, Dialog/Sheet/Drawer, Toast, EmptyState, Pagination, Breadcrumb. *Done:* `/dev/components` gallery shows all states at 360 and 1440; keyboard test passes for dialog, tabs, menu.
-- **UI-2 Format helpers.** `formatNumberBn`, `formatYearBn`, `formatBytes`, `formatDateBn`, `normalizeQuery` with unit tests (Bengali digits, code normalization). *Done:* tests pass.
-- **UI-3 Layout verification test.** Playwright spec that opens key routes at 320, 360, 390, 768, 1024, 1440, 1920 in light and dark, asserts **no horizontal overflow** (`scrollWidth <= clientWidth`), takes screenshots for review. *Done:* runs locally with `npm run test:e2e`.
+
+- **UI-0 Tokens and fonts.** `globals.css` per §4, `next/font`, `next-themes`, theme toggle. _Done:_ a `/dev/tokens` page (dev-only) shows every color, type size, radius, shadow in light and dark; no layout shift on theme toggle; build passes.
+- **UI-1 Primitives.** Button, IconButton, Input family, Label, Badge, Chip, Card, Skeleton, Alert, Tooltip, Switch/Checkbox/Radio-card, Tabs, Dialog/Sheet/Drawer, Toast, EmptyState, Pagination, Breadcrumb. _Done:_ `/dev/components` gallery shows all states at 360 and 1440; keyboard test passes for dialog, tabs, menu.
+- **UI-2 Format helpers.** `formatNumberBn`, `formatYearBn`, `formatBytes`, `formatDateBn`, `normalizeQuery` with unit tests (Bengali digits, code normalization). _Done:_ tests pass.
+- **UI-3 Layout verification test.** Playwright spec that opens key routes at 320, 360, 390, 768, 1024, 1440, 1920 in light and dark, asserts **no horizontal overflow** (`scrollWidth <= clientWidth`), takes screenshots for review. _Done:_ runs locally with `npm run test:e2e`.
 
 ### Phase 2 — Admin (maps to PROJECT P2-*)
-- **A1 Admin shell:** sidebar / rail / top bar / bottom nav, focus mode, route guard, avatar menu. 
+
+- **A1 Admin shell:** sidebar / rail / top bar / bottom nav, focus mode, route guard, avatar menu.
 - **A2 Dashboard:** stat cards, review queue preview, recent activity, 14-day downloads SVG chart.
 - **A3 Departments and Courses CRUD:** DataTable + drawers, live duplicate-code check, bulk "attach to departments".
 - **A4 Offerings:** matrix (Large) + accordion (Small).
@@ -309,16 +352,17 @@ Each task: tests first where logic exists; end with the summary required by `CON
 - **A6 Question upload stepper** with draft autosave, live duplicate check, file validation checklist, progress.
 - **A7 Review queue + review screen** with PdfViewer and shortcuts.
 - **A8 Users, Managers, Settings, Audit.**
-*Done for each:* layouts at three tiers match `UI_SCREENS.md`, all states (loading, empty, error, forbidden) exist, layout test (UI-3) covers the route, permission matrix test still passes.
+  _Done for each:_ layouts at three tiers match `UI_SCREENS.md`, all states (loading, empty, error, forbidden) exist, layout test (UI-3) covers the route, permission matrix test still passes.
 
 ### Phase 4 — Public site and account (maps to PROJECT Phase 4)
+
 - **B1 Public shell + Home.**
 - **B2 Department, program-year list, course pages.**
 - **B3 Question page + DownloadButton (all states) + related.**
 - **B4 Search (overlay, results page, suggestions API).**
 - **B5 Auth pages redesign + Account area.**
 - **B6 Static pages, 404/500/offline, footer, SEO metadata and JSON-LD.**
-*Done:* Lighthouse mobile ≥ 90 on B1–B3, no horizontal overflow at all tiers, keyboard-only walkthrough of signup → download passes.
+  _Done:_ Lighthouse mobile ≥ 90 on B1–B3, no horizontal overflow at all tiers, keyboard-only walkthrough of signup → download passes.
 
 ## 12. Definition of done for any UI task
 

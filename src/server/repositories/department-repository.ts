@@ -185,6 +185,6 @@ export function listActiveDepartments() {
   return getPrisma().department.findMany({
     where: { deletedAt: null, isActive: true },
     orderBy: [{ sortOrder: "asc" }, { nameBn: "asc" }],
-    select: { id: true, nameBn: true, slug: true },
+    select: { id: true, nameBn: true, nameEn: true, slug: true },
   });
 }

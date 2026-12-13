@@ -2,7 +2,12 @@ import { createHash, randomUUID } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { messages } from "@/lib/messages";
 import { getPrisma } from "@/server/db/client";
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "@/server/errors/app-error";
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+} from "@/server/errors/app-error";
 import { getStorageAdapter } from "@/server/adapters/storage/local-storage-adapter";
 import { writeAudit } from "@/server/repositories/audit-repository";
 import * as courses from "@/server/repositories/course-repository";
@@ -80,7 +85,11 @@ async function assertCanEditQuestion(session: AdminAreaSession, questionId: bigi
 
 function buildSlug(courseCode: string, examYear: number, variant: string): string {
   const base = `${normalizeCourseCode(courseCode).toLowerCase()}-${examYear}`;
-  const suffix = variant.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const suffix = variant
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
   return suffix ? `${base}-${suffix}` : base;
 }
 
@@ -310,7 +319,8 @@ export async function attachFileForAdmin(
 
   const storage = getStorageAdapter();
   const year = new Date().getFullYear();
-  const extension = validated.format === "pdf" ? "pdf" : validated.format === "docx" ? "docx" : "md";
+  const extension =
+    validated.format === "pdf" ? "pdf" : validated.format === "docx" ? "docx" : "md";
   const storageKey = `${year}/${randomUUID()}.${extension}`;
   await storage.put(storageKey, input.bytes);
 
@@ -400,7 +410,9 @@ export async function removeFileForAdmin(
     return record;
   });
 
-  await getStorageAdapter().delete(file.storageKey).catch(() => undefined);
+  await getStorageAdapter()
+    .delete(file.storageKey)
+    .catch(() => undefined);
   return removed;
 }
 
@@ -475,7 +487,10 @@ function toAdminQuestionRow(row: {
  * Questions list (C2). Super admin sees every question; a content manager
  * sees only their own uploads in their assigned departments.
  */
-export async function listQuestionsForAdmin(session: AdminAreaSession, query: AdminQuestionListQuery) {
+export async function listQuestionsForAdmin(
+  session: AdminAreaSession,
+  query: AdminQuestionListQuery,
+) {
   requireAdminArea(session);
 
   let uploadedBy: bigint | undefined;
@@ -601,7 +616,8 @@ export async function replacePublishedFileForAdmin(
 
   const storage = getStorageAdapter();
   const year = new Date().getFullYear();
-  const extension = validated.format === "pdf" ? "pdf" : validated.format === "docx" ? "docx" : "md";
+  const extension =
+    validated.format === "pdf" ? "pdf" : validated.format === "docx" ? "docx" : "md";
   const storageKey = `${year}/${randomUUID()}.${extension}`;
   await storage.put(storageKey, input.bytes);
 

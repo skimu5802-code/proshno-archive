@@ -1,7 +1,12 @@
 import { Prisma } from "@/generated/prisma/client";
 import { messages } from "@/lib/messages";
 import { getPrisma } from "@/server/db/client";
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "@/server/errors/app-error";
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+} from "@/server/errors/app-error";
 import { writeAudit } from "@/server/repositories/audit-repository";
 import * as courses from "@/server/repositories/course-repository";
 import * as departments from "@/server/repositories/department-repository";

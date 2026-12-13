@@ -53,6 +53,7 @@ export type CourseOfferingMinAggregateOutputType = {
   academicYear: number | null
   semester: number | null
   syllabusSession: string | null
+  courseType: $Enums.CourseType | null
   createdAt: Date | null
   updatedAt: Date | null
   deletedAt: Date | null
@@ -66,6 +67,7 @@ export type CourseOfferingMaxAggregateOutputType = {
   academicYear: number | null
   semester: number | null
   syllabusSession: string | null
+  courseType: $Enums.CourseType | null
   createdAt: Date | null
   updatedAt: Date | null
   deletedAt: Date | null
@@ -79,6 +81,7 @@ export type CourseOfferingCountAggregateOutputType = {
   academicYear: number
   semester: number
   syllabusSession: number
+  courseType: number
   createdAt: number
   updatedAt: number
   deletedAt: number
@@ -112,6 +115,7 @@ export type CourseOfferingMinAggregateInputType = {
   academicYear?: true
   semester?: true
   syllabusSession?: true
+  courseType?: true
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
@@ -125,6 +129,7 @@ export type CourseOfferingMaxAggregateInputType = {
   academicYear?: true
   semester?: true
   syllabusSession?: true
+  courseType?: true
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
@@ -138,6 +143,7 @@ export type CourseOfferingCountAggregateInputType = {
   academicYear?: true
   semester?: true
   syllabusSession?: true
+  courseType?: true
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
@@ -238,6 +244,7 @@ export type CourseOfferingGroupByOutputType = {
   academicYear: number
   semester: number | null
   syllabusSession: string | null
+  courseType: $Enums.CourseType
   createdAt: Date
   updatedAt: Date
   deletedAt: Date | null
@@ -274,6 +281,7 @@ export type CourseOfferingWhereInput = {
   academicYear?: Prisma.IntFilter<"CourseOffering"> | number
   semester?: Prisma.IntNullableFilter<"CourseOffering"> | number | null
   syllabusSession?: Prisma.StringNullableFilter<"CourseOffering"> | string | null
+  courseType?: Prisma.EnumCourseTypeFilter<"CourseOffering"> | $Enums.CourseType
   createdAt?: Prisma.DateTimeFilter<"CourseOffering"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CourseOffering"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"CourseOffering"> | Date | string | null
@@ -290,6 +298,7 @@ export type CourseOfferingOrderByWithRelationInput = {
   academicYear?: Prisma.SortOrder
   semester?: Prisma.SortOrderInput | Prisma.SortOrder
   syllabusSession?: Prisma.SortOrderInput | Prisma.SortOrder
+  courseType?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -309,6 +318,7 @@ export type CourseOfferingWhereUniqueInput = Prisma.AtLeast<{
   academicYear?: Prisma.IntFilter<"CourseOffering"> | number
   semester?: Prisma.IntNullableFilter<"CourseOffering"> | number | null
   syllabusSession?: Prisma.StringNullableFilter<"CourseOffering"> | string | null
+  courseType?: Prisma.EnumCourseTypeFilter<"CourseOffering"> | $Enums.CourseType
   createdAt?: Prisma.DateTimeFilter<"CourseOffering"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CourseOffering"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"CourseOffering"> | Date | string | null
@@ -325,6 +335,7 @@ export type CourseOfferingOrderByWithAggregationInput = {
   academicYear?: Prisma.SortOrder
   semester?: Prisma.SortOrderInput | Prisma.SortOrder
   syllabusSession?: Prisma.SortOrderInput | Prisma.SortOrder
+  courseType?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -346,6 +357,7 @@ export type CourseOfferingScalarWhereWithAggregatesInput = {
   academicYear?: Prisma.IntWithAggregatesFilter<"CourseOffering"> | number
   semester?: Prisma.IntNullableWithAggregatesFilter<"CourseOffering"> | number | null
   syllabusSession?: Prisma.StringNullableWithAggregatesFilter<"CourseOffering"> | string | null
+  courseType?: Prisma.EnumCourseTypeWithAggregatesFilter<"CourseOffering"> | $Enums.CourseType
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CourseOffering"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"CourseOffering"> | Date | string
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CourseOffering"> | Date | string | null
@@ -356,6 +368,7 @@ export type CourseOfferingCreateInput = {
   academicYear: number
   semester?: number | null
   syllabusSession?: string | null
+  courseType?: $Enums.CourseType
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -372,6 +385,7 @@ export type CourseOfferingUncheckedCreateInput = {
   academicYear: number
   semester?: number | null
   syllabusSession?: string | null
+  courseType?: $Enums.CourseType
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -382,6 +396,7 @@ export type CourseOfferingUpdateInput = {
   academicYear?: Prisma.IntFieldUpdateOperationsInput | number
   semester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   syllabusSession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courseType?: Prisma.EnumCourseTypeFieldUpdateOperationsInput | $Enums.CourseType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -398,6 +413,7 @@ export type CourseOfferingUncheckedUpdateInput = {
   academicYear?: Prisma.IntFieldUpdateOperationsInput | number
   semester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   syllabusSession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courseType?: Prisma.EnumCourseTypeFieldUpdateOperationsInput | $Enums.CourseType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -411,6 +427,7 @@ export type CourseOfferingCreateManyInput = {
   academicYear: number
   semester?: number | null
   syllabusSession?: string | null
+  courseType?: $Enums.CourseType
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -421,6 +438,7 @@ export type CourseOfferingUpdateManyMutationInput = {
   academicYear?: Prisma.IntFieldUpdateOperationsInput | number
   semester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   syllabusSession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courseType?: Prisma.EnumCourseTypeFieldUpdateOperationsInput | $Enums.CourseType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -434,6 +452,7 @@ export type CourseOfferingUncheckedUpdateManyInput = {
   academicYear?: Prisma.IntFieldUpdateOperationsInput | number
   semester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   syllabusSession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courseType?: Prisma.EnumCourseTypeFieldUpdateOperationsInput | $Enums.CourseType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -447,6 +466,7 @@ export type CourseOfferingCountOrderByAggregateInput = {
   academicYear?: Prisma.SortOrder
   semester?: Prisma.SortOrder
   syllabusSession?: Prisma.SortOrder
+  courseType?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
@@ -469,6 +489,7 @@ export type CourseOfferingMaxOrderByAggregateInput = {
   academicYear?: Prisma.SortOrder
   semester?: Prisma.SortOrder
   syllabusSession?: Prisma.SortOrder
+  courseType?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
@@ -482,6 +503,7 @@ export type CourseOfferingMinOrderByAggregateInput = {
   academicYear?: Prisma.SortOrder
   semester?: Prisma.SortOrder
   syllabusSession?: Prisma.SortOrder
+  courseType?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
@@ -520,6 +542,10 @@ export type NullableIntFieldUpdateOperationsInput = {
   decrement?: number
   multiply?: number
   divide?: number
+}
+
+export type EnumCourseTypeFieldUpdateOperationsInput = {
+  set?: $Enums.CourseType
 }
 
 export type CourseOfferingCreateNestedManyWithoutCoursesInput = {
@@ -653,6 +679,7 @@ export type CourseOfferingCreateWithoutCoursesInput = {
   academicYear: number
   semester?: number | null
   syllabusSession?: string | null
+  courseType?: $Enums.CourseType
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -667,6 +694,7 @@ export type CourseOfferingUncheckedCreateWithoutCoursesInput = {
   academicYear: number
   semester?: number | null
   syllabusSession?: string | null
+  courseType?: $Enums.CourseType
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -709,6 +737,7 @@ export type CourseOfferingScalarWhereInput = {
   academicYear?: Prisma.IntFilter<"CourseOffering"> | number
   semester?: Prisma.IntNullableFilter<"CourseOffering"> | number | null
   syllabusSession?: Prisma.StringNullableFilter<"CourseOffering"> | string | null
+  courseType?: Prisma.EnumCourseTypeFilter<"CourseOffering"> | $Enums.CourseType
   createdAt?: Prisma.DateTimeFilter<"CourseOffering"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CourseOffering"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"CourseOffering"> | Date | string | null
@@ -719,6 +748,7 @@ export type CourseOfferingCreateWithoutDepartmentsInput = {
   academicYear: number
   semester?: number | null
   syllabusSession?: string | null
+  courseType?: $Enums.CourseType
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -733,6 +763,7 @@ export type CourseOfferingUncheckedCreateWithoutDepartmentsInput = {
   academicYear: number
   semester?: number | null
   syllabusSession?: string | null
+  courseType?: $Enums.CourseType
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -769,6 +800,7 @@ export type CourseOfferingCreateWithoutProgramsInput = {
   academicYear: number
   semester?: number | null
   syllabusSession?: string | null
+  courseType?: $Enums.CourseType
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -783,6 +815,7 @@ export type CourseOfferingUncheckedCreateWithoutProgramsInput = {
   academicYear: number
   semester?: number | null
   syllabusSession?: string | null
+  courseType?: $Enums.CourseType
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -821,6 +854,7 @@ export type CourseOfferingCreateManyCoursesInput = {
   academicYear: number
   semester?: number | null
   syllabusSession?: string | null
+  courseType?: $Enums.CourseType
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -831,6 +865,7 @@ export type CourseOfferingUpdateWithoutCoursesInput = {
   academicYear?: Prisma.IntFieldUpdateOperationsInput | number
   semester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   syllabusSession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courseType?: Prisma.EnumCourseTypeFieldUpdateOperationsInput | $Enums.CourseType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -845,6 +880,7 @@ export type CourseOfferingUncheckedUpdateWithoutCoursesInput = {
   academicYear?: Prisma.IntFieldUpdateOperationsInput | number
   semester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   syllabusSession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courseType?: Prisma.EnumCourseTypeFieldUpdateOperationsInput | $Enums.CourseType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -857,6 +893,7 @@ export type CourseOfferingUncheckedUpdateManyWithoutCoursesInput = {
   academicYear?: Prisma.IntFieldUpdateOperationsInput | number
   semester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   syllabusSession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courseType?: Prisma.EnumCourseTypeFieldUpdateOperationsInput | $Enums.CourseType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -869,6 +906,7 @@ export type CourseOfferingCreateManyDepartmentsInput = {
   academicYear: number
   semester?: number | null
   syllabusSession?: string | null
+  courseType?: $Enums.CourseType
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -879,6 +917,7 @@ export type CourseOfferingUpdateWithoutDepartmentsInput = {
   academicYear?: Prisma.IntFieldUpdateOperationsInput | number
   semester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   syllabusSession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courseType?: Prisma.EnumCourseTypeFieldUpdateOperationsInput | $Enums.CourseType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -893,6 +932,7 @@ export type CourseOfferingUncheckedUpdateWithoutDepartmentsInput = {
   academicYear?: Prisma.IntFieldUpdateOperationsInput | number
   semester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   syllabusSession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courseType?: Prisma.EnumCourseTypeFieldUpdateOperationsInput | $Enums.CourseType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -905,6 +945,7 @@ export type CourseOfferingUncheckedUpdateManyWithoutDepartmentsInput = {
   academicYear?: Prisma.IntFieldUpdateOperationsInput | number
   semester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   syllabusSession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courseType?: Prisma.EnumCourseTypeFieldUpdateOperationsInput | $Enums.CourseType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -917,6 +958,7 @@ export type CourseOfferingCreateManyProgramsInput = {
   academicYear: number
   semester?: number | null
   syllabusSession?: string | null
+  courseType?: $Enums.CourseType
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -927,6 +969,7 @@ export type CourseOfferingUpdateWithoutProgramsInput = {
   academicYear?: Prisma.IntFieldUpdateOperationsInput | number
   semester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   syllabusSession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courseType?: Prisma.EnumCourseTypeFieldUpdateOperationsInput | $Enums.CourseType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -941,6 +984,7 @@ export type CourseOfferingUncheckedUpdateWithoutProgramsInput = {
   academicYear?: Prisma.IntFieldUpdateOperationsInput | number
   semester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   syllabusSession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courseType?: Prisma.EnumCourseTypeFieldUpdateOperationsInput | $Enums.CourseType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -953,6 +997,7 @@ export type CourseOfferingUncheckedUpdateManyWithoutProgramsInput = {
   academicYear?: Prisma.IntFieldUpdateOperationsInput | number
   semester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   syllabusSession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courseType?: Prisma.EnumCourseTypeFieldUpdateOperationsInput | $Enums.CourseType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -968,6 +1013,7 @@ export type CourseOfferingSelect<ExtArgs extends runtime.Types.Extensions.Intern
   academicYear?: boolean
   semester?: boolean
   syllabusSession?: boolean
+  courseType?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
@@ -984,6 +1030,7 @@ export type CourseOfferingSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   academicYear?: boolean
   semester?: boolean
   syllabusSession?: boolean
+  courseType?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
@@ -1000,6 +1047,7 @@ export type CourseOfferingSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   academicYear?: boolean
   semester?: boolean
   syllabusSession?: boolean
+  courseType?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
@@ -1016,12 +1064,13 @@ export type CourseOfferingSelectScalar = {
   academicYear?: boolean
   semester?: boolean
   syllabusSession?: boolean
+  courseType?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
 }
 
-export type CourseOfferingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "courseId" | "departmentId" | "programId" | "academicYear" | "semester" | "syllabusSession" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["courseOffering"]>
+export type CourseOfferingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "courseId" | "departmentId" | "programId" | "academicYear" | "semester" | "syllabusSession" | "courseType" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["courseOffering"]>
 export type CourseOfferingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   courses?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   departments?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
@@ -1053,6 +1102,7 @@ export type $CourseOfferingPayload<ExtArgs extends runtime.Types.Extensions.Inte
     academicYear: number
     semester: number | null
     syllabusSession: string | null
+    courseType: $Enums.CourseType
     createdAt: Date
     updatedAt: Date
     deletedAt: Date | null
@@ -1489,6 +1539,7 @@ export interface CourseOfferingFieldRefs {
   readonly academicYear: Prisma.FieldRef<"CourseOffering", 'Int'>
   readonly semester: Prisma.FieldRef<"CourseOffering", 'Int'>
   readonly syllabusSession: Prisma.FieldRef<"CourseOffering", 'String'>
+  readonly courseType: Prisma.FieldRef<"CourseOffering", 'CourseType'>
   readonly createdAt: Prisma.FieldRef<"CourseOffering", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"CourseOffering", 'DateTime'>
   readonly deletedAt: Prisma.FieldRef<"CourseOffering", 'DateTime'>

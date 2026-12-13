@@ -5,7 +5,9 @@
       "Shell(Measure-Object:*)",
       "Shell(.Lines:*)",
       "powershell",
-      "Shell(dir:*)"
+      "Shell(dir:*)",
+      "Shell(npm:*)",
+      "Shell(git:*)"
     ],
     "deny": [],
     "defaultMode": "default"

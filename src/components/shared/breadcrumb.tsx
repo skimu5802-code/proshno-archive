@@ -6,13 +6,7 @@ export interface BreadcrumbItem {
   href?: string;
 }
 
-export function Breadcrumb({
-  items,
-  className,
-}: {
-  items: BreadcrumbItem[];
-  className?: string;
-}) {
+export function Breadcrumb({ items, className }: { items: BreadcrumbItem[]; className?: string }) {
   if (items.length === 0) {
     return null;
   }
@@ -43,9 +37,7 @@ export function Breadcrumb({
           ) : parent ? (
             <span className="text-text-muted">{parent.label}</span>
           ) : null}
-          {parent ? (
-            <ChevronRight aria-hidden="true" className="size-4 text-text-muted" />
-          ) : null}
+          {parent ? <ChevronRight aria-hidden="true" className="size-4 text-text-muted" /> : null}
           <span aria-current="page" className="max-w-40 truncate font-medium text-text">
             {items[lastIndex].label}
           </span>

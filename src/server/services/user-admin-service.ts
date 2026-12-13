@@ -59,14 +59,21 @@ function toUserAuditData(row: {
   };
 }
 
-export async function listUsersForAdmin(session: AdminAreaSession, input: unknown, now: Date = new Date()) {
+export async function listUsersForAdmin(
+  session: AdminAreaSession,
+  input: unknown,
+  now: Date = new Date(),
+) {
   requireSuperAdmin(session);
   const query = parseUserListQuery(input);
   const [rows, total] = await adminUsers.listUsersForAdmin(query);
   const todayStart = startOfToday(now);
   const ids = rows.map((row) => row.id);
-  const todayCounts = ids.length > 0 ? await adminUsers.countDownloadsTodayForUsers(ids, todayStart) : [];
-  const todayByUser = new Map(todayCounts.map((entry) => [entry.userId.toString(), entry._count._all]));
+  const todayCounts =
+    ids.length > 0 ? await adminUsers.countDownloadsTodayForUsers(ids, todayStart) : [];
+  const todayByUser = new Map(
+    todayCounts.map((entry) => [entry.userId.toString(), entry._count._all]),
+  );
 
   return {
     rows: rows.map((row) => ({
@@ -217,7 +224,11 @@ export async function setUserActiveForAdmin(session: AdminAreaSession, id: bigin
   return { id: id.toString(), isActive: parsed.data.isActive };
 }
 
-export async function changeUserRoleForAdmin(session: AdminAreaSession, id: bigint, input: unknown) {
+export async function changeUserRoleForAdmin(
+  session: AdminAreaSession,
+  id: bigint,
+  input: unknown,
+) {
   requireSuperAdmin(session);
   const parsed = userRoleChangeSchema.safeParse(input);
   if (!parsed.success) {
