@@ -1,3 +1,4 @@
 - Prefers no new libraries; all UI text must come from `messages.ts` and styling must use design tokens only. Confidence: 0.95
 - Wants tests written but not run by the assistant; the final report should end with files changed, what the user must review manually, and commands the user should run. Confidence: 0.9
 - Prefers the assistant to start immediately and proceed step-by-step without seeking permission at each step. Confidence: 0.85
+- Communicates in Bengali (Bangla) mixed with English technical terms and code identifiers; match their language and reply in Bengali, leaving technical terms/code in English. Confidence: 0.7

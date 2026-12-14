@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import { ContactForm } from "@/components/public/contact-form";
 import { StaticPage, buildStaticMetadata } from "@/components/public/static-page";
 import { messages } from "@/lib/messages";
+import { markRequestTime } from "@/lib/request-time";
 
 const UPDATED_AT = new Date("2026-12-10T00:00:00.000Z");
 
@@ -19,18 +21,33 @@ function firstParam(value: string | string[] | undefined): string | undefined {
   return value;
 }
 
-export default async function ContactPage({ searchParams }: { searchParams: ContactSearchParams }) {
-  const params = await searchParams;
-  const question = firstParam(params.question);
-  const defaultQuestionLink = question ? `/question/${question}` : undefined;
-
+export default function ContactPage({
+  searchParams,
+}: {
+  searchParams: ContactSearchParams;
+}) {
   return (
     <StaticPage
       title={messages.staticPages.contact.title}
       intro={messages.staticPages.contact.intro}
       updatedAt={UPDATED_AT}
     >
-      <ContactForm defaultQuestionLink={defaultQuestionLink} />
+      <Suspense fallback={<ContactForm />}>
+        <ContactFormContent searchParams={searchParams} />
+      </Suspense>
     </StaticPage>
   );
+}
+
+async function ContactFormContent({
+  searchParams,
+}: {
+  searchParams: ContactSearchParams;
+}) {
+  markRequestTime();
+  const params = await searchParams;
+  const question = firstParam(params.question);
+  const defaultQuestionLink = question ? `/question/${question}` : undefined;
+
+  return <ContactForm defaultQuestionLink={defaultQuestionLink} />;
 }

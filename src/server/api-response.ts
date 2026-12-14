@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { messages } from "@/lib/messages";
 import { AppError } from "@/server/errors/app-error";
 
@@ -36,6 +37,7 @@ export function apiSuccess<T>(data: T, status = 200): Response {
 }
 
 export function apiError(error: unknown): Response {
+  unstable_rethrow(error);
   if (error instanceof AppError) {
     return Response.json(
       { error: { code: error.code, message: error.message, details: error.details } },
