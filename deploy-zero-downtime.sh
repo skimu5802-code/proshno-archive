@@ -148,7 +148,7 @@ DEPS_DIR="$DEPS_CACHE/${NODE_VERSION}-${NODE_PLATFORM}-${DEPS_HASH}"
 
 if [[ -d "$DEPS_DIR/node_modules" && -f "$DEPS_DIR/.complete" ]]; then
   log "Reusing dependency cache: $DEPS_DIR"
-  ln -s "$DEPS_DIR/node_modules" "$RELEASE/node_modules"
+  cp -a "$DEPS_DIR/node_modules" "$RELEASE/node_modules"
 else
   log "Dependency cache miss; running npm ci (download cache is persistent)"
   rm -rf "$DEPS_DIR"
@@ -156,7 +156,7 @@ else
   mkdir -p "$DEPS_DIR"
   mv "$RELEASE/node_modules" "$DEPS_DIR/node_modules"
   printf '%s\n' "$DEPS_HASH" > "$DEPS_DIR/.complete"
-  ln -s "$DEPS_DIR/node_modules" "$RELEASE/node_modules"
+  cp -a "$DEPS_DIR/node_modules" "$RELEASE/node_modules"
 fi
 
 log "Restoring persistent Next.js build cache"
