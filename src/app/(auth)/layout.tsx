@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { CheckCircle2, FileText, Smartphone, Users } from "lucide-react";
+import { CheckCircle2, Smartphone, Users } from "lucide-react";
+import { Logo, LogoMark } from "@/components/shared/logo";
 import { messages } from "@/lib/messages";
 
 const BENEFITS = [
@@ -18,7 +19,7 @@ function BrandPanel() {
           className="inline-flex min-h-11 items-center gap-2 self-start rounded-control text-h3 font-bold focus-visible:ring-2 focus-visible:ring-primary-contrast focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
           lang="en"
         >
-          <FileText aria-hidden="true" className="size-6" />
+          <LogoMark className="size-7" />
           {messages.site.name}
         </Link>
         <h2 className="text-display font-bold">{messages.authLayout.brandHeadline}</h2>
@@ -57,11 +58,10 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <div className="flex flex-1 flex-col items-center px-4 py-6 sm:px-6 md:justify-center">
           <Link
             href="/"
-            className="mb-4 inline-flex min-h-11 items-center gap-2 self-start rounded-control text-h3 font-bold text-text focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg md:self-center lg:hidden"
-            lang="en"
+            aria-label={messages.site.nameBn}
+            className="mb-4 inline-flex min-h-11 items-center self-start rounded-control focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg md:self-center lg:hidden"
           >
-            <FileText aria-hidden="true" className="size-6 text-primary" />
-            {messages.site.name}
+            <Logo />
           </Link>
           <div className="w-full max-w-md md:max-w-[27.5rem] lg:max-w-[26.25rem]">{children}</div>
         </div>

@@ -83,6 +83,9 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { method: "PATCH", path: "/api/v1/admin/settings/download", roles: SUPER_ADMIN_ROLES },
   { method: "GET", path: "/api/v1/admin/audit", roles: SUPER_ADMIN_ROLES },
   { method: "GET", path: "/api/v1/admin/audit/filters", roles: SUPER_ADMIN_ROLES },
+  { method: "GET", path: "/api/v1/admin/takedown-requests", roles: SUPER_ADMIN_ROLES },
+  { method: "POST", path: "/api/v1/admin/takedown-requests/[id]/resolve", roles: SUPER_ADMIN_ROLES },
+  { method: "POST", path: "/api/v1/admin/takedown-requests/[id]/reject", roles: SUPER_ADMIN_ROLES },
   { method: "GET", path: "/api/v1/admin/programs", roles: ADMIN_ROLES },
   { method: "GET", path: "/api/v1/admin/active-departments", roles: ADMIN_ROLES },
   { method: "GET", path: "/api/v1/admin/questions", roles: ADMIN_ROLES },
@@ -114,6 +117,7 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { method: "GET", path: "/api/v1/downloads/[token]", roles: AUTHENTICATED_ROLES },
   { method: "GET", path: "/api/v1/search/suggestions", roles: PUBLIC_ROLES },
   { method: "POST", path: "/api/v1/contact", roles: PUBLIC_ROLES },
+  { method: "POST", path: "/api/v1/takedown", roles: PUBLIC_ROLES },
   { method: "POST", path: "/api/v1/auth/resend-verification", roles: PUBLIC_ROLES },
   { method: "GET", path: "/api/v1/dev/mail", roles: PUBLIC_ROLES },
 ];
@@ -160,6 +164,7 @@ export const ADMIN_PAGE_RULES: readonly AdminPageRule[] = [
   { path: "/admin/managers", roles: SUPER_ADMIN_PAGE_ROLES },
   { path: "/admin/settings", roles: SUPER_ADMIN_PAGE_ROLES },
   { path: "/admin/audit", roles: SUPER_ADMIN_PAGE_ROLES },
+  { path: "/admin/takedowns", roles: SUPER_ADMIN_PAGE_ROLES },
 ];
 
 export function findAdminPageRule(path: string): AdminPageRule | undefined {

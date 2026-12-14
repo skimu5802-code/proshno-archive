@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { FileText, LogOut, MailWarning, Menu, Search, X } from "lucide-react";
+import { LogOut, MailWarning, Menu, Search, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { Logo as BrandLogo } from "@/components/shared/logo";
 import {
   SearchField,
   type PopularCourseLink,
@@ -71,10 +72,10 @@ function Logo() {
   return (
     <Link
       href="/"
-      className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-control text-h3 font-bold text-text focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+      aria-label={messages.site.nameBn}
+      className="inline-flex min-h-11 shrink-0 items-center rounded-control focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
     >
-      <FileText aria-hidden="true" className="size-6 text-primary" />
-      <span>{messages.site.nameBn}</span>
+      <BrandLogo />
     </Link>
   );
 }

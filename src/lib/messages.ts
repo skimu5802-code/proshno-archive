@@ -165,6 +165,13 @@ export const messages = {
         "প্রশ্ন আর্কাইভের সাথে যোগাযোগ করুন — প্রশ্ন, ভুল সংশোধন বা অন্য কোনো বিষয়ে বার্তা পাঠান।",
       intro: "কোনো প্রশ্ন, ভুল সংশোধন বা অন্য কোনো বিষয়ে বার্তা পাঠান। আমরা যত দ্রুত সম্ভব উত্তর দেব।",
     },
+    takedown: {
+      title: "রিপোর্ট / অপসারণের অনুরোধ",
+      metaDescription:
+        "ভুল, অনুপযুক্ত বা অপসারণযোগ্য প্রশ্ন আমাদের জানান — takedown/রিপোর্ট ফর্ম।",
+      intro:
+        "যে প্রশ্নটি নিয়ে সমস্যা বা অপসারণের অনুরোধ, তার কারণ লিখে পাঠান। আমাদের টিম পর্যালোচনা করে ব্যবস্থা নেবে।",
+    },
   },
   system: {
     notFoundCode: "৪০৪",
@@ -202,6 +209,26 @@ export const messages = {
     messageTooLong: "বার্তাটি অনেক লম্বা। সংক্ষেপে লিখুন।",
     questionLinkInvalid: "সঠিক লিংক দিন, যেমন /question/eco-101-2024",
     mailSubject: "ওয়েবসাইট থেকে নতুন বার্তা",
+  },
+  takedown: {
+    nameLabel: "আপনার নাম",
+    emailLabel: "ইমেইল ঠিকানা",
+    reasonLabel: "সমস্যার বিবরণ",
+    questionLinkLabel: "প্রশ্নের লিংক (ঐচ্ছিক)",
+    questionLinkHint:
+      "যে প্রশ্নটি নিয়ে রিপোর্ট, তার পেজের লিংক দিন, যেমন /question/eco-101-2024",
+    submit: "রিপোর্ট পাঠান",
+    sending: "পাঠানো হচ্ছে…",
+    successTitle: "রিপোর্ট পাঠানো হয়েছে",
+    successBody: "ধন্যবাদ! আপনার অনুরোধ পেয়েছি। আমাদের টিম পর্যালোচনা করে ব্যবস্থা নেবে।",
+    sendAnother: "আরেকটি রিপোর্ট পাঠান",
+    nameRequired: "আপনার নাম দিন।",
+    emailInvalid: "সঠিক ইমেইল ঠিকানা দিন।",
+    reasonRequired: "সমস্যার বিবরণ লিখুন।",
+    reasonTooLong: "বিবরণটি অনেক লম্বা। সংক্ষেপে লিখুন।",
+    questionNotFound:
+      "এই লিংকে কোনো প্রকাশিত প্রশ্ন পাওয়া যায়নি। সঠিক লিংক দিন অথবা খালি রাখুন।",
+    questionLinkInvalid: "সঠিক লিংক দিন, যেমন /question/eco-101-2024",
   },
   demo: {
     h1: "proshnoarchive.com",
@@ -293,6 +320,7 @@ export const messages = {
     recent: "সাম্প্রতিক প্রশ্ন",
     about: "আমাদের সম্পর্কে",
     contact: "যোগাযোগ",
+    takedown: "রিপোর্ট / অপসারণ",
     privacy: "গোপনীয়তা নীতি",
     terms: "ব্যবহারের শর্তাবলী",
     copyright: "© ২০২৬ প্রশ্ন আর্কাইভ. জাতীয় বিশ্ববিদ্যালয়ের সাথে সম্পর্কিত নয়",
@@ -651,6 +679,7 @@ export const messages = {
     managers: "ম্যানেজার",
     settings: "সেটিংস",
     audit: "অডিট লগ",
+    takedowns: "রিপোর্ট",
     more: "আরও",
     upload: "আপলোড",
     collapse: "সাইডবার ছোট করুন",
@@ -865,6 +894,21 @@ export const messages = {
     emptyHint: "ফিল্টার বদলে আবার চেষ্টা করুন।",
     system: "সিস্টেম",
     clearFilters: "ফিল্টার মুছুন",
+  },
+  adminTakedowns: {
+    title: "takedown রিকোয়েস্ট",
+    statusOpen: "অপেক্ষমাণ",
+    statusResolved: "সমাধান হয়েছে",
+    statusRejected: "বাতিল",
+    question: "প্রশ্ন",
+    resolve: "সমাধান করুন",
+    reject: "বাতিল করুন",
+    emptyTitle: "কোনো takedown অনুরোধ নেই",
+    emptyHint: "নতুন রিপোর্ট বা অপসারণের অনুরোধ এলে এখানে দেখা যাবে।",
+    notFound: "অনুরোধটি পাওয়া যায়নি।",
+    alreadyHandled: "এই অনুরোধটি ইতিমধ্যে সমাধান বা বাতিল করা হয়েছে।",
+    resolveDone: "অনুরোধটি সমাধান হিসেবে চিহ্নিত হয়েছে।",
+    rejectDone: "অনুরোধটি বাতিল হিসেবে চিহ্নিত হয়েছে।",
   },
   adminDepartments: {
     title: "বিভাগ",

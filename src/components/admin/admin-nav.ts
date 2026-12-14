@@ -1,6 +1,7 @@
 import {
   BookOpen,
   ClipboardList,
+  Flag,
   FolderTree,
   GraduationCap,
   LayoutDashboard,
@@ -103,6 +104,12 @@ export function getAdminNavGroups(
           label: messages.adminNav.imports,
           href: "/admin/imports",
           icon: UploadCloud,
+        },
+        {
+          key: "takedowns",
+          label: messages.adminNav.takedowns,
+          href: "/admin/takedowns",
+          icon: Flag,
         },
       ],
     },
