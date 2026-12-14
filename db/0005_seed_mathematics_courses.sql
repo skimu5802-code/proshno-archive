@@ -96,8 +96,8 @@ ON CONFLICT (code_normalized) WHERE deleted_at IS NULL DO UPDATE SET
   credit = EXCLUDED.credit;
 
 -- Offerings (course x department x program x year x syllabus session) ------------
-INSERT INTO course_offerings (course_id, department_id, program_id, academic_year, semester, syllabus_session, course_type)
-SELECT c.id, d.id, p.id, v.academic_year::smallint, v.semester::smallint, v.syllabus_session, 'core'::course_type
+INSERT INTO course_offerings (course_id, department_id, program_id, academic_year, semester, syllabus_session)
+SELECT c.id, d.id, p.id, v.academic_year::smallint, v.semester::smallint, v.syllabus_session
 FROM (VALUES
   ('213701', 'mathematics', 'honours', 1, NULL, '2013-14'),
   ('213703', 'mathematics', 'honours', 1, NULL, '2013-14'),
