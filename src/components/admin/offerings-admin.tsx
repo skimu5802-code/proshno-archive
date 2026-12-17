@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { BookOpen, ChevronDown, Plus, Search } from "lucide-react";
+import { BookOpen, ChevronDown, Plus, Save, Search } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -981,6 +981,7 @@ export function OfferingsAdmin() {
                             onClick={() => void onSaveAccordion(course.id)}
                             loading={accordionBusy}
                           >
+                            <Save aria-hidden="true" />
                             {messages.adminOfferings.save}
                           </Button>
                         </div>

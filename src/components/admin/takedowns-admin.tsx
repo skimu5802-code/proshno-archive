@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Check, Flag, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/shared/empty-state";
+import { DataTable } from "@/components/shared/data-table";
+import type { ColumnDef } from "@tanstack/react-table";
 import { getJson, postJson } from "@/lib/api-client";
 import { formatDateBn } from "@/lib/format";
 import { messages } from "@/lib/messages";
@@ -101,6 +103,157 @@ export function TakedownsAdmin() {
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
+  const columns = useMemo<ColumnDef<TakedownRow>[]>(
+    () => [
+      {
+        id: "reporter",
+        header: messages.adminTakedowns.reporter,
+        accessorFn: (row) => `${row.reporterName ?? ""} ${row.reporterEmail}`,
+        cell: ({ row }) => (
+          <div className="flex flex-col gap-1">
+            <span className="font-medium text-text">{row.original.reporterName ?? "—"}</span>
+            <span className="text-caption text-text-muted" lang="en">
+              {row.original.reporterEmail}
+            </span>
+            <StatusBadge status={row.original.status} />
+          </div>
+        ),
+      },
+      {
+        accessorKey: "reason",
+        header: messages.adminTakedowns.reason,
+        cell: ({ row }) => (
+          <p className="whitespace-pre-wrap text-small text-text">{row.original.reason}</p>
+        ),
+      },
+      {
+        id: "question",
+        header: messages.adminTakedowns.question,
+        cell: ({ row }) =>
+          row.original.questionSlug ? (
+            <Link
+              href={`/question/${row.original.questionSlug}`}
+              className="text-primary hover:underline"
+              lang="en"
+            >
+              {row.original.questionSlug}
+            </Link>
+          ) : (
+            <span className="text-text-muted">—</span>
+          ),
+      },
+      {
+        accessorKey: "createdAt",
+        header: messages.adminTakedowns.date,
+        cell: ({ row }) => (
+          <span className="whitespace-nowrap text-caption text-text-muted">
+            {formatDateBn(new Date(row.original.createdAt))}
+          </span>
+        ),
+      },
+      {
+        id: "actions",
+        header: "",
+        cell: ({ row }) => {
+          const r = row.original;
+          if (r.status === "open") {
+            return (
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={busyId === r.id}
+                  onClick={() => void act(r.id, "resolve")}
+                >
+                  <Check aria-hidden="true" />
+                  {messages.adminTakedowns.resolve}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  disabled={busyId === r.id}
+                  onClick={() => void act(r.id, "reject")}
+                >
+                  <X aria-hidden="true" />
+                  {messages.adminTakedowns.reject}
+                </Button>
+              </div>
+            );
+          }
+          if (r.resolvedAt) {
+            return (
+              <p className="text-caption text-text-muted">
+                {r.resolvedByName ? `${r.resolvedByName} · ` : ""}
+                {formatDateBn(new Date(r.resolvedAt))}
+              </p>
+            );
+          }
+          return null;
+        },
+      },
+    ],
+    [busyId],
+  );
+
+  const mobileCard = (row: TakedownRow) => (
+    <Card className="py-0">
+      <CardContent className="flex flex-col gap-3 px-4 py-4">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="font-medium text-text">{row.reporterName ?? "—"}</p>
+            <p className="text-caption text-text-muted" lang="en">
+              {row.reporterEmail}
+            </p>
+            <div className="mt-1">
+              <StatusBadge status={row.status} />
+            </div>
+          </div>
+          <span className="whitespace-nowrap text-caption text-text-muted">
+            {formatDateBn(new Date(row.createdAt))}
+          </span>
+        </div>
+
+        <p className="whitespace-pre-wrap text-small text-text">{row.reason}</p>
+
+        <div className="flex flex-wrap items-center gap-2 text-caption">
+          <span className="text-text-muted">{messages.adminTakedowns.question}:</span>
+          {row.questionSlug ? (
+            <Link href={`/question/${row.questionSlug}`} className="text-primary hover:underline" lang="en">
+              {row.questionSlug}
+            </Link>
+          ) : (
+            <span className="text-text-muted">—</span>
+          )}
+        </div>
+
+        {row.status === "open" ? (
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" size="sm" disabled={busyId === row.id} onClick={() => void act(row.id, "resolve")}>
+              <Check aria-hidden="true" />
+              {messages.adminTakedowns.resolve}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              disabled={busyId === row.id}
+              onClick={() => void act(row.id, "reject")}
+            >
+              <X aria-hidden="true" />
+              {messages.adminTakedowns.reject}
+            </Button>
+          </div>
+        ) : row.resolvedAt ? (
+          <p className="text-caption text-text-muted">
+            {row.resolvedByName ? `${row.resolvedByName} · ` : ""}
+            {formatDateBn(new Date(row.resolvedAt))}
+          </p>
+        ) : null}
+      </CardContent>
+    </Card>
+  );
+
   return (
     <div className="flex flex-col gap-4">
       {error ? (
@@ -124,76 +277,18 @@ export function TakedownsAdmin() {
         />
       ) : (
         <>
-          <ul className="flex flex-col gap-3">
-            {rows.map((row) => (
-              <li key={row.id}>
-                <Card className="py-0">
-                  <CardContent className="flex flex-col gap-3 px-4 py-4">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="font-medium text-text">{row.reporterName ?? "—"}</p>
-                        <p className="text-caption text-text-muted" lang="en">
-                          {row.reporterEmail}
-                        </p>
-                        <div className="mt-1">
-                          <StatusBadge status={row.status} />
-                        </div>
-                      </div>
-                      <span className="whitespace-nowrap text-caption text-text-muted">
-                        {formatDateBn(new Date(row.createdAt))}
-                      </span>
-                    </div>
-
-                    <p className="whitespace-pre-wrap text-small text-text">{row.reason}</p>
-
-                    <div className="flex flex-wrap items-center gap-2 text-caption">
-                      <span className="text-text-muted">{messages.adminTakedowns.question}:</span>
-                      {row.questionSlug ? (
-                        <Link
-                          href={`/question/${row.questionSlug}`}
-                          className="text-primary hover:underline"
-                          lang="en"
-                        >
-                          {row.questionSlug}
-                        </Link>
-                      ) : (
-                        <span className="text-text-muted">—</span>
-                      )}
-                    </div>
-
-                    {row.status === "open" ? (
-                      <div className="flex flex-wrap gap-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          disabled={busyId === row.id}
-                          onClick={() => void act(row.id, "resolve")}
-                        >
-                          <Check aria-hidden="true" />
-                          {messages.adminTakedowns.resolve}
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="secondary"
-                          disabled={busyId === row.id}
-                          onClick={() => void act(row.id, "reject")}
-                        >
-                          <X aria-hidden="true" />
-                          {messages.adminTakedowns.reject}
-                        </Button>
-                      </div>
-                    ) : row.resolvedAt ? (
-                      <p className="text-caption text-text-muted">
-                        {row.resolvedByName ? `${row.resolvedByName} · ` : ""}
-                        {formatDateBn(new Date(row.resolvedAt))}
-                      </p>
-                    ) : null}
-                  </CardContent>
-                </Card>
-              </li>
-            ))}
-          </ul>
+          <DataTable
+            columns={columns}
+            data={rows}
+            mobileCard={mobileCard}
+            emptyState={
+              <EmptyState
+                icon={<Flag aria-hidden="true" />}
+                title={messages.adminTakedowns.emptyTitle}
+                description={messages.adminTakedowns.emptyHint}
+              />
+            }
+          />
 
           <div className="flex items-center justify-between gap-3">
             <Button

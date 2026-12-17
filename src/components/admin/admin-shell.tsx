@@ -5,18 +5,17 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   BookOpen,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   LayoutDashboard,
   LogOut,
   MoreHorizontal,
-  Search,
   Upload,
   User,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,12 +28,15 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { LogoutButton } from "@/components/account/logout-button";
+import { AdminCommandPalette } from "@/components/admin/admin-command-palette";
+import { AdminQuickSearch } from "@/components/admin/admin-quick-search";
 import {
   getAdminNavGroups,
   isNavItemActive,
   type AdminNavItem,
 } from "@/components/admin/admin-nav";
 import { messages } from "@/lib/messages";
+import { LogoMark } from "@/components/shared/logo";
 import { cn } from "@/lib/utils";
 
 const SIDEBAR_STORAGE_KEY = "admin-sidebar-collapsed";
@@ -85,7 +87,7 @@ function NavLink({
       {item.badge !== undefined && item.badge > 0 ? (
         <Badge
           variant="warning"
-          className={cn(collapsed && "absolute top-1 right-1 h-4 px-1 text-[10px]")}
+          className={cn(collapsed && "absolute top-1 right-1 h-4 px-1 text-caption")}
         >
           {new Intl.NumberFormat("bn-BD").format(item.badge)}
         </Badge>
@@ -99,9 +101,11 @@ function NavLink({
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-small font-medium transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
-        collapsed && "justify-center px-0",
-        active ? "bg-primary-soft text-primary" : "text-text hover:bg-surface",
+        "relative flex min-h-11 w-full items-center gap-3 rounded-control border-l-2 px-3 text-small font-medium transition-[background-color,color,border-color] duration-[var(--dur-fast)] ease-[var(--ease-out-soft)] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
+        collapsed && "justify-center px-0 border-l-0",
+        active
+          ? "border-primary bg-primary-soft font-semibold text-primary"
+          : "border-transparent text-text-muted hover:bg-surface hover:text-text",
       )}
     >
       {content}
@@ -130,11 +134,18 @@ function AvatarMenu({ user }: { user: AdminShellUser }) {
         <button
           type="button"
           aria-label={messages.adminNav.profile}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-contrast focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-control border border-border bg-bg px-2 text-text focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:px-3"
         >
-          <span aria-hidden="true" className="text-body font-semibold">
+          <span
+            aria-hidden="true"
+            className="inline-flex size-8 items-center justify-center rounded-full bg-primary-soft text-small font-semibold text-primary"
+          >
             {initial}
           </span>
+          <span className="hidden max-w-32 truncate text-small font-medium sm:block">
+            {user.name}
+          </span>
+          <ChevronDown aria-hidden="true" className="hidden size-4 text-text-muted sm:block" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
@@ -216,6 +227,7 @@ export function AdminShell({
 
   const groups = getAdminNavGroups(user.role, reviewCount);
   const allItems = groups.flatMap((g) => g.items);
+  const currentTitle = allItems.find((item) => isNavItemActive(item.href, pathname))?.label ?? title;
   const contentItems = groups.find((g) => g.key === "content")?.items ?? [];
   const moreItems = groups
     .filter((g) => g.key === "users" || g.key === "system")
@@ -246,28 +258,42 @@ export function AdminShell({
 
   return (
     <TooltipProvider>
-      <div className="flex min-h-dvh bg-surface text-text">
-        {/* Large: sidebar 264 / 72 */}
+      <div className="flex min-h-dvh bg-surface text-text transition-colors duration-[var(--dur-base)] ease-[var(--ease-out-soft)]">
+        {/* Large: full navigation; medium: icon rail */}
         <aside
           className={cn(
-            "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-bg lg:flex",
-            collapsed ? "w-[72px]" : "w-[264px]",
+            "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-bg transition-[width] duration-[var(--dur-base)] ease-[var(--ease-out-soft)] lg:flex",
+            collapsed ? "w-[72px]" : "w-60",
           )}
         >
-          <div className="flex h-16 items-center gap-2 border-b border-border px-3">
-            {!collapsed ? (
-              <Link href="/admin" className="flex min-w-0 flex-1 items-center gap-2 px-2">
-                <span className="truncate text-h3 font-bold">{messages.admin.title}</span>
-              </Link>
-            ) : (
-              <span className="flex-1" />
+          <div
+            className={cn(
+              "flex h-16 items-center border-b border-border",
+              collapsed ? "gap-1 px-1" : "gap-2 px-3",
             )}
+          >
+            <Link
+              href="/admin"
+              aria-label={messages.admin.brand}
+              className={cn(
+                "flex items-center rounded-control focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
+                collapsed ? "flex-none justify-center" : "min-w-0 flex-1 gap-3 px-1",
+              )}
+            >
+              <LogoMark className={collapsed ? "size-7" : "size-9"} />
+              {!collapsed ? (
+                <span className="truncate text-small font-bold">{messages.admin.brand}</span>
+              ) : null}
+            </Link>
             <button
               type="button"
               onClick={toggleCollapsed}
               aria-label={collapsed ? messages.adminNav.expand : messages.adminNav.collapse}
               aria-expanded={!collapsed}
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-text-muted transition-colors hover:bg-surface hover:text-text focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+              className={cn(
+                "inline-flex shrink-0 items-center justify-center rounded-control text-text-muted transition-colors hover:bg-surface hover:text-text focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
+                collapsed ? "size-7" : "size-9",
+              )}
             >
               {collapsed ? (
                 <ChevronRight aria-hidden="true" className="size-5" />
@@ -278,9 +304,9 @@ export function AdminShell({
           </div>
           <nav aria-label={messages.adminNav.menu} className="flex-1 overflow-y-auto p-2">
             {groups.map((group) => (
-              <div key={group.key} className="mb-4">
+              <div key={group.key} className="mb-3">
                 {!collapsed ? (
-                  <p className="px-3 pt-2 pb-1 text-caption font-semibold text-text-muted">
+                  <p className="px-3 pt-1 pb-1 text-caption font-semibold text-text-muted">
                     {group.label}
                   </p>
                 ) : null}
@@ -300,15 +326,14 @@ export function AdminShell({
           </nav>
         </aside>
 
-        {/* Medium: icon rail 72 */}
         <aside className="sticky top-0 hidden h-dvh w-[72px] shrink-0 flex-col border-r border-border bg-bg md:flex lg:hidden">
           <div className="flex h-16 items-center justify-center border-b border-border">
             <Link
               href="/admin"
-              aria-label={messages.admin.title}
-              className="inline-flex size-11 items-center justify-center rounded-control text-h3 font-bold focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+              aria-label={messages.admin.brand}
+              className="inline-flex size-11 items-center justify-center rounded-control focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
             >
-              {messages.admin.title.charAt(0)}
+              <LogoMark className="size-9" />
             </Link>
           </div>
           <nav aria-label={messages.adminNav.menu} className="flex-1 overflow-y-auto p-2">
@@ -324,25 +349,22 @@ export function AdminShell({
 
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Top bar: 64px md+, 56px small */}
-          <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-border bg-bg px-4 md:h-16 md:px-6">
-            <h1 className="min-w-0 flex-1 truncate text-h3 font-bold">{title}</h1>
-            <div className="relative hidden w-64 md:block lg:w-80">
-              <Search
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-muted"
-              />
-              <Input
-                type="search"
-                aria-label={messages.adminNav.quickSearch}
-                placeholder={messages.adminNav.quickSearchPlaceholder}
-                className="pl-9"
-              />
-            </div>
+          <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-border bg-surface px-4 transition-colors duration-[var(--dur-base)] ease-[var(--ease-out-soft)] md:h-16 md:px-5">
+            <Link
+              href="/admin"
+              aria-label={messages.admin.brand}
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-control focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg md:hidden"
+            >
+              <LogoMark className="size-7" />
+            </Link>
+            <h1 className="min-w-0 flex-1 truncate text-h3 font-bold">{currentTitle}</h1>
+            <AdminQuickSearch />
+            <AdminCommandPalette groups={groups} />
             <ThemeToggle />
             <AvatarMenu user={user} />
           </header>
 
-          <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 pb-24 md:px-6 md:pb-6 lg:px-8">
+          <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 pb-24 md:px-5 md:py-6 md:pb-6 lg:px-6">
             {children}
           </main>
 
@@ -363,7 +385,7 @@ export function AdminShell({
                           href={item.href}
                           aria-label={item.label}
                           aria-current={active ? "page" : undefined}
-                          className="-mt-5 inline-flex size-14 items-center justify-center rounded-full bg-primary text-primary-contrast shadow-2 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                          className="-mt-4 inline-flex size-12 items-center justify-center rounded-full bg-primary text-primary-contrast shadow-2 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
                         >
                           <Icon aria-hidden="true" className="size-6" />
                         </Link>
@@ -376,7 +398,7 @@ export function AdminShell({
                         href={item.href}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-caption font-medium focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
+                          "flex min-h-12 flex-col items-center justify-center gap-0.5 px-1 text-caption font-medium focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
                           active ? "text-primary" : "text-text-muted",
                         )}
                       >

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { FolderTree, MoreHorizontal, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { FolderTree, MoreHorizontal, Pencil, Plus, Save, Search, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -594,6 +594,7 @@ export function DepartmentsAdmin() {
                   />
                 </div>
                 <Button type="button" onClick={() => void onCreateFaculty()} loading={saving}>
+                  <Plus aria-hidden="true" />
                   {messages.adminDepartments.createFaculty}
                 </Button>
               </div>
@@ -666,9 +667,11 @@ export function DepartmentsAdmin() {
               onClick={() => setSheetOpen(false)}
               disabled={saving}
             >
+              <X aria-hidden="true" />
               {messages.adminDepartments.cancel}
             </Button>
             <Button type="button" onClick={() => void onSave()} loading={saving}>
+              <Save aria-hidden="true" />
               {messages.adminDepartments.save}
             </Button>
           </SheetFooter>

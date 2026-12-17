@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { BookOpen, Check, Eye, MoreHorizontal, Pencil, Plus, Search, Send, X } from "lucide-react";
+import { BookOpen, Check, Eye, ExternalLink, MoreHorizontal, Pencil, Plus, Search, Send, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -791,6 +791,7 @@ export function QuestionsAdmin({ isSuperAdmin }: { isSuperAdmin: boolean }) {
                         </Button>
                         <Button type="button" variant="ghost" size="sm" asChild>
                           <Link href={`/admin/questions/${row.id}`}>
+                            <Pencil aria-hidden="true" />
                             {messages.adminQuestions.edit}
                           </Link>
                         </Button>
@@ -892,6 +893,7 @@ export function QuestionsAdmin({ isSuperAdmin }: { isSuperAdmin: boolean }) {
             {drawerRow ? (
               <Button type="button" asChild>
                 <Link href={`/admin/questions/${drawerRow.id}`}>
+                  <ExternalLink aria-hidden="true" />
                   {messages.adminQuestions.openFullPage}
                 </Link>
               </Button>

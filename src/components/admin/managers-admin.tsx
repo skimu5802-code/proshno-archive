@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Search, UserCog } from "lucide-react";
+import { ArrowLeft, Check, Save, Search, UserCog, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -264,6 +264,7 @@ export function ManagersAdmin() {
                   size="sm"
                   onClick={() => setSelectedDepartments(new Set(departments.map((d) => d.id)))}
                 >
+                  <Check aria-hidden="true" />
                   {messages.adminManagers.selectAll}
                 </Button>
                 <Button
@@ -272,6 +273,7 @@ export function ManagersAdmin() {
                   size="sm"
                   onClick={() => setSelectedDepartments(new Set())}
                 >
+                  <X aria-hidden="true" />
                   {messages.adminManagers.clearAll}
                 </Button>
               </div>
@@ -320,6 +322,7 @@ export function ManagersAdmin() {
                 loading={saving}
                 className="w-full lg:w-auto"
               >
+                <Save aria-hidden="true" />
                 {messages.adminManagers.save}
               </Button>
             </div>
@@ -331,7 +334,6 @@ export function ManagersAdmin() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h3 className="text-h3 font-semibold text-text">{messages.adminManagers.title}</h3>
 
       {error ? (
         <p role="alert" className="text-small text-danger">

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { AlertTriangle, Check, Download, FileUp, Plus, UploadCloud, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, Download, FileUp, Plus, UploadCloud, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -658,10 +658,12 @@ export function ImportsAdmin() {
                     variant="secondary"
                     onClick={() => setStep((step - 1) as Step)}
                   >
+                    <ArrowLeft aria-hidden="true" />
                     {messages.adminImports.back}
                   </Button>
                 ) : null}
                 <Button type="button" variant="ghost" onClick={closeWizard} disabled={importing}>
+                  <X aria-hidden="true" />
                   {messages.adminImports.cancel}
                 </Button>
               </div>

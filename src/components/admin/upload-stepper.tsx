@@ -1,20 +1,23 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
   Check,
   ChevronDown,
   FileText,
   Loader2,
   Plus,
+  Save,
   Search,
+  Send,
   UploadCloud,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -139,8 +142,8 @@ export function UploadStepper({
   );
   const [creatingCourse, setCreatingCourse] = useState(false);
 
-  const [examYear, setExamYear] = useState("");
-  const [sessionLabel, setSessionLabel] = useState("");
+  const [examYear, setExamYear] = useState(String(new Date().getFullYear()));
+  const [sessionLabel, setSessionLabel] = useState(suggestedSession(new Date().getFullYear()));
   const [kind, setKind] = useState<ExamKind>("regular");
   const [variant, setVariant] = useState("");
   const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -479,8 +482,8 @@ export function UploadStepper({
     if (!keepPrefilled) {
       setSelectedCourse(null);
       setCourseSearch("");
-      setExamYear("");
-      setSessionLabel("");
+      setExamYear(String(new Date().getFullYear()));
+      setSessionLabel(suggestedSession(new Date().getFullYear()));
       setKind("regular");
       setVariant("");
     }
@@ -526,9 +529,8 @@ export function UploadStepper({
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-h2 font-bold text-text">{messages.adminUpload.title}</h2>
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
+      <div className="flex items-center justify-end gap-3">
         <span className="text-caption text-text-muted" role="status">
           {autosaveState === "saving"
             ? messages.adminUpload.autosaving
@@ -539,22 +541,17 @@ export function UploadStepper({
       </div>
 
       {/* Stepper: horizontal on every breakpoint */}
-      <ol className="flex items-center gap-2" aria-label={messages.adminUpload.title}>
-        {steps.map((s) => (
-          <li key={s.n} className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => s.n < step && setStep(s.n)}
-              aria-current={step === s.n ? "step" : undefined}
-              aria-label={s.label}
-              className={cn(
-                "flex min-h-11 items-center gap-2 rounded-control px-2 text-small font-medium focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
-                step === s.n ? "text-primary" : "text-text-muted",
-              )}
-            >
-              <span
+      <ol className="flex flex-row items-start justify-center gap-1 sm:gap-2" aria-label={messages.adminUpload.title}>
+        {steps.map((s, i) => (
+          <Fragment key={s.n}>
+            <li className="flex flex-col items-center gap-1">
+              <button
+                type="button"
+                onClick={() => s.n < step && setStep(s.n)}
+                aria-current={step === s.n ? "step" : undefined}
+                aria-label={s.label}
                 className={cn(
-                  "flex size-9 shrink-0 items-center justify-center rounded-full border text-caption font-bold",
+                  "flex size-9 shrink-0 items-center justify-center rounded-full border text-caption font-bold focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
                   step > s.n
                     ? "border-success bg-success-soft text-success"
                     : step === s.n
@@ -563,49 +560,67 @@ export function UploadStepper({
                 )}
               >
                 {step > s.n ? <Check aria-hidden="true" className="size-4" /> : bn.format(s.n)}
-              </span>
-              <span className="hidden sm:inline">{s.label}</span>
-            </button>
-            {s.n < 4 ? <span aria-hidden="true" className="h-px w-4 bg-border sm:w-8" /> : null}
-          </li>
+              </button>
+              <span className="text-caption">{s.label}</span>
+            </li>
+            {i < steps.length - 1 ? (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "mt-4 h-1 w-6 rounded-full sm:w-10",
+                  step > s.n
+                    ? "bg-linear-to-r from-success via-primary to-accent"
+                    : "bg-border",
+                )}
+              />
+            ) : null}
+          </Fragment>
         ))}
-        <span className="ml-1 text-small font-medium text-text sm:hidden">
-          {steps.find((s) => s.n === step)?.label}
-        </span>
       </ol>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="min-w-0">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] flex-1 min-h-0">
+        <div className="min-w-0 flex flex-col">
           {step === 1 ? (
-            <Card>
-              <CardHeader>
-                <CardTitle>{messages.adminUpload.stepCourse}</CardTitle>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-3">
+            <Card className="flex flex-col flex-1">
+              <CardContent className="flex flex-col gap-3 flex-1">
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor="upload-course-search">
+                  <Label htmlFor="upload-course-search" className="sr-only">
                     {messages.adminUpload.courseSearchLabel}
                   </Label>
-                  <div className="relative">
-                    <Search
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-muted"
-                    />
-                    <Input
-                      id="upload-course-search"
-                      type="search"
-                      placeholder={messages.adminUpload.courseSearchPlaceholder}
-                      value={courseSearch}
-                      onChange={(e) => setCourseSearch(e.target.value)}
-                      className="pl-9"
-                    />
+                  <div className="flex items-center gap-2">
+                    <div className="relative flex-1">
+                      <Search
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-muted"
+                      />
+                      <Input
+                        id="upload-course-search"
+                        type="search"
+                        placeholder={messages.adminUpload.courseSearchPlaceholder}
+                        value={courseSearch}
+                        onChange={(e) => setCourseSearch(e.target.value)}
+                        className="pl-9"
+                      />
+                    </div>
+                    {isSuperAdmin ? (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => setCourseSheetOpen(true)}
+                        className="shrink-0"
+                      >
+                        <Plus aria-hidden="true" />
+                        {messages.adminCourses.newCourse}
+                      </Button>
+                    ) : null}
                   </div>
                 </div>
                 {courseOptions.length === 0 ? (
                   <p className="text-small text-text-muted">{messages.adminUpload.noCourses}</p>
                 ) : (
                   <ul
-                    className="flex flex-col gap-2"
+                    className="grid min-h-0 flex-1 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2"
                     role="listbox"
                     aria-label={messages.adminUpload.courseSearchLabel}
                   >
@@ -627,23 +642,19 @@ export function UploadStepper({
                             aria-selected={active}
                             onClick={() => setSelectedCourse(course)}
                             className={cn(
-                              "flex min-h-11 w-full items-center gap-3 rounded-control border px-3 py-2 text-left focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
+                              "flex min-h-10 w-full items-center gap-2 rounded-control border px-2 py-1.5 text-left focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
                               active
                                 ? "border-primary bg-primary-soft"
                                 : "border-border bg-bg hover:bg-surface",
                             )}
                           >
-                            <Badge variant="primary">
-                              <span lang="en" className="font-latin tabular-nums">
-                                {course.code}
-                              </span>
-                            </Badge>
                             <span className="min-w-0 flex-1">
+                              <span className="block font-latin text-caption text-text-muted">
+                                <span lang="en" className="tabular-nums">{course.code}</span>
+                                {deptNames.length > 0 ? ` · ${deptNames.join(" · ")}` : ""}
+                              </span>
                               <span className="block truncate text-body font-medium text-text">
                                 {course.nameBn ?? course.nameEn ?? "—"}
-                              </span>
-                              <span className="block truncate text-caption text-text-muted">
-                                {deptNames.join(" · ")}
                               </span>
                             </span>
                             {active ? (
@@ -655,27 +666,12 @@ export function UploadStepper({
                     })}
                   </ul>
                 )}
-                {isSuperAdmin ? (
-                  <div>
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      onClick={() => setCourseSheetOpen(true)}
-                    >
-                      <Plus aria-hidden="true" />
-                      {messages.adminUpload.newCourse}
-                    </Button>
-                  </div>
-                ) : null}
               </CardContent>
             </Card>
           ) : null}
 
           {step === 2 ? (
             <Card>
-              <CardHeader>
-                <CardTitle>{messages.adminUpload.stepExam}</CardTitle>
-              </CardHeader>
               <CardContent className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1">
                   <Label htmlFor="exam-year">{messages.adminUpload.examYear}</Label>
@@ -804,9 +800,6 @@ export function UploadStepper({
 
           {step === 3 ? (
             <Card>
-              <CardHeader>
-                <CardTitle>{messages.adminUpload.stepFiles}</CardTitle>
-              </CardHeader>
               <CardContent className="flex flex-col gap-4">
                 {fileError ? (
                   <p role="alert" className="text-small text-danger">
@@ -853,9 +846,6 @@ export function UploadStepper({
 
           {step === 4 ? (
             <Card>
-              <CardHeader>
-                <CardTitle>{messages.adminUpload.stepSubmit}</CardTitle>
-              </CardHeader>
               <CardContent className="flex flex-col gap-3">
                 <p className="text-small text-text-muted">{messages.adminUpload.submitHint}</p>
                 <dl className="flex flex-col gap-2 text-small">
@@ -899,6 +889,7 @@ export function UploadStepper({
                     onClick={() => void onSubmit("submit_for_review")}
                     loading={submitting}
                   >
+                    <Send aria-hidden="true" />
                     {messages.adminUpload.submitForReview}
                   </Button>
                   {isSuperAdmin ? (
@@ -908,6 +899,7 @@ export function UploadStepper({
                       onClick={() => void onSubmit("publish")}
                       loading={submitting}
                     >
+                      <UploadCloud aria-hidden="true" />
                       {messages.adminUpload.publishNow}
                     </Button>
                   ) : null}
@@ -917,6 +909,7 @@ export function UploadStepper({
                     onClick={() => void onSubmit("keep_draft")}
                     loading={submitting}
                   >
+                    <Save aria-hidden="true" />
                     {messages.adminUpload.keepDraft}
                   </Button>
                 </div>
@@ -985,14 +978,15 @@ export function UploadStepper({
       </div>
 
       {/* Sticky bottom action bar on small screens */}
-      <div className="sticky bottom-0 z-30 -mx-4 flex gap-2 border-t border-border bg-bg px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:static md:mx-0 md:border-0 md:bg-transparent md:px-0">
+      <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-border bg-bg px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:static md:mx-0 md:border-0 md:bg-transparent md:px-0">
         <Button
           type="button"
           variant="secondary"
           onClick={goBack}
           disabled={step === 1 || submitting}
-          className="flex-1 md:flex-none"
+          className="flex-1 max-md:h-8 max-md:px-3 md:flex-none"
         >
+          <ArrowLeft aria-hidden="true" />
           {messages.adminUpload.back}
         </Button>
         {step < 4 ? (
@@ -1005,9 +999,10 @@ export function UploadStepper({
               (step === 2 && (duplicateIdentity !== null || !examYear)) ||
               (step === 3 && !files.pdf)
             }
-            className="flex-1 md:flex-none"
+            className="flex-1 max-md:h-8 max-md:px-3 md:flex-none"
           >
             {messages.adminUpload.next}
+            <ArrowRight aria-hidden="true" />
           </Button>
         ) : null}
       </div>

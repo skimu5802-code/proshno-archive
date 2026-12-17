@@ -27,7 +27,6 @@ export default async function AdminReviewPage() {
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-h2 font-semibold text-text">{messages.adminReview.title}</h2>
       <Suspense fallback={<ReviewQueueSkeleton />}>
         <ReviewQueueAdmin />
       </Suspense>

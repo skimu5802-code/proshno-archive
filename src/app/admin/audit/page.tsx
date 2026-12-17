@@ -33,7 +33,6 @@ async function AuditPageContent() {
 export default function AdminAuditPage() {
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-h2 font-bold text-text">{messages.adminAudit.title}</h2>
       <Suspense fallback={<AuditSkeleton />}>
         <AuditPageContent />
       </Suspense>

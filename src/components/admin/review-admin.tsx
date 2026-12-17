@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AlertTriangle, Check, Clock3, Download, ExternalLink, HelpCircle, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, Clock3, Download, ExternalLink, HelpCircle, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -679,7 +679,10 @@ export function ReviewScreenAdmin({ id }: { id: string }) {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
         <Button type="button" variant="ghost" size="sm" asChild>
-          <Link href="/admin/review">{messages.adminReview.backToQueue}</Link>
+          <Link href="/admin/review">
+            <ArrowLeft aria-hidden="true" />
+            {messages.adminReview.backToQueue}
+          </Link>
         </Button>
         <div className="hidden gap-2 lg:flex">
           {detail?.prevId ? (
@@ -821,6 +824,7 @@ export function ReviewScreenAdmin({ id }: { id: string }) {
               onClick={() => setRejectOpen(false)}
               disabled={busy}
             >
+              <X aria-hidden="true" />
               {messages.adminReview.cancel}
             </Button>
             <Button
@@ -829,6 +833,7 @@ export function ReviewScreenAdmin({ id }: { id: string }) {
               onClick={() => void onReject()}
               loading={busy}
             >
+              <X aria-hidden="true" />
               {messages.adminReview.confirmReject}
             </Button>
           </DialogFooter>

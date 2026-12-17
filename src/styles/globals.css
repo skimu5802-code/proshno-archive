@@ -104,19 +104,32 @@
   --shadow-2: var(--shadow-2);
   --font-sans: var(--font-bn), var(--font-en), system-ui, sans-serif;
   --font-latin: var(--font-en), system-ui, sans-serif;
-  --text-display: clamp(1.625rem, 0.975rem + 2.6vw, 2.875rem);
+  --text-xs: 0.875rem;
+  --text-sm: 1rem;
+  --text-base: 1.125rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.625rem;
+  --text-3xl: 2rem;
+  --text-4xl: 2.375rem;
+  --text-5xl: 3.125rem;
+  --text-6xl: 3.875rem;
+  --text-7xl: 4.625rem;
+  --text-8xl: 6.125rem;
+  --text-9xl: 8.125rem;
+  --text-display: clamp(1.75rem, 1.1rem + 2.6vw, 3rem);
   --text-display--line-height: 1.25;
-  --text-h1: clamp(1.375rem, 1.075rem + 1.2vw, 1.875rem);
+  --text-h1: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
   --text-h1--line-height: 1.3;
-  --text-h2: clamp(1.125rem, 0.975rem + 0.6vw, 1.375rem);
+  --text-h2: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
   --text-h2--line-height: 1.4;
-  --text-h3: 1rem;
+  --text-h3: 1.125rem;
   --text-h3--line-height: 1.5;
-  --text-body: 0.875rem;
+  --text-body: 1rem;
   --text-body--line-height: 1.7;
-  --text-small: 0.75rem;
+  --text-small: 0.875rem;
   --text-small--line-height: 1.55;
-  --text-caption: 0.625rem;
+  --text-caption: 0.75rem;
   --text-caption--line-height: 1.5;
   --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -149,8 +162,10 @@
   body {
     background-color: var(--bg);
     color: var(--text);
-    font-size: 0.875rem;
+    font-size: 1rem;
     line-height: 1.7;
+    transition: background-color var(--dur-base) var(--ease-out-soft),
+      color var(--dur-base) var(--ease-out-soft);
   }
 
   /* One visible 2 px focus ring for every interactive element. */
@@ -162,6 +177,50 @@
   /* Course codes and other English runs stay in the Latin font. */
   [lang="en"] {
     font-family: var(--font-en);
+  }
+}
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fade-in-up {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @utility animate-page-enter {
+    animation: fade-in-up var(--dur-base) var(--ease-out-soft) both;
+  }
+
+  @utility animate-fade-in {
+    animation: fade-in var(--dur-base) var(--ease-out-soft) both;
+  }
+
+  /* Mobile: slightly smaller headings for denser, calmer layout (body stays ≥16px). */
+@media (max-width: 639px) {
+  :root {
+    --text-h1: 1.375rem;
+    --text-h2: 1.125rem;
+    --text-h3: 1rem;
+    --text-display: clamp(1.5rem, 1rem + 2.6vw, 2rem);
+  }
+  [data-theme="dark"] {
+    --text-h1: 1.375rem;
+    --text-h2: 1.125rem;
+    --text-h3: 1rem;
+    --text-display: clamp(1.5rem, 1rem + 2.6vw, 2rem);
   }
 }
 
@@ -180,7 +239,7 @@
   border-radius: 9999px;
   background-color: var(--surface);
   padding: 0.25rem 0.75rem;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   line-height: 1.375rem;
 }
 

@@ -33,7 +33,6 @@ async function UsersPageContent() {
 export default function AdminUsersPage() {
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-h2 font-bold text-text">{messages.adminUsers.title}</h2>
       <Suspense fallback={<UsersSkeleton />}>
         <UsersPageContent />
       </Suspense>

@@ -31,15 +31,23 @@ async function UploadPageContent({ draftId }: { draftId?: string }) {
   );
 }
 
-export default async function AdminNewQuestionPage({
+async function UploadPageSearchParams({
   searchParams,
 }: {
   searchParams: Promise<{ draftId?: string }>;
 }) {
   const { draftId } = await searchParams;
+  return <UploadPageContent draftId={draftId} />;
+}
+
+export default function AdminNewQuestionPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ draftId?: string }>;
+}) {
   return (
     <Suspense fallback={<UploadStepperSkeleton />}>
-      <UploadPageContent draftId={draftId} />
+      <UploadPageSearchParams searchParams={searchParams} />
     </Suspense>
   );
 }

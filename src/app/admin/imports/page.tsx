@@ -33,7 +33,6 @@ async function ImportsPageContent() {
 export default function AdminImportsPage() {
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-h2 font-bold text-text">{messages.adminImports.title}</h2>
       <Suspense fallback={<ImportsSkeleton />}>
         <ImportsPageContent />
       </Suspense>

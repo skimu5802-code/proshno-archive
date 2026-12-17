@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { BookOpen, MoreHorizontal, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { BookOpen, MoreHorizontal, Pencil, Plus, Save, Search, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -1097,13 +1097,14 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
                     </Select>
                   </div>
                   <div className="flex gap-2">
-                    <Button
-                      type="button"
-                      onClick={() => void onSaveOffering()}
-                      loading={offeringBusy}
-                    >
-                      {messages.adminOfferings.save}
-                    </Button>
+                        <Button
+                          type="button"
+                          onClick={() => void onSaveOffering()}
+                          loading={offeringBusy}
+                        >
+                          <Save aria-hidden="true" />
+                          {messages.adminCourses.saveOffering}
+                        </Button>
                     {editingOfferingId ? (
                       <Button
                         type="button"
@@ -1153,6 +1154,7 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
                 onClick={() => setSheetOpen(false)}
                 disabled={saving}
               >
+                <X aria-hidden="true" />
                 {messages.adminCourses.cancel}
               </Button>
               <Button
@@ -1161,6 +1163,7 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
                 loading={saving}
                 disabled={duplicate !== null}
               >
+                <Save aria-hidden="true" />
                 {messages.adminCourses.save}
               </Button>
             </SheetFooter>

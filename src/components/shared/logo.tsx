@@ -67,7 +67,7 @@ export function Logo({
     >
       <LogoMark />
       {showText ? (
-        <span className="text-[1.1875rem] leading-none">প্রশ্ন আর্কাইভ</span>
+        <span className="text-[1.3125rem] leading-none">প্রশ্ন আর্কাইভ</span>
       ) : (
         <span className="sr-only">প্রশ্ন আর্কাইভ</span>
       )}

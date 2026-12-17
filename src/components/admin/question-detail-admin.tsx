@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, FileText, Send, UploadCloud } from "lucide-react";
+import { ArrowLeft, Check, EyeOff, FileText, Pencil, Send, UploadCloud } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -223,6 +223,7 @@ export function QuestionDetailAdmin({ id, isSuperAdmin }: { id: string; isSuperA
             <>
               <Button type="button" size="sm" asChild>
                 <Link href={`/admin/questions/new?draftId=${question.id}&focus=1`}>
+                  <Pencil aria-hidden="true" />
                   {messages.adminQuestions.resumeDraft}
                 </Link>
               </Button>
@@ -245,6 +246,7 @@ export function QuestionDetailAdmin({ id, isSuperAdmin }: { id: string; isSuperA
               onClick={() => void onUnpublish()}
               loading={busy}
             >
+              <EyeOff aria-hidden="true" />
               {messages.adminQuestions.unpublish}
             </Button>
           ) : null}

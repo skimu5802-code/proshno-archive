@@ -37,7 +37,6 @@ export default async function AdminSettingsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h2 className="text-h2 font-bold text-text">{messages.adminSettings.title}</h2>
       </div>
 
       <Suspense fallback={<SettingsSkeleton />}>

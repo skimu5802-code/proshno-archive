@@ -2,10 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ChevronDown, ChevronUp, ScrollText } from "lucide-react";
+import { ChevronDown, ChevronUp, RotateCcw, ScrollText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/components/shared/empty-state";
+import { DataTable } from "@/components/shared/data-table";
+import type { ColumnDef } from "@tanstack/react-table";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -15,11 +18,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/shared/pagination";
 import { getJson } from "@/lib/api-client";
 import { formatDateBn } from "@/lib/format";
 import { messages } from "@/lib/messages";
+import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 20;
 
@@ -152,7 +155,7 @@ function AuditAdminInner() {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [expandedMobile, setExpandedMobile] = useState<Set<string>>(new Set());
 
   const buildHref = useCallback(
     (nextPage: number) => {
@@ -208,7 +211,6 @@ function AuditAdminInner() {
     }
   }, [actorId, action, entityType, from, to, page]);
 
-  // Initial fetch on mount (remount covers filter/page changes via key above).
   useEffect(() => {
     let cancelled = false;
     void (async () => {
@@ -220,8 +222,8 @@ function AuditAdminInner() {
     };
   }, [load]);
 
-  const toggleExpanded = (id: string): void => {
-    setExpanded((prev) => {
+  const toggleMobileExpanded = (id: string): void => {
+    setExpandedMobile((prev) => {
       const next = new Set(prev);
       if (next.has(id)) {
         next.delete(id);
@@ -235,12 +237,139 @@ function AuditAdminInner() {
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const hasFilters = Boolean(actorId || action || entityType || from || to);
 
+  const columns: ColumnDef<AuditRow>[] = [
+    {
+      accessorKey: "createdAt",
+      header: messages.adminAudit.time,
+      cell: ({ row }) => (
+        <span className="whitespace-nowrap text-text-muted">
+          {formatDateBn(new Date(row.original.createdAt))}
+        </span>
+      ),
+    },
+    {
+      id: "actor",
+      header: messages.adminAudit.actor,
+      accessorFn: (row) => row.actor?.name ?? messages.adminAudit.system,
+      cell: ({ row }) => (
+        <div>
+          <span className="font-medium text-text">
+            {row.original.actor?.name ?? messages.adminAudit.system}
+          </span>
+          {row.original.actor ? (
+            <span className="block text-caption text-text-muted">
+              {roleLabel(row.original.actor.role)}
+            </span>
+          ) : null}
+        </div>
+      ),
+    },
+    {
+      accessorKey: "action",
+      header: messages.adminAudit.action,
+      cell: ({ row }) => (
+        <Badge variant="neutral">
+          <span lang="en" className="font-latin">
+            {row.original.action}
+          </span>
+        </Badge>
+      ),
+    },
+    {
+      id: "entity",
+      header: messages.adminAudit.entity,
+      cell: ({ row }) => (
+        <span lang="en" className="font-latin text-text-muted">
+          {row.original.entityType}#{row.original.entityId}
+        </span>
+      ),
+    },
+    {
+      id: "ip",
+      header: messages.adminAudit.ip,
+      cell: ({ row }) => (
+        <span lang="en" className="font-latin tabular-nums text-text-muted">
+          {row.original.ipPrefix ?? "—"}
+        </span>
+      ),
+    },
+    {
+      id: "expand",
+      header: "",
+      cell: ({ table, row }) => {
+        const meta = table.options.meta as
+          | { expanded?: Record<string, boolean>; toggleExpanded?: (id: string) => void }
+          | undefined;
+        const expanded = Boolean(meta?.expanded?.[row.original.id]);
+        return (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => meta?.toggleExpanded?.(row.original.id)}
+            aria-expanded={expanded}
+            aria-label={expanded ? messages.adminAudit.collapse : messages.adminAudit.expand}
+          >
+            {expanded ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+          </Button>
+        );
+      },
+    },
+  ];
+
+  const mobileCard = (row: AuditRow) => (
+    <Card className="py-0">
+      <CardContent className="flex flex-col gap-2 px-4 py-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="truncate font-medium text-text">
+              {row.actor?.name ?? messages.adminAudit.system}
+            </p>
+            <p className="text-caption text-text-muted">
+              {formatDateBn(new Date(row.createdAt))}
+              {row.actor ? ` · ${roleLabel(row.actor.role)}` : ""}
+            </p>
+          </div>
+          <Badge variant="neutral">
+            <span lang="en" className="font-latin">
+              {row.action}
+            </span>
+          </Badge>
+        </div>
+        <p lang="en" className="font-latin text-caption text-text-muted">
+          {row.entityType}#{row.entityId}
+          {row.ipPrefix ? ` · ${row.ipPrefix}` : ""}
+        </p>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="self-start"
+          onClick={() => toggleMobileExpanded(row.id)}
+          aria-expanded={expandedMobile.has(row.id)}
+        >
+          {expandedMobile.has(row.id) ? (
+            <ChevronUp aria-hidden="true" />
+          ) : (
+            <ChevronDown aria-hidden="true" />
+          )}
+          {expandedMobile.has(row.id) ? messages.adminAudit.collapse : messages.adminAudit.expand}
+        </Button>
+        {expandedMobile.has(row.id) ? (
+          <div className="rounded-control bg-bg p-3">
+            <DiffView before={row.beforeData} after={row.afterData} />
+          </div>
+        ) : null}
+      </CardContent>
+    </Card>
+  );
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-h3 font-semibold text-text">{messages.adminAudit.title}</h3>
         {hasFilters ? (
           <Button type="button" variant="ghost" size="sm" onClick={clearFilters}>
+            <RotateCcw aria-hidden="true" />
             {messages.adminAudit.clearFilters}
           </Button>
         ) : null}
@@ -346,148 +475,20 @@ function AuditAdminInner() {
         />
       ) : (
         <>
-          <div className="hidden overflow-x-auto rounded-card border border-border bg-bg lg:block">
-            <table className="w-full text-left text-small">
-              <thead>
-                <tr className="border-b border-border text-text-muted">
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    {messages.adminAudit.time}
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    {messages.adminAudit.actor}
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    {messages.adminAudit.action}
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    {messages.adminAudit.entity}
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    {messages.adminAudit.ip}
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    <span className="sr-only">{messages.adminAudit.expand}</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <>
-                    <tr key={row.id} className="border-b border-border hover:bg-surface">
-                      <td className="px-4 py-3 whitespace-nowrap text-text-muted">
-                        {formatDateBn(new Date(row.createdAt))}
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className="font-medium text-text">
-                          {row.actor?.name ?? messages.adminAudit.system}
-                        </span>
-                        {row.actor ? (
-                          <span className="block text-caption text-text-muted">
-                            {roleLabel(row.actor.role)}
-                          </span>
-                        ) : null}
-                      </td>
-                      <td className="px-4 py-3">
-                        <Badge variant="neutral">
-                          <span lang="en" className="font-latin">
-                            {row.action}
-                          </span>
-                        </Badge>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span lang="en" className="font-latin text-text-muted">
-                          {row.entityType}#{row.entityId}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span lang="en" className="font-latin tabular-nums text-text-muted">
-                          {row.ipPrefix ?? "—"}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => toggleExpanded(row.id)}
-                          aria-expanded={expanded.has(row.id)}
-                          aria-label={
-                            expanded.has(row.id)
-                              ? messages.adminAudit.collapse
-                              : messages.adminAudit.expand
-                          }
-                        >
-                          {expanded.has(row.id) ? (
-                            <ChevronUp aria-hidden="true" />
-                          ) : (
-                            <ChevronDown aria-hidden="true" />
-                          )}
-                        </Button>
-                      </td>
-                    </tr>
-                    {expanded.has(row.id) ? (
-                      <tr key={`${row.id}-diff`} className="border-b border-border bg-surface">
-                        <td colSpan={6} className="px-4 py-3">
-                          <DiffView before={row.beforeData} after={row.afterData} />
-                        </td>
-                      </tr>
-                    ) : null}
-                  </>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <ul className="flex flex-col gap-3 lg:hidden">
-            {rows.map((row) => (
-              <li key={row.id}>
-                <Card className="py-0">
-                  <CardContent className="flex flex-col gap-2 px-4 py-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="truncate font-medium text-text">
-                          {row.actor?.name ?? messages.adminAudit.system}
-                        </p>
-                        <p className="text-caption text-text-muted">
-                          {formatDateBn(new Date(row.createdAt))}
-                          {row.actor ? ` · ${roleLabel(row.actor.role)}` : ""}
-                        </p>
-                      </div>
-                      <Badge variant="neutral">
-                        <span lang="en" className="font-latin">
-                          {row.action}
-                        </span>
-                      </Badge>
-                    </div>
-                    <p lang="en" className="font-latin text-caption text-text-muted">
-                      {row.entityType}#{row.entityId}
-                      {row.ipPrefix ? ` · ${row.ipPrefix}` : ""}
-                    </p>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="self-start"
-                      onClick={() => toggleExpanded(row.id)}
-                      aria-expanded={expanded.has(row.id)}
-                    >
-                      {expanded.has(row.id) ? (
-                        <ChevronUp aria-hidden="true" />
-                      ) : (
-                        <ChevronDown aria-hidden="true" />
-                      )}
-                      {expanded.has(row.id)
-                        ? messages.adminAudit.collapse
-                        : messages.adminAudit.expand}
-                    </Button>
-                    {expanded.has(row.id) ? (
-                      <DiffView before={row.beforeData} after={row.afterData} />
-                    ) : null}
-                  </CardContent>
-                </Card>
-              </li>
-            ))}
-          </ul>
+          <DataTable
+            columns={columns}
+            data={rows}
+            getRowId={(row) => row.id}
+            renderExpanded={(row) => <DiffView before={row.beforeData} after={row.afterData} />}
+            mobileCard={mobileCard}
+            emptyState={
+              <EmptyState
+                icon={<ScrollText aria-hidden="true" />}
+                title={messages.adminAudit.emptyTitle}
+                description={messages.adminAudit.emptyHint}
+              />
+            }
+          />
 
           <Pagination page={page} totalPages={totalPages} buildHref={buildHref} />
         </>

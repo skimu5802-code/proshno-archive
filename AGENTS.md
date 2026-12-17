@@ -11,7 +11,7 @@ At the start of every task, read:
 - `docs/DATABASE.md` and `db/0001_init.sql` — PostgreSQL 16+ schema (SQL is source of truth; Prisma mirrors it)
 - `docs/DESIGN.md` — required for any UI, styling, layout, or copy work (mobile-first 360 px)
 
-If any request conflicts with these docs or a requirement is unclear, **stop and ask one precise question** instead of guessing. Do not add libraries, alter the schema, or change the folder structure without owner approval.
+If any request conflicts with these docs or a requirement is unclear, **stop and ask one precise question** instead of guessing.
 
 ## Architecture & Code Rules
 

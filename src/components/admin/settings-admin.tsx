@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, X } from "lucide-react";
+import { Check, Save, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -221,6 +221,7 @@ export function SettingsAdmin() {
               loading={generalBusy}
               className="self-start"
             >
+              <Save aria-hidden="true" />
               {messages.adminSettings.save}
             </Button>
           ) : null}
@@ -288,6 +289,7 @@ export function SettingsAdmin() {
           <UpdatedText value={view.download.updatedAt} />
           {downloadDirty ? (
             <Button type="button" onClick={() => setConfirmOpen(true)} className="self-start">
+              <Save aria-hidden="true" />
               {messages.adminSettings.save}
             </Button>
           ) : null}
@@ -358,9 +360,11 @@ export function SettingsAdmin() {
               onClick={() => setConfirmOpen(false)}
               disabled={downloadBusy}
             >
+              <X aria-hidden="true" />
               {messages.adminSettings.cancel}
             </Button>
             <Button type="button" onClick={() => void saveDownload()} loading={downloadBusy}>
+              <Save aria-hidden="true" />
               {messages.adminSettings.confirmSave}
             </Button>
           </DialogFooter>

@@ -41,7 +41,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { EmptyState } from "@/components/shared/empty-state";
+import { DataTable } from "@/components/shared/data-table";
+import type { ColumnDef } from "@tanstack/react-table";
 import { Pagination } from "@/components/shared/pagination";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { getJson, patchJson, postJson } from "@/lib/api-client";
@@ -277,10 +278,203 @@ export function UsersAdmin() {
           : messages.adminUsers.confirmRevokeBody
     : "";
 
+  const columns: ColumnDef<UserRow>[] = [
+    {
+      id: "nameEmail",
+      header: messages.adminUsers.nameEmail,
+      accessorFn: (u) => `${u.name} ${u.email}`,
+      cell: ({ row }) => {
+        const u = row.original;
+        return (
+          <div>
+            <span className="font-medium text-text">{u.name}</span>
+            <span lang="en" className="block font-latin text-caption text-text-muted">
+              {u.email}
+            </span>
+            {!u.isActive ? (
+              <Badge variant="danger" className="mt-1">
+                <Ban aria-hidden="true" className="size-3" />
+                {messages.adminUsers.activeNo}
+              </Badge>
+            ) : null}
+          </div>
+        );
+      },
+    },
+    {
+      accessorKey: "role",
+      header: messages.adminUsers.role,
+      cell: ({ row }) => (
+        <Badge variant={roleVariant(row.original.role)}>{roleLabel(row.original.role)}</Badge>
+      ),
+    },
+    {
+      id: "verified",
+      header: messages.adminUsers.emailVerified,
+      cell: ({ row }) =>
+        row.original.emailVerified ? (
+          <span className="inline-flex items-center gap-1 text-success">
+            <Check aria-hidden="true" className="size-4" />
+            <span className="sr-only">{messages.adminUsers.verifiedBadge}</span>
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1 text-danger">
+            <X aria-hidden="true" className="size-4" />
+            <span className="sr-only">{messages.adminUsers.unverifiedBadge}</span>
+          </span>
+        ),
+    },
+    {
+      id: "twoFactor",
+      header: messages.adminUsers.twoFactor,
+      cell: ({ row }) => {
+        const u = row.original;
+        if (u.role === "super_admin" || u.role === "content_manager") {
+          return u.hasTwoFactor ? (
+            <span className="inline-flex items-center gap-1 text-success">
+              <ShieldCheck aria-hidden="true" className="size-4" />
+              {messages.adminUsers.twoFactorOn}
+            </span>
+          ) : (
+            <span className="text-text-muted">{messages.adminUsers.twoFactorOff}</span>
+          );
+        }
+        return "—";
+      },
+    },
+    {
+      accessorKey: "lastLoginAt",
+      header: messages.adminUsers.lastLogin,
+      cell: ({ row }) => (
+        <span className="text-text-muted">
+          {row.original.lastLoginAt
+            ? formatDateBn(new Date(row.original.lastLoginAt))
+            : messages.adminUsers.neverLoggedIn}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "downloadsToday",
+      header: messages.adminUsers.downloadsToday,
+      cell: ({ row }) => (
+        <span className="tabular-nums">{formatNumberBn(row.original.downloadsToday)}</span>
+      ),
+    },
+    {
+      id: "actions",
+      header: "",
+      cell: ({ row }) => {
+        const user = row.original;
+        if (isSuperAdmin(user)) {
+          return <span className="text-caption text-text-muted">{messages.adminUsers.superAdminReadOnly}</span>;
+        }
+        return (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button type="button" variant="ghost" size="icon" aria-label={messages.adminUsers.actions}>
+                <ChevronDown aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => void openDetail(user)}>
+                <Eye aria-hidden="true" />
+                {messages.adminUsers.details}
+              </DropdownMenuItem>
+              {user.isActive ? (
+                <DropdownMenuItem onSelect={() => setConfirm({ kind: "block", user })}>
+                  <Ban aria-hidden="true" />
+                  {messages.adminUsers.block}
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem onSelect={() => setConfirm({ kind: "unblock", user })}>
+                  <Check aria-hidden="true" />
+                  {messages.adminUsers.unblock}
+                </DropdownMenuItem>
+              )}
+              {user.role === "student" ? (
+                <DropdownMenuItem
+                  onSelect={() => setConfirm({ kind: "role", user, role: "content_manager" })}
+                >
+                  <UserCog aria-hidden="true" />
+                  {messages.adminUsers.makeManager}
+                </DropdownMenuItem>
+              ) : null}
+              {user.role === "content_manager" ? (
+                <DropdownMenuItem
+                  onSelect={() => setConfirm({ kind: "role", user, role: "student" })}
+                >
+                  <UserRound aria-hidden="true" />
+                  {messages.adminUsers.makeStudent}
+                </DropdownMenuItem>
+              ) : null}
+              <DropdownMenuItem onSelect={() => setConfirm({ kind: "revoke", user })}>
+                <KeyRound aria-hidden="true" />
+                {messages.adminUsers.revokeSessions}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        );
+      },
+    },
+  ];
+
+  const mobileCard = (user: UserRow) => (
+    <Card className="py-0">
+      <CardContent className="flex flex-col gap-2 px-4 py-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="truncate font-medium text-text">{user.name}</p>
+            <p lang="en" className="truncate font-latin text-caption text-text-muted">
+              {user.email}
+            </p>
+          </div>
+          <Badge variant={roleVariant(user.role)}>{roleLabel(user.role)}</Badge>
+        </div>
+        <p className="text-caption text-text-muted">
+          {user.emailVerified ? messages.adminUsers.verifiedBadge : messages.adminUsers.unverifiedBadge}
+          {" · "}
+          {user.lastLoginAt ? formatDateBn(new Date(user.lastLoginAt)) : messages.adminUsers.neverLoggedIn}
+          {" · "}
+          {formatNumberBn(user.downloadsToday)} {messages.adminUsers.downloadsToday}
+        </p>
+        {!isSuperAdmin(user) ? (
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="secondary" size="sm" onClick={() => void openDetail(user)}>
+              <Eye aria-hidden="true" />
+              {messages.adminUsers.details}
+            </Button>
+            {user.isActive ? (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => setConfirm({ kind: "block", user })}
+              >
+                <Ban aria-hidden="true" />
+                {messages.adminUsers.block}
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => setConfirm({ kind: "unblock", user })}
+              >
+                <Check aria-hidden="true" />
+                {messages.adminUsers.unblock}
+              </Button>
+            )}
+          </div>
+        ) : (
+          <p className="text-caption text-text-muted">{messages.adminUsers.superAdminReadOnly}</p>
+        )}
+      </CardContent>
+    </Card>
+  );
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-h3 font-semibold text-text">{messages.adminUsers.title}</h3>
         <Button type="button" onClick={() => setManagerOpen(true)}>
           <UserCog aria-hidden="true" />
           {messages.adminUsers.newManager}
@@ -365,228 +559,19 @@ export function UsersAdmin() {
         />
       ) : (
         <>
-          <div className="hidden overflow-x-auto rounded-card border border-border bg-bg lg:block">
-            <table className="w-full text-left text-small">
-              <thead>
-                <tr className="border-b border-border text-text-muted">
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    {messages.adminUsers.nameEmail}
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    {messages.adminUsers.role}
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    {messages.adminUsers.emailVerified}
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    {messages.adminUsers.twoFactor}
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    {messages.adminUsers.lastLogin}
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    {messages.adminUsers.downloadsToday}
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    <span className="sr-only">{messages.adminUsers.actions}</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((user) => (
-                  <tr
-                    key={user.id}
-                    className="border-b border-border last:border-b-0 hover:bg-surface"
-                  >
-                    <td className="px-4 py-3">
-                      <span className="font-medium text-text">{user.name}</span>
-                      <span lang="en" className="block font-latin text-caption text-text-muted">
-                        {user.email}
-                      </span>
-                      {!user.isActive ? (
-                        <Badge variant="danger" className="mt-1">
-                          <Ban aria-hidden="true" className="size-3" />
-                          {messages.adminUsers.activeNo}
-                        </Badge>
-                      ) : null}
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge variant={roleVariant(user.role)}>{roleLabel(user.role)}</Badge>
-                    </td>
-                    <td className="px-4 py-3">
-                      {user.emailVerified ? (
-                        <span className="inline-flex items-center gap-1 text-success">
-                          <Check aria-hidden="true" className="size-4" />
-                          <span className="sr-only">{messages.adminUsers.verifiedBadge}</span>
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-danger">
-                          <X aria-hidden="true" className="size-4" />
-                          <span className="sr-only">{messages.adminUsers.unverifiedBadge}</span>
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">
-                      {user.role === "super_admin" || user.role === "content_manager" ? (
-                        user.hasTwoFactor ? (
-                          <span className="inline-flex items-center gap-1 text-success">
-                            <ShieldCheck aria-hidden="true" className="size-4" />
-                            {messages.adminUsers.twoFactorOn}
-                          </span>
-                        ) : (
-                          <span className="text-text-muted">
-                            {messages.adminUsers.twoFactorOff}
-                          </span>
-                        )
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-text-muted">
-                      {user.lastLoginAt
-                        ? formatDateBn(new Date(user.lastLoginAt))
-                        : messages.adminUsers.neverLoggedIn}
-                    </td>
-                    <td className="px-4 py-3 tabular-nums">
-                      {formatNumberBn(user.downloadsToday)}
-                    </td>
-                    <td className="px-4 py-3">
-                      {isSuperAdmin(user) ? (
-                        <span className="text-caption text-text-muted">
-                          {messages.adminUsers.superAdminReadOnly}
-                        </span>
-                      ) : (
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              aria-label={messages.adminUsers.actions}
-                            >
-                              <ChevronDown aria-hidden="true" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem onSelect={() => void openDetail(user)}>
-                              <Eye aria-hidden="true" />
-                              {messages.adminUsers.details}
-                            </DropdownMenuItem>
-                            {user.isActive ? (
-                              <DropdownMenuItem
-                                onSelect={() => setConfirm({ kind: "block", user })}
-                              >
-                                <Ban aria-hidden="true" />
-                                {messages.adminUsers.block}
-                              </DropdownMenuItem>
-                            ) : (
-                              <DropdownMenuItem
-                                onSelect={() => setConfirm({ kind: "unblock", user })}
-                              >
-                                <Check aria-hidden="true" />
-                                {messages.adminUsers.unblock}
-                              </DropdownMenuItem>
-                            )}
-                            {user.role === "student" ? (
-                              <DropdownMenuItem
-                                onSelect={() =>
-                                  setConfirm({ kind: "role", user, role: "content_manager" })
-                                }
-                              >
-                                <UserCog aria-hidden="true" />
-                                {messages.adminUsers.makeManager}
-                              </DropdownMenuItem>
-                            ) : null}
-                            {user.role === "content_manager" ? (
-                              <DropdownMenuItem
-                                onSelect={() => setConfirm({ kind: "role", user, role: "student" })}
-                              >
-                                <UserRound aria-hidden="true" />
-                                {messages.adminUsers.makeStudent}
-                              </DropdownMenuItem>
-                            ) : null}
-                            <DropdownMenuItem onSelect={() => setConfirm({ kind: "revoke", user })}>
-                              <KeyRound aria-hidden="true" />
-                              {messages.adminUsers.revokeSessions}
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <ul className="flex flex-col gap-3 lg:hidden">
-            {rows.map((user) => (
-              <li key={user.id}>
-                <Card className="py-0">
-                  <CardContent className="flex flex-col gap-2 px-4 py-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="truncate font-medium text-text">{user.name}</p>
-                        <p lang="en" className="truncate font-latin text-caption text-text-muted">
-                          {user.email}
-                        </p>
-                      </div>
-                      <Badge variant={roleVariant(user.role)}>{roleLabel(user.role)}</Badge>
-                    </div>
-                    <p className="text-caption text-text-muted">
-                      {user.emailVerified
-                        ? messages.adminUsers.verifiedBadge
-                        : messages.adminUsers.unverifiedBadge}
-                      {" · "}
-                      {user.lastLoginAt
-                        ? formatDateBn(new Date(user.lastLoginAt))
-                        : messages.adminUsers.neverLoggedIn}
-                      {" · "}
-                      {formatNumberBn(user.downloadsToday)} {messages.adminUsers.downloadsToday}
-                    </p>
-                    {!isSuperAdmin(user) ? (
-                      <div className="flex flex-wrap gap-2">
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => void openDetail(user)}
-                        >
-                          <Eye aria-hidden="true" />
-                          {messages.adminUsers.details}
-                        </Button>
-                        {user.isActive ? (
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => setConfirm({ kind: "block", user })}
-                          >
-                            <Ban aria-hidden="true" />
-                            {messages.adminUsers.block}
-                          </Button>
-                        ) : (
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => setConfirm({ kind: "unblock", user })}
-                          >
-                            <Check aria-hidden="true" />
-                            {messages.adminUsers.unblock}
-                          </Button>
-                        )}
-                      </div>
-                    ) : (
-                      <p className="text-caption text-text-muted">
-                        {messages.adminUsers.superAdminReadOnly}
-                      </p>
-                    )}
-                  </CardContent>
-                </Card>
-              </li>
-            ))}
-          </ul>
+          <DataTable
+            columns={columns}
+            data={rows}
+            getRowId={(row) => row.id}
+            mobileCard={mobileCard}
+            emptyState={
+              <EmptyState
+                icon={<Users aria-hidden="true" />}
+                title={messages.adminUsers.emptyTitle}
+                description={messages.adminUsers.emptyHint}
+              />
+            }
+          />
 
           <Pagination page={page} totalPages={totalPages} buildHref={buildHref} />
         </>

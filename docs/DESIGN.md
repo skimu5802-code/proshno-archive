@@ -63,13 +63,13 @@ Status badges: draft (gray) · in review (warning) · published (success) · rej
 
 | Level   | Size / line-height   | Weight        |
 | ------- | -------------------- | ------------- |
-| Display | 32/40 (28 on mobile) | 700           |
-| H1      | 24/32                | 700           |
-| H2      | 20/28                | 700           |
-| H3      | 18/26                | 500           |
-| Body    | 16/27                | 400           |
-| Small   | 14/22                | 400           |
-| Caption | 12/18                | 400 (minimum) |
+| Display | 34/40 (30 on mobile) | 700           |
+| H1      | 26/32                | 700           |
+| H2      | 22/28                | 700           |
+| H3      | 20/26                | 500           |
+| Body    | 18/27                | 400           |
+| Small   | 16/22                | 400           |
+| Caption | 14/18                | 400 (minimum) |
 
 ## 5. Layout and shape
 
