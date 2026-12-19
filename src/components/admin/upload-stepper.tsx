@@ -101,6 +101,24 @@ function suggestedSession(year: number): string {
   return `${short}-${next}`;
 }
 
+// Mirrors ck_exams_year in db/0001_init.sql and examInputSchema in validators/question.ts.
+const MIN_EXAM_YEAR = 1990;
+const CURRENT_EXAM_YEAR = new Date().getFullYear();
+
+/** Recent years first; years already used in the DB are kept even if older. */
+function examYearOptions(recent: ExamOption[]): number[] {
+  const years = new Set<number>();
+  for (let year = CURRENT_EXAM_YEAR; year >= Math.max(MIN_EXAM_YEAR, CURRENT_EXAM_YEAR - 29); year--) {
+    years.add(year);
+  }
+  for (const exam of recent) {
+    if (exam.examYear >= MIN_EXAM_YEAR && exam.examYear <= CURRENT_EXAM_YEAR) {
+      years.add(exam.examYear);
+    }
+  }
+  return [...years].sort((a, b) => b - a);
+}
+
 const CHECK_LABEL: Record<FileCheck["id"], string> = {
   type: messages.adminUpload.checkType,
   size: messages.adminUpload.checkSize,
@@ -142,8 +160,9 @@ export function UploadStepper({
   );
   const [creatingCourse, setCreatingCourse] = useState(false);
 
-  const [examYear, setExamYear] = useState(String(new Date().getFullYear()));
-  const [sessionLabel, setSessionLabel] = useState(suggestedSession(new Date().getFullYear()));
+  const [examYear, setExamYear] = useState(String(CURRENT_EXAM_YEAR));
+  const [sessionLabel, setSessionLabel] = useState(suggestedSession(CURRENT_EXAM_YEAR));
+  const [sessionEdited, setSessionEdited] = useState(false);
   const [kind, setKind] = useState<ExamKind>("regular");
   const [variant, setVariant] = useState("");
   const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -203,6 +222,7 @@ export function UploadStepper({
       });
       setExamYear(String(loaded.exams.examYear));
       setSessionLabel(loaded.exams.sessionLabel ?? "");
+      setSessionEdited(Boolean(loaded.exams.sessionLabel));
       setKind(loaded.exams.kind);
       setVariant(loaded.variant);
       const nextFiles: Partial<Record<FileFormat, AttachedFile>> = {};
@@ -252,9 +272,11 @@ export function UploadStepper({
     };
   }, [newCourseForm.code, courseSheetOpen]);
 
+  const examYears = useMemo(() => examYearOptions(recentExams), [recentExams]);
+
   const examPayload = useMemo(
     () => ({
-      examYear: Number(examYear) || new Date().getFullYear(),
+      examYear: Number(examYear) || CURRENT_EXAM_YEAR,
       sessionLabel: sessionLabel.trim() || null,
       kind,
     }),
@@ -482,8 +504,9 @@ export function UploadStepper({
     if (!keepPrefilled) {
       setSelectedCourse(null);
       setCourseSearch("");
-      setExamYear(String(new Date().getFullYear()));
-      setSessionLabel(suggestedSession(new Date().getFullYear()));
+      setExamYear(String(CURRENT_EXAM_YEAR));
+      setSessionLabel(suggestedSession(CURRENT_EXAM_YEAR));
+      setSessionEdited(false);
       setKind("regular");
       setVariant("");
     }
@@ -676,25 +699,21 @@ export function UploadStepper({
                 <div className="flex flex-col gap-1">
                   <Label htmlFor="exam-year">{messages.adminUpload.examYear}</Label>
                   <Select
-                    value={examYear || "none"}
+                    value={examYear}
                     onValueChange={(value) => {
-                      setExamYear(value === "none" ? "" : value);
-                      if (value !== "none") {
-                        setSessionLabel((prev) => prev || suggestedSession(Number(value)));
-                      }
+                      setExamYear(value);
+                      if (!sessionEdited) setSessionLabel(suggestedSession(Number(value)));
                     }}
                   >
                     <SelectTrigger id="exam-year" className="w-full sm:w-64">
                       <SelectValue placeholder={messages.adminUpload.examYear} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="none">{messages.adminUpload.examYear}</SelectItem>
-                      {recentExams.map((exam) => (
-                        <SelectItem key={exam.id} value={String(exam.examYear)}>
+                      {examYears.map((year) => (
+                        <SelectItem key={year} value={String(year)}>
                           <span lang="en" className="font-latin tabular-nums">
-                            {exam.examYear}
+                            {year}
                           </span>
-                          {exam.sessionLabel ? ` (${exam.sessionLabel})` : ""}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -707,14 +726,17 @@ export function UploadStepper({
                     lang="en"
                     placeholder="2023-24"
                     value={sessionLabel}
-                    onChange={(e) => setSessionLabel(e.target.value)}
+                    onChange={(e) => {
+                      setSessionLabel(e.target.value);
+                      setSessionEdited(true);
+                    }}
                     className="font-latin tabular-nums sm:w-64"
                   />
                   <p className="text-caption text-text-muted">{messages.adminUpload.sessionHint}</p>
                 </div>
                 <fieldset className="flex flex-col gap-2">
                   <legend className="text-small font-medium text-text">
-                    {messages.adminUpload.stepExam}
+                    {messages.adminUpload.examKind}
                   </legend>
                   <div className="grid gap-2 sm:grid-cols-3">
                     {(

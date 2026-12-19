@@ -112,7 +112,7 @@ export function MonthlyQuestionsChart({
             <Tooltip
               contentStyle={tooltipStyle}
               cursor={{ fill: "var(--surface-2)" }}
-              formatter={(value: number | string) => formatCountBn(Number(value))}
+              formatter={(value) => formatCountBn(Number(value ?? 0))}
             />
             <Bar dataKey="value" fill="var(--primary)" radius={[4, 4, 0, 0]} animationDuration={400} isAnimationActive={!reduceMotion} />
           </BarChart>
@@ -158,7 +158,7 @@ export function DownloadsTrendChart({
             />
             <Tooltip
               contentStyle={tooltipStyle}
-              formatter={(value: number | string) => formatCountBn(Number(value))}
+              formatter={(value) => formatCountBn(Number(value ?? 0))}
             />
             <Line
               type="monotone"
@@ -216,7 +216,7 @@ export function QuestionStatusChart({
               </Pie>
               <Tooltip
                 contentStyle={tooltipStyle}
-                formatter={(value: number | string) => formatCountBn(Number(value))}
+                formatter={(value) => formatCountBn(Number(value ?? 0))}
               />
             </PieChart>
           </ResponsiveContainer>

@@ -39,7 +39,8 @@ export function DataTable<TData>({
 
   const toggleExpanded = React.useCallback((id: string) => {
     setExpanded((prev) => {
-      const next = { ...prev };
+      const next: Record<string, boolean> =
+        typeof prev === "object" && prev !== null ? { ...prev } : {};
       if (next[id]) {
         delete next[id];
       } else {
@@ -137,7 +138,7 @@ export function DataTable<TData>({
                       </td>
                     ))}
                   </tr>
-                  {renderExpanded && expanded[row.id] ? (
+                  {renderExpanded && typeof expanded === "object" && expanded[row.id] ? (
                     <tr className="border-b border-border bg-surface">
                       <td colSpan={columns.length} className="px-3 py-3">
                         {renderExpanded(row.original)}
@@ -153,5 +154,3 @@ export function DataTable<TData>({
     </div>
   );
 }
-
-export { ChevronDown, ChevronUp };

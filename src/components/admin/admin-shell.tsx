@@ -28,7 +28,6 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { LogoutButton } from "@/components/account/logout-button";
-import { AdminCommandPalette } from "@/components/admin/admin-command-palette";
 import { AdminQuickSearch } from "@/components/admin/admin-quick-search";
 import {
   getAdminNavGroups,
@@ -358,8 +357,7 @@ export function AdminShell({
               <LogoMark className="size-7" />
             </Link>
             <h1 className="min-w-0 flex-1 truncate text-h3 font-bold">{currentTitle}</h1>
-            <AdminQuickSearch />
-            <AdminCommandPalette groups={groups} />
+            <AdminQuickSearch groups={groups} />
             <ThemeToggle />
             <AvatarMenu user={user} />
           </header>

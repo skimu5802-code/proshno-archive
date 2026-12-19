@@ -1,15 +1,15 @@
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { OfferingsAdmin, OfferingsSkeleton } from "@/components/admin/offerings-admin";
-import { messages } from "@/lib/messages";
+import { CoursesAdmin, CoursesSkeleton } from "@/components/admin/courses-admin";
 import { markRequestTime } from "@/lib/request-time";
-import { ForbiddenError, UnauthorizedError } from "@/server/errors/app-error";
+import { UnauthorizedError } from "@/server/errors/app-error";
 import { requireAdminAreaSession } from "@/server/services/auth-service";
 
 export const metadata = { robots: { index: false, follow: false } };
+export const instant = false;
 
-async function OfferingsPageContent() {
+async function CourseDetailPageContent({ id }: { id: string }) {
   markRequestTime();
   const token = (await cookies()).get("session")?.value;
 
@@ -18,23 +18,26 @@ async function OfferingsPageContent() {
     session = await requireAdminAreaSession(token);
   } catch (error) {
     if (error instanceof UnauthorizedError) {
-      redirect("/login?next=/admin/offerings");
+      redirect(`/login?next=/admin/courses/${id}`);
     }
     throw error;
   }
 
-  if (session.user.role !== "super_admin") {
-    throw new ForbiddenError(messages.errors.forbidden);
-  }
-
-  return <OfferingsAdmin />;
+  return (
+    <CoursesAdmin readOnly={session.user.role !== "super_admin"} mode="page" courseId={id} />
+  );
 }
 
-export default function AdminOfferingsPage() {
+export default async function AdminCourseDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
   return (
     <div className="flex flex-col gap-4">
-      <Suspense fallback={<OfferingsSkeleton />}>
-        <OfferingsPageContent />
+      <Suspense fallback={<CoursesSkeleton />}>
+        <CourseDetailPageContent id={id} />
       </Suspense>
     </div>
   );

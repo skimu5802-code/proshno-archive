@@ -1,0 +1,38 @@
+import { Suspense } from "react";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { CoursesAdmin, CoursesSkeleton } from "@/components/admin/courses-admin";
+import { markRequestTime } from "@/lib/request-time";
+import { UnauthorizedError } from "@/server/errors/app-error";
+import { requireAdminAreaSession } from "@/server/services/auth-service";
+
+export const metadata = { robots: { index: false, follow: false } };
+
+async function NewCoursePageContent() {
+  markRequestTime();
+  const token = (await cookies()).get("session")?.value;
+
+  let session;
+  try {
+    session = await requireAdminAreaSession(token);
+  } catch (error) {
+    if (error instanceof UnauthorizedError) {
+      redirect("/login?next=/admin/courses/new");
+    }
+    throw error;
+  }
+
+  return (
+    <CoursesAdmin readOnly={session.user.role !== "super_admin"} mode="page" />
+  );
+}
+
+export default function AdminNewCoursePage() {
+  return (
+    <div className="flex flex-col gap-4">
+      <Suspense fallback={<CoursesSkeleton />}>
+        <NewCoursePageContent />
+      </Suspense>
+    </div>
+  );
+}

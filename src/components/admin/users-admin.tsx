@@ -42,6 +42,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DataTable } from "@/components/shared/data-table";
+import { EmptyState } from "@/components/shared/empty-state";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Pagination } from "@/components/shared/pagination";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";

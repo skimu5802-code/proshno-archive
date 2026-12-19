@@ -94,12 +94,6 @@ export function getAdminNavGroups(
           icon: FolderTree,
         },
         {
-          key: "offerings",
-          label: messages.adminNav.offerings,
-          href: "/admin/offerings",
-          icon: ScrollText,
-        },
-        {
           key: "imports",
           label: messages.adminNav.imports,
           href: "/admin/imports",

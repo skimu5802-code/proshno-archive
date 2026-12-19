@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { BookOpen, MoreHorizontal, Pencil, Plus, Save, Search, Trash2, X } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, MoreHorizontal, Pencil, Plus, Save, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,16 +27,16 @@ import {
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/shared/pagination";
 import { deleteJson, getJson, patchJson, postJson } from "@/lib/api-client";
+import { cn } from "@/lib/utils";
 import { normalizeCourseCode } from "@/lib/course-code";
 import { messages } from "@/lib/messages";
 
@@ -97,7 +97,15 @@ function uniqueDepartments(row: CourseRow): DepartmentOption[] {
   return [...seen.values()];
 }
 
-export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
+export function CoursesAdmin({
+  readOnly,
+  mode = "list",
+  courseId,
+}: {
+  readOnly: boolean;
+  mode?: "list" | "page";
+  courseId?: string;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -108,6 +116,8 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
   const programId = searchParams.get("programId") ?? "";
   const academicYear = searchParams.get("academicYear") ?? "";
   const noOfferings = searchParams.get("noOfferings") === "1";
+  const editId = mode === "page" ? (courseId ?? null) : searchParams.get("edit");
+  const isNew = mode === "page" ? !courseId : searchParams.get("new") === "1";
 
   const [rows, setRows] = useState<CourseRow[]>([]);
   const [total, setTotal] = useState(0);
@@ -118,6 +128,7 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
   const [searchInput, setSearchInput] = useState(search);
 
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [step, setStep] = useState<1 | 2>(1);
   const [editing, setEditing] = useState<CourseRow | null>(null);
   const [form, setForm] = useState({ code: "", nameBn: "", nameEn: "", credit: "" });
   const [duplicate, setDuplicate] = useState<{ id: string; code: string } | null>(null);
@@ -168,31 +179,41 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const params = new URLSearchParams({
-      search,
-      page: String(page),
-      pageSize: String(PAGE_SIZE),
-    });
-    if (departmentId) params.set("departmentId", departmentId);
-    if (programId) params.set("programId", programId);
-    if (academicYear) params.set("academicYear", academicYear);
-    if (noOfferings) params.set("noOfferings", "1");
+    if (mode === "list") {
+      const params = new URLSearchParams({
+        search,
+        page: String(page),
+        pageSize: String(PAGE_SIZE),
+      });
+      if (departmentId) params.set("departmentId", departmentId);
+      if (programId) params.set("programId", programId);
+      if (academicYear) params.set("academicYear", academicYear);
+      if (noOfferings) params.set("noOfferings", "1");
 
-    const [listResult, programResult, departmentResult] = await Promise.all([
-      getJson<CourseListResult>(`/api/v1/admin/courses?${params.toString()}`),
-      getJson<Program[]>("/api/v1/admin/programs"),
-      getJson<DepartmentOption[]>("/api/v1/admin/active-departments"),
-    ]);
-    setLoading(false);
-    if (!listResult.ok || !listResult.data) {
-      setError(listResult.error?.message ?? messages.errors.internal);
-      return;
+      const [listResult, programResult, departmentResult] = await Promise.all([
+        getJson<CourseListResult>(`/api/v1/admin/courses?${params.toString()}`),
+        getJson<Program[]>("/api/v1/admin/programs"),
+        getJson<DepartmentOption[]>("/api/v1/admin/active-departments"),
+      ]);
+      setLoading(false);
+      if (!listResult.ok || !listResult.data) {
+        setError(listResult.error?.message ?? messages.errors.internal);
+        return;
+      }
+      setRows(listResult.data.rows);
+      setTotal(listResult.data.total);
+      if (programResult.ok && programResult.data) setPrograms(programResult.data);
+      if (departmentResult.ok && departmentResult.data) setDepartments(departmentResult.data);
+    } else {
+      const [programResult, departmentResult] = await Promise.all([
+        getJson<Program[]>("/api/v1/admin/programs"),
+        getJson<DepartmentOption[]>("/api/v1/admin/active-departments"),
+      ]);
+      setLoading(false);
+      if (programResult.ok && programResult.data) setPrograms(programResult.data);
+      if (departmentResult.ok && departmentResult.data) setDepartments(departmentResult.data);
     }
-    setRows(listResult.data.rows);
-    setTotal(listResult.data.total);
-    if (programResult.ok && programResult.data) setPrograms(programResult.data);
-    if (departmentResult.ok && departmentResult.data) setDepartments(departmentResult.data);
-  }, [search, page, departmentId, programId, academicYear, noOfferings]);
+  }, [mode, search, page, departmentId, programId, academicYear, noOfferings]);
 
   useEffect(() => {
     let cancelled = false;
@@ -266,55 +287,6 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
     };
   }, [form.code, sheetOpen, editing, readOnly]);
 
-  const openCreate = (): void => {
-    setEditing(null);
-    setForm({ code: "", nameBn: "", nameEn: "", credit: "" });
-    setDuplicate(null);
-    setOfferings([]);
-    setOfferingForm({
-      departmentId: "",
-      programId: "",
-      academicYear: "1",
-      semester: "",
-      syllabusSession: "",
-      courseType: "core",
-      allDepartments: false,
-    });
-    setEditingOfferingId(null);
-    setFormError(null);
-    setOfferingError(null);
-    setSheetOpen(true);
-  };
-
-  const openEdit = async (row: CourseRow): Promise<void> => {
-    setEditing(row);
-    setForm({
-      code: row.code,
-      nameBn: row.nameBn ?? "",
-      nameEn: row.nameEn ?? "",
-      credit: row.credit ?? "",
-    });
-    setDuplicate(null);
-    setOfferings([]);
-    setOfferingForm({
-      departmentId: "",
-      programId: "",
-      academicYear: "1",
-      semester: "",
-      syllabusSession: "",
-      courseType: "core",
-      allDepartments: false,
-    });
-    setEditingOfferingId(null);
-    setFormError(null);
-    setOfferingError(null);
-    setSheetOpen(true);
-
-    const result = await getJson<OfferingRow[]>(`/api/v1/admin/courses/${row.id}/offerings`);
-    if (result.ok && result.data) {
-      setOfferings(result.data);
-    }
-  };
 
   const onSaveCourse = async (): Promise<void> => {
     if (duplicate) {
@@ -344,10 +316,17 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
     }
     const wasCreating = editing === null;
     toast.success(wasCreating ? messages.adminCourses.created : messages.adminCourses.updated);
-    await load();
-    if (wasCreating && result.data) {
+    if (result.data) {
       setEditing(result.data);
       await refreshOfferings(result.data.id);
+      setStep(2);
+      if (wasCreating && mode === "page") {
+        // The detail route is a different page, so it remounts. Carry the step
+        // in the URL; otherwise the edit effect would drop the user back on step 1.
+        router.replace(`/admin/courses/${result.data.id}?step=2`);
+      }
+    } else {
+      await load();
     }
   };
 
@@ -357,6 +336,44 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
       setOfferings(result.data);
     }
   };
+
+  // Routing-based open: ?new=1 or ?edit=<id>
+  useEffect(() => {
+    if (readOnly || !isNew || sheetOpen) return;
+    setEditing(null);
+    setForm({ code: "", nameBn: "", nameEn: "", credit: "" });
+    setDuplicate(null);
+    setFormError(null);
+    setOfferings([]);
+    setEditingOfferingId(null);
+    setStep(1);
+    setSheetOpen(true);
+  }, [isNew, readOnly]);
+
+  useEffect(() => {
+    if (readOnly || !editId || sheetOpen) return;
+    let cancelled = false;
+    void (async () => {
+      const result = await getJson<CourseRow>(`/api/v1/admin/courses/${editId}`);
+      if (cancelled || !result.ok || !result.data) return;
+      setEditing(result.data);
+      setForm({
+        code: result.data.code,
+        nameBn: result.data.nameBn ?? "",
+        nameEn: result.data.nameEn ?? "",
+        credit: result.data.credit != null ? String(result.data.credit) : "",
+      });
+      setDuplicate(null);
+      setFormError(null);
+      // Coming from "new" after a successful save: open straight on offerings.
+      setStep(searchParams.get("step") === "2" ? 2 : 1);
+      setSheetOpen(true);
+      await refreshOfferings(result.data.id);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [editId, readOnly, searchParams]);
 
   const onSaveOffering = async (): Promise<void> => {
     if (!editing) return;
@@ -416,7 +433,7 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
       allDepartments: false,
     });
     await refreshOfferings(editing.id);
-    await load();
+    if (mode === "list") await load();
   };
 
   const startEditOffering = (offering: OfferingRow): void => {
@@ -458,7 +475,7 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
       });
     }
     await refreshOfferings(editing.id);
-    await load();
+    if (mode === "list") await load();
   };
 
   const onConfirmDeleteCourse = async (): Promise<void> => {
@@ -476,7 +493,11 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
     if (sheetOpen && editing?.id === confirmDeleteCourse.id) {
       setSheetOpen(false);
     }
-    await load();
+    if (mode === "page") {
+      router.push("/admin/courses");
+    } else {
+      await load();
+    }
   };
 
   const yearLabel = (year: number): string =>
@@ -486,6 +507,488 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
       messages.adminOfferings.year3,
       messages.adminOfferings.year4,
     ][year - 1] ?? String(year);
+
+  const editorInner = (
+    <>
+      <Tabs
+        value={step === 1 ? "info" : "offerings"}
+        onValueChange={(value) => {
+          if (value === "offerings" && !editing) return;
+          setStep(value === "info" ? 1 : 2);
+        }}
+        className="flex min-h-0 flex-1 flex-col"
+      >
+        <ol
+          className="mb-3 flex items-start justify-center gap-1 sm:gap-2"
+          aria-label={messages.adminCourses.tabInfo}
+        >
+          {[
+            { n: 1 as const, label: messages.adminCourses.tabInfo },
+            { n: 2 as const, label: messages.adminCourses.tabOfferings },
+          ].map((s, i) => (
+            <Fragment key={s.n}>
+              <li className="flex flex-col items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (s.n === 2 && !editing) return;
+                    setStep(s.n);
+                  }}
+                  aria-current={step === s.n ? "step" : undefined}
+                  className={cn(
+                    "flex size-9 shrink-0 items-center justify-center rounded-full border text-caption font-bold focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
+                    step > s.n
+                      ? "border-success bg-success-soft text-success"
+                      : step === s.n
+                        ? "border-primary bg-primary text-primary-contrast"
+                        : "border-border bg-surface text-text-muted",
+                  )}
+                >
+                  {step > s.n ? <Check aria-hidden="true" className="size-4" /> : s.n}
+                </button>
+                <span className="text-caption">{s.label}</span>
+              </li>
+              {i === 0 ? (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "mt-4 h-1 w-8 rounded-full sm:w-12",
+                    step > 1 ? "bg-primary" : "bg-border",
+                  )}
+                />
+              ) : null}
+            </Fragment>
+          ))}
+        </ol>
+
+        <TabsContent
+          value="info"
+          className="flex flex-col gap-3 overflow-y-auto px-0 pt-1 pb-2"
+        >
+          {formError ? (
+            <p role="alert" className="text-small text-danger">
+              {formError}
+            </p>
+          ) : null}
+          {readOnly ? (
+            <p className="text-small text-text-muted">{messages.adminCourses.readOnlyHint}</p>
+          ) : null}
+          <Card>
+            <CardContent className="flex flex-col gap-3">
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="course-code">{messages.adminCourses.code}</Label>
+                <Input
+                  id="course-code"
+                  lang="en"
+                  value={form.code}
+                  onChange={(e) => setForm((p) => ({ ...p, code: e.target.value }))}
+                  className="font-latin"
+                  aria-invalid={duplicate !== null}
+                  disabled={readOnly}
+                />
+            {form.code.trim() ? (
+              <p className="text-caption text-text-muted">
+                {messages.adminCourses.normalizedPreview}:{" "}
+                <span lang="en" className="font-latin tabular-nums">
+                  {form.code.trim()} → {normalizedPreview}
+                </span>
+              </p>
+            ) : null}
+            {duplicate ? (
+              <p role="alert" className="text-small text-danger">
+                {messages.adminCourses.duplicateCode}{" "}
+                <Link
+                  href={`/admin/courses?search=${encodeURIComponent(duplicate.code)}`}
+                  className="font-medium underline focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                  onClick={() => setSheetOpen(false)}
+                >
+                  {messages.adminCourses.duplicateCodeLink}
+                </Link>
+              </p>
+            ) : null}
+          </div>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="course-name-bn">{messages.adminCourses.nameBn}</Label>
+            <Input
+              id="course-name-bn"
+              value={form.nameBn}
+              onChange={(e) => setForm((p) => ({ ...p, nameBn: e.target.value }))}
+              disabled={readOnly}
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="course-name-en">{messages.adminCourses.nameEn}</Label>
+            <Input
+              id="course-name-en"
+              lang="en"
+              value={form.nameEn}
+              onChange={(e) => setForm((p) => ({ ...p, nameEn: e.target.value }))}
+              disabled={readOnly}
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="course-credit">{messages.adminCourses.credit}</Label>
+            <Input
+              id="course-credit"
+              type="number"
+              step="0.5"
+              min="0"
+              inputMode="decimal"
+              lang="en"
+              value={form.credit}
+              onChange={(e) => setForm((p) => ({ ...p, credit: e.target.value }))}
+              className="font-latin tabular-nums"
+              disabled={readOnly}
+            />
+          </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent
+          value="offerings"
+          className="flex flex-col gap-3 overflow-y-auto px-0 pt-1 pb-2"
+        >
+          {offeringError ? (
+            <p role="alert" className="text-small text-danger">
+              {offeringError}
+            </p>
+          ) : null}
+
+          {offerings.length === 0 ? (
+            <EmptyState
+              icon={<BookOpen aria-hidden="true" />}
+              title={messages.adminOfferings.emptyTitle}
+              description={messages.adminOfferings.emptyHint}
+            />
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {offerings.map((offering) => (
+                <li
+                  key={offering.id}
+                  className="flex items-center gap-2 rounded-card border border-border bg-surface px-3 py-2"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-small font-medium text-text">
+                      {offering.departments.nameBn}
+                    </p>
+                    <p className="truncate text-caption text-text-muted">
+                      {offering.programs.nameBn} · {yearLabel(offering.academicYear)}
+                      {offering.semester
+                        ? ` · ${offering.semester === 1 ? messages.adminOfferings.semester1 : messages.adminOfferings.semester2}`
+                        : ""}
+                      {offering.syllabusSession ? (
+                        <>
+                          {" · "}
+                          <span lang="en" className="font-latin tabular-nums">
+                            {offering.syllabusSession}
+                          </span>
+                        </>
+                      ) : null}
+                    </p>
+                  </div>
+                  {!readOnly ? (
+                    <>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => startEditOffering(offering)}
+                      >
+                        {messages.adminOfferings.edit}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setConfirmDeleteOffering(offering)}
+                      >
+                        {messages.adminOfferings.remove}
+                      </Button>
+                    </>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="flex flex-col gap-3 rounded-card border border-border p-3">
+            <p className="text-small font-semibold text-text">
+              {editingOfferingId ? messages.adminOfferings.edit : messages.adminOfferings.add}
+            </p>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="offering-department">
+                {messages.adminOfferings.department}
+              </Label>
+              <Select
+                value={offeringForm.departmentId || "none"}
+                onValueChange={(value) =>
+                  setOfferingForm((p) => ({
+                    ...p,
+                    departmentId: value === "none" ? "" : value,
+                  }))
+                }
+                disabled={readOnly || (offeringForm.allDepartments && !editingOfferingId)}
+              >
+                <SelectTrigger id="offering-department" className="w-full">
+                  <SelectValue placeholder={messages.adminOfferings.department} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">{messages.adminOfferings.department}</SelectItem>
+                  {departments.map((dept) => (
+                    <SelectItem key={dept.id} value={String(dept.id)}>
+                      {dept.nameBn}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-small text-text">
+              <Checkbox
+                checked={offeringForm.allDepartments}
+                onCheckedChange={(checked) =>
+                  setOfferingForm((p) => ({ ...p, allDepartments: checked === true }))
+                }
+                disabled={readOnly || editingOfferingId !== null}
+                aria-label={messages.adminOfferings.allDepartments}
+              />
+              <span>
+                {messages.adminOfferings.allDepartments}
+                <span className="block text-caption text-text-muted">
+                  {messages.adminOfferings.allDepartmentsHint}
+                </span>
+              </span>
+            </label>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="offering-program">{messages.adminOfferings.program}</Label>
+              <Select
+                value={offeringForm.programId || "none"}
+                onValueChange={(value) =>
+                  setOfferingForm((p) => ({ ...p, programId: value === "none" ? "" : value }))
+                }
+                disabled={readOnly}
+              >
+                <SelectTrigger id="offering-program" className="w-full">
+                  <SelectValue placeholder={messages.adminOfferings.program} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">{messages.adminOfferings.program}</SelectItem>
+                  {programs.map((program) => (
+                    <SelectItem key={program.id} value={String(program.id)}>
+                      {program.nameBn}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="offering-year">{messages.adminOfferings.academicYear}</Label>
+                <Select
+                  value={offeringForm.academicYear}
+                  onValueChange={(value) =>
+                    setOfferingForm((p) => ({ ...p, academicYear: value }))
+                  }
+                  disabled={readOnly}
+                >
+                  <SelectTrigger id="offering-year" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {[1, 2, 3, 4].map((year) => (
+                      <SelectItem key={year} value={String(year)}>
+                        {yearLabel(year)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="offering-semester">{messages.adminOfferings.semester}</Label>
+                <Select
+                  value={offeringForm.semester || "none"}
+                  onValueChange={(value) =>
+                    setOfferingForm((p) => ({
+                      ...p,
+                      semester: value === "none" ? "" : value,
+                    }))
+                  }
+                  disabled={readOnly}
+                >
+                  <SelectTrigger id="offering-semester" className="w-full">
+                    <SelectValue placeholder={messages.adminOfferings.noSemester} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">{messages.adminOfferings.noSemester}</SelectItem>
+                    <SelectItem value="1">{messages.adminOfferings.semester1}</SelectItem>
+                    <SelectItem value="2">{messages.adminOfferings.semester2}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="offering-session">
+                {messages.adminOfferings.syllabusSession}
+              </Label>
+              <Input
+                id="offering-session"
+                lang="en"
+                placeholder="2023-24"
+                value={offeringForm.syllabusSession}
+                onChange={(e) =>
+                  setOfferingForm((p) => ({ ...p, syllabusSession: e.target.value }))
+                }
+                className="font-latin tabular-nums"
+                disabled={readOnly}
+              />
+              <p className="text-caption text-text-muted">
+                {messages.adminOfferings.syllabusHint}
+              </p>
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="offering-course-type">
+                {messages.adminOfferings.courseType}
+              </Label>
+              <Select
+                value={offeringForm.courseType}
+                onValueChange={(value) =>
+                  setOfferingForm((p) => ({ ...p, courseType: value as "core" | "optional" }))
+                }
+                disabled={readOnly}
+              >
+                <SelectTrigger id="offering-course-type" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="core">
+                    {messages.adminOfferings.courseTypeCore}
+                  </SelectItem>
+                  <SelectItem value="optional">
+                    {messages.adminOfferings.courseTypeOptional}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {editingOfferingId ? (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setEditingOfferingId(null);
+                  setOfferingForm({
+                    departmentId: "",
+                    programId: "",
+                    academicYear: "1",
+                    semester: "",
+                    syllabusSession: "",
+                    courseType: "core",
+                    allDepartments: false,
+                  });
+                  setOfferingError(null);
+                }}
+              >
+                {messages.adminOfferings.cancel}
+              </Button>
+            ) : null}
+          </div>
+        </TabsContent>
+
+      </Tabs>
+
+      <SheetFooter className="mt-auto flex flex-col gap-2 p-2">
+        {step === 2 ? (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => setStep(1)}
+            disabled={offeringBusy}
+          >
+            <ArrowLeft aria-hidden="true" />
+            {messages.adminCourses.tabInfo}
+          </Button>
+        ) : null}
+        {!readOnly ? (
+          step === 1 ? (
+            <Button
+              type="button"
+              onClick={() => void onSaveCourse()}
+              loading={saving}
+              disabled={duplicate !== null}
+            >
+              <Save aria-hidden="true" />
+              {messages.adminCourses.saveAndContinue}
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              onClick={() => void onSaveOffering()}
+              loading={offeringBusy}
+              disabled={!editing}
+            >
+              <Plus aria-hidden="true" />
+              {editingOfferingId
+                ? messages.adminOfferings.save
+                : messages.adminOfferings.add}
+            </Button>
+          )
+        ) : null}
+      </SheetFooter>
+    </>
+  );
+
+  if (mode === "page") {
+    return (
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center gap-3">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => router.push("/admin/courses")}
+            aria-label="পিছনে"
+          >
+            <ArrowLeft aria-hidden="true" />
+          </Button>
+          <h2 className="text-h2 font-bold text-text">
+            {isNew
+              ? messages.adminCourses.createCourse
+              : editing
+                ? messages.adminCourses.editCourse
+                : messages.adminCourses.title}
+          </h2>
+        </div>
+        {loading ? (
+          <CoursesSkeleton />
+        ) : (
+          <div className="rounded-card border border-border bg-bg p-4 shadow-1 sm:p-6">
+            <div className="flex flex-col gap-4">{editorInner}</div>
+          </div>
+        )}
+        <ConfirmDialog
+          open={confirmDeleteCourse !== null}
+          onOpenChange={(open) => !open && setConfirmDeleteCourse(null)}
+          title={messages.adminCourses.deleteTitle}
+          description={
+            confirmDeleteCourse && confirmDeleteCourse._count.questions > 0
+              ? messages.adminCourses.hasQuestions
+              : messages.adminCourses.deleteBody
+          }
+          confirmLabel={messages.adminCourses.delete}
+          loading={confirmBusy}
+          onConfirm={() => void onConfirmDeleteCourse()}
+        />
+        <ConfirmDialog
+          open={confirmDeleteOffering !== null}
+          onOpenChange={(open) => !open && setConfirmDeleteOffering(null)}
+          title={messages.adminOfferings.removeTitle}
+          description={messages.adminOfferings.removeBody}
+          confirmLabel={messages.adminOfferings.remove}
+          loading={confirmBusy}
+          onConfirm={() => void onConfirmDeleteOffering()}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -511,7 +1014,7 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
           />
         </form>
         {!readOnly ? (
-          <Button type="button" onClick={openCreate}>
+          <Button type="button" onClick={() => router.push("/admin/courses/new")}>
             <Plus aria-hidden="true" />
             {messages.adminCourses.newCourse}
           </Button>
@@ -694,7 +1197,7 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
                               </button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem onSelect={() => void openEdit(row)}>
+                              <DropdownMenuItem onSelect={() => router.push(`/admin/courses/${row.id}`)}>
                                 <Pencil aria-hidden="true" className="size-4" />
                                 {messages.adminCourses.edit}
                               </DropdownMenuItem>
@@ -759,7 +1262,7 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
                             </button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem onSelect={() => void openEdit(row)}>
+                            <DropdownMenuItem onSelect={() => router.push(`/admin/courses/${row.id}`)}>
                               <Pencil aria-hidden="true" className="size-4" />
                               {messages.adminCourses.edit}
                             </DropdownMenuItem>
@@ -785,7 +1288,18 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
       )}
 
       {!readOnly ? (
-        <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+        <Sheet
+          open={sheetOpen}
+          onOpenChange={(open) => {
+            setSheetOpen(open);
+            if (!open) {
+              const params = new URLSearchParams(searchParams.toString());
+              params.delete("edit");
+              params.delete("new");
+              router.replace(`${pathname}${params.toString() ? `?${params.toString()}` : ""}`);
+            }
+          }}
+        >
           <SheetContent
             side="right"
             className="max-sm:inset-0 max-sm:h-full max-sm:w-full max-sm:max-w-none"
@@ -794,379 +1308,8 @@ export function CoursesAdmin({ readOnly }: { readOnly: boolean }) {
               <SheetTitle>
                 {editing ? messages.adminCourses.editCourse : messages.adminCourses.createCourse}
               </SheetTitle>
-              <SheetDescription>{messages.adminCourses.code}</SheetDescription>
             </SheetHeader>
-
-            <Tabs defaultValue="info" className="flex min-h-0 flex-1 flex-col">
-              <TabsList variant="line" className="w-full justify-start overflow-x-auto">
-                <TabsTrigger value="info">{messages.adminCourses.tabInfo}</TabsTrigger>
-                <TabsTrigger value="offerings" disabled={!editing}>
-                  {messages.adminCourses.tabOfferings}
-                </TabsTrigger>
-                <TabsTrigger value="questions" disabled={!editing}>
-                  {messages.adminCourses.tabQuestions}
-                </TabsTrigger>
-              </TabsList>
-
-              <TabsContent
-                value="info"
-                className="flex flex-col gap-4 overflow-y-auto px-1 pt-2 pb-4"
-              >
-                {formError ? (
-                  <p role="alert" className="text-small text-danger">
-                    {formError}
-                  </p>
-                ) : null}
-                <div className="flex flex-col gap-1">
-                  <Label htmlFor="course-code">{messages.adminCourses.code}</Label>
-                  <Input
-                    id="course-code"
-                    lang="en"
-                    value={form.code}
-                    onChange={(e) => setForm((p) => ({ ...p, code: e.target.value }))}
-                    className="font-latin"
-                    aria-invalid={duplicate !== null}
-                  />
-                  {form.code.trim() ? (
-                    <p className="text-caption text-text-muted">
-                      {messages.adminCourses.normalizedPreview}:{" "}
-                      <span lang="en" className="font-latin tabular-nums">
-                        {form.code.trim()} → {normalizedPreview}
-                      </span>
-                    </p>
-                  ) : null}
-                  {duplicate ? (
-                    <p role="alert" className="text-small text-danger">
-                      {messages.adminCourses.duplicateCode}{" "}
-                      <Link
-                        href={`/admin/courses?search=${encodeURIComponent(duplicate.code)}`}
-                        className="font-medium underline focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-                        onClick={() => setSheetOpen(false)}
-                      >
-                        {messages.adminCourses.duplicateCodeLink}
-                      </Link>
-                    </p>
-                  ) : null}
-                </div>
-                <div className="flex flex-col gap-1">
-                  <Label htmlFor="course-name-bn">{messages.adminCourses.nameBn}</Label>
-                  <Input
-                    id="course-name-bn"
-                    value={form.nameBn}
-                    onChange={(e) => setForm((p) => ({ ...p, nameBn: e.target.value }))}
-                  />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <Label htmlFor="course-name-en">{messages.adminCourses.nameEn}</Label>
-                  <Input
-                    id="course-name-en"
-                    lang="en"
-                    value={form.nameEn}
-                    onChange={(e) => setForm((p) => ({ ...p, nameEn: e.target.value }))}
-                  />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <Label htmlFor="course-credit">{messages.adminCourses.credit}</Label>
-                  <Input
-                    id="course-credit"
-                    type="number"
-                    step="0.5"
-                    min="0"
-                    inputMode="decimal"
-                    lang="en"
-                    value={form.credit}
-                    onChange={(e) => setForm((p) => ({ ...p, credit: e.target.value }))}
-                    className="font-latin tabular-nums"
-                  />
-                </div>
-              </TabsContent>
-
-              <TabsContent
-                value="offerings"
-                className="flex flex-col gap-4 overflow-y-auto px-1 pt-2 pb-4"
-              >
-                {offeringError ? (
-                  <p role="alert" className="text-small text-danger">
-                    {offeringError}
-                  </p>
-                ) : null}
-
-                {offerings.length === 0 ? (
-                  <EmptyState
-                    icon={<BookOpen aria-hidden="true" />}
-                    title={messages.adminOfferings.emptyTitle}
-                    description={messages.adminOfferings.emptyHint}
-                  />
-                ) : (
-                  <ul className="flex flex-col gap-2">
-                    {offerings.map((offering) => (
-                      <li
-                        key={offering.id}
-                        className="flex items-center gap-2 rounded-card border border-border bg-surface px-3 py-2"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-small font-medium text-text">
-                            {offering.departments.nameBn}
-                          </p>
-                          <p className="truncate text-caption text-text-muted">
-                            {offering.programs.nameBn} · {yearLabel(offering.academicYear)}
-                            {offering.semester
-                              ? ` · ${offering.semester === 1 ? messages.adminOfferings.semester1 : messages.adminOfferings.semester2}`
-                              : ""}
-                            {offering.syllabusSession ? (
-                              <>
-                                {" · "}
-                                <span lang="en" className="font-latin tabular-nums">
-                                  {offering.syllabusSession}
-                                </span>
-                              </>
-                            ) : null}
-                          </p>
-                        </div>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => startEditOffering(offering)}
-                        >
-                          {messages.adminOfferings.edit}
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setConfirmDeleteOffering(offering)}
-                        >
-                          {messages.adminOfferings.remove}
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                <div className="flex flex-col gap-3 rounded-card border border-border p-3">
-                  <p className="text-small font-semibold text-text">
-                    {editingOfferingId ? messages.adminOfferings.edit : messages.adminOfferings.add}
-                  </p>
-                  <div className="flex flex-col gap-1">
-                    <Label htmlFor="offering-department">
-                      {messages.adminOfferings.department}
-                    </Label>
-                    <Select
-                      value={offeringForm.departmentId || "none"}
-                      onValueChange={(value) =>
-                        setOfferingForm((p) => ({
-                          ...p,
-                          departmentId: value === "none" ? "" : value,
-                        }))
-                      }
-                      disabled={offeringForm.allDepartments && !editingOfferingId}
-                    >
-                      <SelectTrigger id="offering-department" className="w-full">
-                        <SelectValue placeholder={messages.adminOfferings.department} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="none">{messages.adminOfferings.department}</SelectItem>
-                        {departments.map((dept) => (
-                          <SelectItem key={dept.id} value={String(dept.id)}>
-                            {dept.nameBn}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-small text-text">
-                    <Checkbox
-                      checked={offeringForm.allDepartments}
-                      onCheckedChange={(checked) =>
-                        setOfferingForm((p) => ({ ...p, allDepartments: checked === true }))
-                      }
-                      disabled={editingOfferingId !== null}
-                      aria-label={messages.adminOfferings.allDepartments}
-                    />
-                    <span>
-                      {messages.adminOfferings.allDepartments}
-                      <span className="block text-caption text-text-muted">
-                        {messages.adminOfferings.allDepartmentsHint}
-                      </span>
-                    </span>
-                  </label>
-                  <div className="flex flex-col gap-1">
-                    <Label htmlFor="offering-program">{messages.adminOfferings.program}</Label>
-                    <Select
-                      value={offeringForm.programId || "none"}
-                      onValueChange={(value) =>
-                        setOfferingForm((p) => ({ ...p, programId: value === "none" ? "" : value }))
-                      }
-                    >
-                      <SelectTrigger id="offering-program" className="w-full">
-                        <SelectValue placeholder={messages.adminOfferings.program} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="none">{messages.adminOfferings.program}</SelectItem>
-                        {programs.map((program) => (
-                          <SelectItem key={program.id} value={String(program.id)}>
-                            {program.nameBn}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="flex flex-col gap-1">
-                      <Label htmlFor="offering-year">{messages.adminOfferings.academicYear}</Label>
-                      <Select
-                        value={offeringForm.academicYear}
-                        onValueChange={(value) =>
-                          setOfferingForm((p) => ({ ...p, academicYear: value }))
-                        }
-                      >
-                        <SelectTrigger id="offering-year" className="w-full">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {[1, 2, 3, 4].map((year) => (
-                            <SelectItem key={year} value={String(year)}>
-                              {yearLabel(year)}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      <Label htmlFor="offering-semester">{messages.adminOfferings.semester}</Label>
-                      <Select
-                        value={offeringForm.semester || "none"}
-                        onValueChange={(value) =>
-                          setOfferingForm((p) => ({
-                            ...p,
-                            semester: value === "none" ? "" : value,
-                          }))
-                        }
-                      >
-                        <SelectTrigger id="offering-semester" className="w-full">
-                          <SelectValue placeholder={messages.adminOfferings.noSemester} />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none">{messages.adminOfferings.noSemester}</SelectItem>
-                          <SelectItem value="1">{messages.adminOfferings.semester1}</SelectItem>
-                          <SelectItem value="2">{messages.adminOfferings.semester2}</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <Label htmlFor="offering-session">
-                      {messages.adminOfferings.syllabusSession}
-                    </Label>
-                    <Input
-                      id="offering-session"
-                      lang="en"
-                      placeholder="2023-24"
-                      value={offeringForm.syllabusSession}
-                      onChange={(e) =>
-                        setOfferingForm((p) => ({ ...p, syllabusSession: e.target.value }))
-                      }
-                      className="font-latin tabular-nums"
-                    />
-                    <p className="text-caption text-text-muted">
-                      {messages.adminOfferings.syllabusHint}
-                    </p>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <Label htmlFor="offering-course-type">
-                      {messages.adminOfferings.courseType}
-                    </Label>
-                    <Select
-                      value={offeringForm.courseType}
-                      onValueChange={(value) =>
-                        setOfferingForm((p) => ({ ...p, courseType: value as "core" | "optional" }))
-                      }
-                    >
-                      <SelectTrigger id="offering-course-type" className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="core">
-                          {messages.adminOfferings.courseTypeCore}
-                        </SelectItem>
-                        <SelectItem value="optional">
-                          {messages.adminOfferings.courseTypeOptional}
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="flex gap-2">
-                        <Button
-                          type="button"
-                          onClick={() => void onSaveOffering()}
-                          loading={offeringBusy}
-                        >
-                          <Save aria-hidden="true" />
-                          {messages.adminCourses.saveOffering}
-                        </Button>
-                    {editingOfferingId ? (
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        onClick={() => {
-                          setEditingOfferingId(null);
-                          setOfferingForm({
-                            departmentId: "",
-                            programId: "",
-                            academicYear: "1",
-                            semester: "",
-                            syllabusSession: "",
-                            courseType: "core",
-                            allDepartments: false,
-                          });
-                        }}
-                      >
-                        {messages.adminOfferings.cancel}
-                      </Button>
-                    ) : null}
-                  </div>
-                </div>
-              </TabsContent>
-
-              <TabsContent value="questions" className="px-1 pt-2 pb-4">
-                <EmptyState
-                  icon={<BookOpen aria-hidden="true" />}
-                  title={messages.adminCourses.tabQuestions}
-                  description={messages.adminCourses.questionsPlaceholder}
-                  action={
-                    editing ? (
-                      <Button asChild variant="secondary">
-                        <Link href={`/admin/questions?courseId=${editing.id}`}>
-                          {messages.adminCourses.viewQuestions}
-                        </Link>
-                      </Button>
-                    ) : undefined
-                  }
-                />
-              </TabsContent>
-            </Tabs>
-
-            <SheetFooter>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => setSheetOpen(false)}
-                disabled={saving}
-              >
-                <X aria-hidden="true" />
-                {messages.adminCourses.cancel}
-              </Button>
-              <Button
-                type="button"
-                onClick={() => void onSaveCourse()}
-                loading={saving}
-                disabled={duplicate !== null}
-              >
-                <Save aria-hidden="true" />
-                {messages.adminCourses.save}
-              </Button>
-            </SheetFooter>
+            {editorInner}
           </SheetContent>
         </Sheet>
       ) : null}
