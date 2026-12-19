@@ -139,31 +139,10 @@ ln -s "$STORAGE" "$RELEASE/storage"
 
 cd "$RELEASE"
 
-# Dependency cache key includes both manifests, exact Node version and platform.
-# node_modules is shared only for an identical dependency manifest/runtime tuple.
-NODE_VERSION="$("$NODE" --version)"
-NODE_PLATFORM="$("$NODE" -p 'process.platform + "-" + process.arch')"
-DEPS_HASH="$(sha256sum package.json package-lock.json | sha256sum | cut -d' ' -f1)"
-DEPS_DIR="$DEPS_CACHE/${NODE_VERSION}-${NODE_PLATFORM}-${DEPS_HASH}"
-
-if [[ -d "$DEPS_DIR/node_modules" && -f "$DEPS_DIR/.complete" ]]; then
-  log "Reusing dependency cache: $DEPS_DIR"
-  cp -a "$DEPS_DIR/node_modules" "$RELEASE/node_modules"
-else
-  log "Dependency cache miss; running npm ci (download cache is persistent)"
-  rm -rf "$DEPS_DIR"
-  npm ci --cache "$NPM_CACHE" --prefer-offline --no-audit --no-fund
-  mkdir -p "$DEPS_DIR"
-  mv "$RELEASE/node_modules" "$DEPS_DIR/node_modules"
-  printf '%s\n' "$DEPS_HASH" > "$DEPS_DIR/.complete"
-  cp -a "$DEPS_DIR/node_modules" "$RELEASE/node_modules"
-fi
-
-log "Restoring persistent Next.js build cache"
-mkdir -p "$RELEASE/.next/cache"
-if [[ -d "$NEXT_CACHE" ]]; then
-  cp -a "$NEXT_CACHE/." "$RELEASE/.next/cache/"
-fi
+# Always install fresh dependencies
+log "Installing fresh dependencies (including devDependencies)"
+rm -rf "$RELEASE/node_modules"
+npm ci --include=dev --cache "$NPM_CACHE" --no-audit --no-fund
 
 log "Generating Prisma client"
 npm run db:generate
@@ -178,8 +157,7 @@ fi
 log "Building Next.js production bundle"
 npm run build
 
-# Save the reusable Next.js cache for the next release. Cache data is disposable;
-# a failed/empty cache never blocks deployment.
+# Save the reusable Next.js cache for the next release.
 if [[ -d "$RELEASE/.next/cache" ]]; then
   cp -a "$RELEASE/.next/cache/." "$NEXT_CACHE/" || log "WARNING: could not fully persist Next.js cache."
 fi
